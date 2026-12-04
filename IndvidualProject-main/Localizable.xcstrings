@@ -1,0 +1,7546 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "#%lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "#%lld"
+          }
+        }
+      }
+    },
+    "%@ side" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجانب %@"
+          }
+        }
+      }
+    },
+    "%@ • %@ reps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ • %2$@ تكرارات"
+          }
+        }
+      }
+    },
+    "%lld / %lld kcal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld سعرة"
+          }
+        }
+      }
+    },
+    "%lld comments" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld تعليقات"
+          }
+        }
+      }
+    },
+    "%lld completed sets will be added to your history." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستُضاف %lld مجموعات مكتملة إلى سجلك."
+          }
+        }
+      }
+    },
+    "%lld g" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld غ"
+          }
+        }
+      }
+    },
+    "%lld incomplete · not counted" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld غير مكتملة · لم تُحتسب"
+          }
+        }
+      }
+    },
+    "%lld kcal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld سعرة"
+          }
+        }
+      }
+    },
+    "%lld kcal / 100g" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld سعرة / 100 غ"
+          }
+        }
+      }
+    },
+    "%lld kcal for %lldg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld سعرة لكل %2$lld غ"
+          }
+        }
+      }
+    },
+    "%lld kcal remaining" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متبقٍ %lld سعرة"
+          }
+        }
+      }
+    },
+    "%lld kcal remaining for this day" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متبقٍ %lld سعرة لهذا اليوم"
+          }
+        }
+      }
+    },
+    "%lld likes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld إعجابات"
+          }
+        }
+      }
+    },
+    "%lld members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld أعضاء"
+          }
+        }
+      }
+    },
+    "%lld of %lld sets complete" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتملت %1$lld من %2$lld مجموعات"
+          }
+        }
+      }
+    },
+    "%lld percent" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld بالمئة"
+          }
+        }
+      }
+    },
+    "%lld reports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld بلاغات"
+          }
+        }
+      }
+    },
+    "%lld sets · %@ reps · %llds rest" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld مجموعات · %2$@ تكرارات · راحة %3$lld ث"
+          }
+        }
+      }
+    },
+    "%lld sets × %@ reps • %llds rest" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld مجموعات × %2$@ تكرارات • راحة %3$lld ث"
+          }
+        }
+      }
+    },
+    "%lld sets • %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld مجموعات • %2$@"
+          }
+        }
+      }
+    },
+    "%lld training days" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld أيام تدريب"
+          }
+        }
+      }
+    },
+    "%lld valid repetitions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld تكرارات صحيحة"
+          }
+        }
+      }
+    },
+    "%lld votes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld أصوات"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld٪"
+          }
+        }
+      }
+    },
+    "%lldg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld غ"
+          }
+        }
+      }
+    },
+    "(you)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(أنت)"
+          }
+        }
+      }
+    },
+    "+15s" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+15 ث"
+          }
+        }
+      }
+    },
+    "/ %lldg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %lld غ"
+          }
+        }
+      }
+    },
+    "10 min" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 دقائق"
+          }
+        }
+      }
+    },
+    "140 cm" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "140 سم"
+          }
+        }
+      }
+    },
+    "16 years" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16 سنة"
+          }
+        }
+      }
+    },
+    "200 kg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "200 كغ"
+          }
+        }
+      }
+    },
+    "20–30 min" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "20–30 دقيقة"
+          }
+        }
+      }
+    },
+    "220 cm" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 سم"
+          }
+        }
+      }
+    },
+    "30 days" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 يومًا"
+          }
+        }
+      }
+    },
+    "30-Day Change" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التغيّر خلال 30 يومًا"
+          }
+        }
+      }
+    },
+    "4 ft 7 in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 قدم 7 بوصة"
+          }
+        }
+      }
+    },
+    "40 kg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "40 كغ"
+          }
+        }
+      }
+    },
+    "441 lb" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "441 رطلًا"
+          }
+        }
+      }
+    },
+    "5–10 min" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5–10 دقائق"
+          }
+        }
+      }
+    },
+    "60 years" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 سنة"
+          }
+        }
+      }
+    },
+    "7 ft 3 in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 قدم 3 بوصة"
+          }
+        }
+      }
+    },
+    "88 lb" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "88 رطلًا"
+          }
+        }
+      }
+    },
+    "A cloud account with this email already exists with a different password." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوجد حساب سحابي بهذا البريد الإلكتروني بكلمة مرور مختلفة."
+          }
+        }
+      }
+    },
+    "A licensed demonstration has not been added for this exercise. No third-party video will be shown without permission." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُضف عرض توضيحي مرخّص لهذا التمرين بعد. لن يُعرض أي فيديو من طرف ثالث دون إذن."
+          }
+        }
+      }
+    },
+    "A little lower — complete the elbow bend" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انزل قليلًا — أكمل ثني المرفق"
+          }
+        }
+      }
+    },
+    "Accept" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبول"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب"
+          }
+        }
+      }
+    },
+    "Achievement" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنجاز"
+          }
+        }
+      }
+    },
+    "Achievement submitted. It will appear in the ranking after proof review." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إرسال الإنجاز. سيظهر في الترتيب بعد مراجعة الإثبات."
+          }
+        }
+      }
+    },
+    "Achievements" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإنجازات"
+          }
+        }
+      }
+    },
+    "Activate" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفعيل"
+          }
+        }
+      }
+    },
+    "Active" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشط"
+          }
+        }
+      }
+    },
+    "Active Recovery" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعافٍ نشط"
+          }
+        }
+      }
+    },
+    "Active workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التمرين النشط"
+          }
+        }
+      }
+    },
+    "Activity" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النشاط"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة"
+          }
+        }
+      }
+    },
+    "Add %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة %@"
+          }
+        }
+      }
+    },
+    "Add a short description (1–400 characters)." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف وصفًا قصيرًا (1–400 حرف)."
+          }
+        }
+      }
+    },
+    "Add exercise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة تمرين"
+          }
+        }
+      }
+    },
+    "Add Food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة طعام"
+          }
+        }
+      }
+    },
+    "Add Food to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة طعام إلى %@"
+          }
+        }
+      }
+    },
+    "Add team member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة عضو إلى الفريق"
+          }
+        }
+      }
+    },
+    "Add to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة إلى %@"
+          }
+        }
+      }
+    },
+    "Add your first meal to start tracking today's nutrition." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف وجبتك الأولى لبدء تتبع تغذية اليوم."
+          }
+        }
+      }
+    },
+    "Add your OpenRouter API key once in More → AI Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مفتاح OpenRouter API مرة واحدة من المزيد ← إعدادات الذكاء الاصطناعي."
+          }
+        }
+      }
+    },
+    "Adjust camera" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضبط الكاميرا"
+          }
+        }
+      }
+    },
+    "Admin" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسؤول"
+          }
+        }
+      }
+    },
+    "Admins & moderators" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المسؤولون والمشرفون"
+          }
+        }
+      }
+    },
+    "Admins and moderators can't be suspended. Remove their role first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إيقاف المسؤولين والمشرفين. أزل دورهم أولًا."
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متقدم"
+          }
+        }
+      }
+    },
+    "Age" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العمر"
+          }
+        }
+      }
+    },
+    "AI Coach" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المدرب الذكي"
+          }
+        }
+      }
+    },
+    "AI exercise check" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحقق الذكاء الاصطناعي من التمرين"
+          }
+        }
+      }
+    },
+    "AI not initialized" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تتم تهيئة الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "AI not running" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي لا يعمل"
+          }
+        }
+      }
+    },
+    "AI Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "AI suggested" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقتراح الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "AI suggestions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقتراحات الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "AI suggestions couldn't be read. Retry or use the exercise library." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت قراءة اقتراحات الذكاء الاصطناعي. أعد المحاولة أو استخدم مكتبة التمارين."
+          }
+        }
+      }
+    },
+    "AI suggestions require an OpenRouter key and an internet connection. Built-in alternatives work offline." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب اقتراحات الذكاء الاصطناعي مفتاح OpenRouter واتصالًا بالإنترنت. البدائل المضمّنة تعمل دون اتصال."
+          }
+        }
+      }
+    },
+    "AI-powered replacements" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدائل مدعومة بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكل"
+          }
+        }
+      }
+    },
+    "Allow camera access in Settings → Privacy & Security → Camera." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسمح بالوصول إلى الكاميرا من الإعدادات ← الخصوصية والأمن ← الكاميرا."
+          }
+        }
+      }
+    },
+    "Amount" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكمية"
+          }
+        }
+      }
+    },
+    "An account with this email already exists." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوجد حساب بهذا البريد الإلكتروني بالفعل."
+          }
+        }
+      }
+    },
+    "Analyze form with camera" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حلّل الأداء بالكاميرا"
+          }
+        }
+      }
+    },
+    "Any" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أي معدات"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المظهر"
+          }
+        }
+      }
+    },
+    "Approve proof" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعتماد الإثبات"
+          }
+        }
+      }
+    },
+    "Are you sure you want to log out?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل أنت متأكد أنك تريد تسجيل الخروج؟"
+          }
+        }
+      }
+    },
+    "ARES  /  CAMERA COACH" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ARES  /  مدرب الكاميرا"
+          }
+        }
+      }
+    },
+    "Ares Member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضو Ares"
+          }
+        }
+      }
+    },
+    "Ares member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضو Ares"
+          }
+        }
+      }
+    },
+    "Ask AI" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسأل الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Attach a proof photo before submitting." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرفق صورة إثبات قبل الإرسال."
+          }
+        }
+      }
+    },
+    "Attach a screenshot from your fitness app, watch, or a photo that supports your result. The entry stays pending until a moderator reviews it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرفق لقطة شاشة من تطبيق اللياقة أو الساعة، أو صورة تدعم نتيجتك. يبقى الإدخال قيد الانتظار حتى يراجعه مشرف."
+          }
+        }
+      }
+    },
+    "Attach Photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرفاق صورة"
+          }
+        }
+      }
+    },
+    "Audience / group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجمهور / المجموعة"
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي"
+          }
+        }
+      }
+    },
+    "Auto can follow the moving arm instead of a resting one. For active reps it only changes sides when the transfer appears safe. Manual Left/Right restarts the current rep, not your totals." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للوضع التلقائي تتبّع الذراع المتحركة بدل الذراع الساكنة. أثناء التكرارات لا يبدّل الجانب إلا عندما يبدو الانتقال آمنًا. اختيار اليسار/اليمين يدويًا يعيد التكرار الحالي فقط، لا المجاميع."
+          }
+        }
+      }
+    },
+    "Available equipment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المعدات المتاحة"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الظهر"
+          }
+        }
+      }
+    },
+    "Be the first to share a fitness update." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كن أول من يشارك تحديثًا رياضيًا."
+          }
+        }
+      }
+    },
+    "Beginner" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مبتدئ"
+          }
+        }
+      }
+    },
+    "Bend your elbow and bring your wrist upward" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اثنِ مرفقك وارفع معصمك"
+          }
+        }
+      }
+    },
+    "Bend your elbow through the full motion" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اثنِ مرفقك عبر المدى الكامل للحركة"
+          }
+        }
+      }
+    },
+    "Bend your knees and hips; lower into the squat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اثنِ ركبتيك ووركيك وانزل إلى وضع القرفصاء"
+          }
+        }
+      }
+    },
+    "Biceps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العضلة ذات الرأسين"
+          }
+        }
+      }
+    },
+    "Biceps curl" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثني الذراعين"
+          }
+        }
+      }
+    },
+    "BMI" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مؤشر كتلة الجسم"
+          }
+        }
+      }
+    },
+    "Bodyweight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وزن الجسم"
+          }
+        }
+      }
+    },
+    "Bookmark a post in Community and it will appear here for quick access." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظ منشورًا في المجتمع وسيظهر هنا للوصول السريع."
+          }
+        }
+      }
+    },
+    "Both totals will return to zero. This cannot be undone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيعود كلا المجموعين إلى الصفر. لا يمكن التراجع عن ذلك."
+          }
+        }
+      }
+    },
+    "Breakfast" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفطور"
+          }
+        }
+      }
+    },
+    "Build a plan that fits you" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ خطة تناسبك"
+          }
+        }
+      }
+    },
+    "Build muscle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بناء العضلات"
+          }
+        }
+      }
+    },
+    "Build strength and muscle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بناء القوة والعضلات"
+          }
+        }
+      }
+    },
+    "Build Your Profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ ملفك الشخصي"
+          }
+        }
+      }
+    },
+    "Build your workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ تمرينك"
+          }
+        }
+      }
+    },
+    "Built-in similar movements" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حركات مشابهة مضمّنة"
+          }
+        }
+      }
+    },
+    "Calculate My Nutrition" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احسب تغذيتي"
+          }
+        }
+      }
+    },
+    "Calf raise (experimental)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفع السمانة (تجريبي)"
+          }
+        }
+      }
+    },
+    "Calorie Budget" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ميزانية السعرات"
+          }
+        }
+      }
+    },
+    "Calories" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السعرات الحرارية"
+          }
+        }
+      }
+    },
+    "Camera active. %@. Tracking %@ side." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا نشطة. %1$@. يتتبّع الجانب %2$@."
+          }
+        }
+      }
+    },
+    "Camera Coach" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدرب الكاميرا"
+          }
+        }
+      }
+    },
+    "Camera inactive" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا غير نشطة"
+          }
+        }
+      }
+    },
+    "Camera is off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا متوقفة"
+          }
+        }
+      }
+    },
+    "Camera off" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا متوقفة"
+          }
+        }
+      }
+    },
+    "Camera output unavailable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخرجات الكاميرا غير متاحة"
+          }
+        }
+      }
+    },
+    "Camera permission denied" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم رفض إذن الكاميرا"
+          }
+        }
+      }
+    },
+    "Camera permission is disabled" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذن الكاميرا معطّل"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
+          }
+        }
+      }
+    },
+    "Carbohydrates" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكربوهيدرات"
+          }
+        }
+      }
+    },
+    "Carbs" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكربوهيدرات"
+          }
+        }
+      }
+    },
+    "Category" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفئة"
+          }
+        }
+      }
+    },
+    "Challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحدٍّ"
+          }
+        }
+      }
+    },
+    "Change Photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير الصورة"
+          }
+        }
+      }
+    },
+    "Change proof photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير صورة الإثبات"
+          }
+        }
+      }
+    },
+    "Changes are saved to this draft. Save the plan from AI Coach when you're happy with it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحفظ التغييرات في هذه المسودة. احفظ الخطة من المدرب الذكي عندما تكون راضيًا عنها."
+          }
+        }
+      }
+    },
+    "Checking camera permission…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحقق من إذن الكاميرا…"
+          }
+        }
+      }
+    },
+    "Chest" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصدر"
+          }
+        }
+      }
+    },
+    "CHOOSE BODY SIDE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر جانب الجسم"
+          }
+        }
+      }
+    },
+    "Choose Day" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر اليوم"
+          }
+        }
+      }
+    },
+    "Choose Food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر الطعام"
+          }
+        }
+      }
+    },
+    "Choose from 12 pose-tracked exercises, then start the camera. No saved workout is required." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر من بين 12 تمرينًا يُتتبَّع فيه الوضع، ثم شغّل الكاميرا. لا يلزم تمرين محفوظ."
+          }
+        }
+      }
+    },
+    "Choose from Food Database" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر من قاعدة بيانات الأطعمة"
+          }
+        }
+      }
+    },
+    "Choose from the food database or search online" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر من قاعدة بيانات الأطعمة أو ابحث عبر الإنترنت"
+          }
+        }
+      }
+    },
+    "Choose how you want to add your food." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر طريقة إضافة طعامك."
+          }
+        }
+      }
+    },
+    "Choose proof photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر صورة الإثبات"
+          }
+        }
+      }
+    },
+    "Choose what you want to achieve." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر ما تريد تحقيقه."
+          }
+        }
+      }
+    },
+    "Choose your language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر لغتك"
+          }
+        }
+      }
+    },
+    "Choose your look" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر المظهر"
+          }
+        }
+      }
+    },
+    "Close More" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق المزيد"
+          }
+        }
+      }
+    },
+    "Cloud account unavailable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحساب السحابي غير متاح"
+          }
+        }
+      }
+    },
+    "Cloud features need a password of at least 6 characters." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتاج الميزات السحابية إلى كلمة مرور من 6 أحرف على الأقل."
+          }
+        }
+      }
+    },
+    "cm" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سم"
+          }
+        }
+      }
+    },
+    "Comments" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعليقات"
+          }
+        }
+      }
+    },
+    "Comments & Replies" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعليقات والردود"
+          }
+        }
+      }
+    },
+    "Comments must contain between 1 and 300 characters." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يحتوي التعليق على 1 إلى 300 حرف."
+          }
+        }
+      }
+    },
+    "Community" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المجتمع"
+          }
+        }
+      }
+    },
+    "Community Feed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موجز المجتمع"
+          }
+        }
+      }
+    },
+    "Community More" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد من المجتمع"
+          }
+        }
+      }
+    },
+    "Community Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منشور المجتمع"
+          }
+        }
+      }
+    },
+    "Community Profile & Groups" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف المجتمع والمجموعات"
+          }
+        }
+      }
+    },
+    "Complete 12 workouts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل 12 تمرينًا"
+          }
+        }
+      }
+    },
+    "Complete a workout and log weights to see your PRs." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل تمرينًا وسجّل الأوزان لترى أرقامك القياسية."
+          }
+        }
+      }
+    },
+    "Completed workouts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التمارين المكتملة"
+          }
+        }
+      }
+    },
+    "Confirm Password" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأكيد كلمة المرور"
+          }
+        }
+      }
+    },
+    "Connect. Share. Grow." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تواصل. شارك. تطوّر."
+          }
+        }
+      }
+    },
+    "Connecting to your Ares cloud account…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الاتصال بحساب Ares السحابي…"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متابعة"
+          }
+        }
+      }
+    },
+    "Continue to the full range of motion" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تابع حتى المدى الكامل للحركة"
+          }
+        }
+      }
+    },
+    "Core" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجذع"
+          }
+        }
+      }
+    },
+    "Core stability" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثبات الجذع"
+          }
+        }
+      }
+    },
+    "Could not connect to the USDA food database. Please try again later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر الاتصال بقاعدة بيانات USDA للأطعمة. يرجى المحاولة لاحقًا."
+          }
+        }
+      }
+    },
+    "Could not create the account." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر إنشاء الحساب."
+          }
+        }
+      }
+    },
+    "Could not load the selected proof image." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تحميل صورة الإثبات المحددة."
+          }
+        }
+      }
+    },
+    "Could not save your profile." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ ملفك الشخصي."
+          }
+        }
+      }
+    },
+    "Create a workout in the AI Coach tab." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ تمرينًا في تبويب المدرب الذكي."
+          }
+        }
+      }
+    },
+    "Create Account" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنشاء حساب"
+          }
+        }
+      }
+    },
+    "Create Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنشاء منشور"
+          }
+        }
+      }
+    },
+    "Create the first fitness group for members to join." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ أول مجموعة لياقة لينضم إليها الأعضاء."
+          }
+        }
+      }
+    },
+    "Curl a little farther before lowering" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اثنِ أكثر قليلًا قبل الإنزال"
+          }
+        }
+      }
+    },
+    "Current Weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوزن الحالي"
+          }
+        }
+      }
+    },
+    "Currently following: %@ · Movement stage: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتتبّع حاليًا: %1$@ · مرحلة الحركة: %2$@"
+          }
+        }
+      }
+    },
+    "Customizable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قابل للتخصيص"
+          }
+        }
+      }
+    },
+    "Daily Targets" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأهداف اليومية"
+          }
+        }
+      }
+    },
+    "Dairy" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الألبان"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "داكن"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التاريخ"
+          }
+        }
+      }
+    },
+    "Day %lld · %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "Day name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم اليوم"
+          }
+        }
+      }
+    },
+    "Days in weekly plan: %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيام الخطة الأسبوعية: %lld"
+          }
+        }
+      }
+    },
+    "Defaults from your generated plan. You can change them for this replacement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القيم الافتراضية من خطتك المُنشأة. يمكنك تغييرها لهذا البديل."
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
+          }
+        }
+      }
+    },
+    "Delete comment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف التعليق"
+          }
+        }
+      }
+    },
+    "Delete group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف المجموعة"
+          }
+        }
+      }
+    },
+    "Delete this comment?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف هذا التعليق؟"
+          }
+        }
+      }
+    },
+    "Delete this group?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف هذه المجموعة؟"
+          }
+        }
+      }
+    },
+    "Demonstration video" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فيديو توضيحي"
+          }
+        }
+      }
+    },
+    "Describe what you achieved" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صف ما حققته"
+          }
+        }
+      }
+    },
+    "Description" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوصف"
+          }
+        }
+      }
+    },
+    "Dinner" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العشاء"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم"
+          }
+        }
+      }
+    },
+    "Dumbbells" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدمبل"
+          }
+        }
+      }
+    },
+    "Earn the Ares monthly prize" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اربح جائزة Ares الشهرية"
+          }
+        }
+      }
+    },
+    "Easy walk or cycle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشي أو ركوب دراجة بسهولة"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل"
+          }
+        }
+      }
+    },
+    "Edit group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل المجموعة"
+          }
+        }
+      }
+    },
+    "Edit Profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل الملف الشخصي"
+          }
+        }
+      }
+    },
+    "Elbow extension" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدّ المرفق"
+          }
+        }
+      }
+    },
+    "Elbow flexion" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثني المرفق"
+          }
+        }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البريد الإلكتروني"
+          }
+        }
+      }
+    },
+    "Email or user ID" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البريد الإلكتروني أو معرّف المستخدم"
+          }
+        }
+      }
+    },
+    "Enter a calorie budget and get suggestions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل ميزانية سعرات واحصل على اقتراحات"
+          }
+        }
+      }
+    },
+    "Enter a reason (1–200 characters)." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل سببًا (1–200 حرف)."
+          }
+        }
+      }
+    },
+    "Enter a valid achievement result." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل نتيجة إنجاز صحيحة."
+          }
+        }
+      }
+    },
+    "Enter a valid positive result." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل نتيجة موجبة صحيحة."
+          }
+        }
+      }
+    },
+    "Equipment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المعدات"
+          }
+        }
+      }
+    },
+    "Estimated 1RM: %@ kg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحد الأقصى المقدّر لتكرار واحد: %@ كغ"
+          }
+        }
+      }
+    },
+    "Estimated weight over the next 30 days" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوزن المتوقع خلال الثلاثين يومًا القادمة"
+          }
+        }
+      }
+    },
+    "Everyone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجميع"
+          }
+        }
+      }
+    },
+    "Everything a moderator can do, plus managing the team and fitness groups." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل ما يستطيعه المشرف، بالإضافة إلى إدارة الفريق ومجموعات اللياقة."
+          }
+        }
+      }
+    },
+    "Evidence is reviewed before an entry can be voted on. One vote per account each month. The monthly prize is awarded by the Ares team after reviewing the final ranking." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُراجع الأدلة قبل إمكانية التصويت على الإدخال. صوت واحد لكل حساب شهريًا. يمنح فريق Ares الجائزة الشهرية بعد مراجعة الترتيب النهائي."
+          }
+        }
+      }
+    },
+    "Exercise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التمرين"
+          }
+        }
+      }
+    },
+    "Exercise demonstration video for %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فيديو توضيحي لتمرين %@"
+          }
+        }
+      }
+    },
+    "Exercise demonstrations are educational, not medical advice. Seek qualified guidance for injuries or health concerns." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العروض التوضيحية للتمارين لأغراض تعليمية وليست نصيحة طبية. استشر مختصًا مؤهلًا في حال الإصابات أو المخاوف الصحية."
+          }
+        }
+      }
+    },
+    "Exercise details" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل التمرين"
+          }
+        }
+      }
+    },
+    "Exercise guide" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دليل التمرين"
+          }
+        }
+      }
+    },
+    "Exercise library" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مكتبة التمارين"
+          }
+        }
+      }
+    },
+    "Exercise name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم التمرين"
+          }
+        }
+      }
+    },
+    "Experience" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخبرة"
+          }
+        }
+      }
+    },
+    "Extend your arm fully overhead" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدّ ذراعك بالكامل فوق رأسك"
+          }
+        }
+      }
+    },
+    "Extend your elbow back to the start" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدّ مرفقك للعودة إلى البداية"
+          }
+        }
+      }
+    },
+    "Extend your knee steadily while seated" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدّ ركبتك بثبات وأنت جالس"
+          }
+        }
+      }
+    },
+    "Fair tracking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبّع مقبول"
+          }
+        }
+      }
+    },
+    "Fat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدهون"
+          }
+        }
+      }
+    },
+    "Feet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قدم"
+          }
+        }
+      }
+    },
+    "Find Food by Calories" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن طعام حسب السعرات"
+          }
+        }
+      }
+    },
+    "Find member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن عضو"
+          }
+        }
+      }
+    },
+    "Find Recommendations" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعرض التوصيات"
+          }
+        }
+      }
+    },
+    "Find start" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن وضع البداية"
+          }
+        }
+      }
+    },
+    "Finding alternatives..." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ البحث عن بدائل..."
+          }
+        }
+      }
+    },
+    "Finding side" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحديد الجانب"
+          }
+        }
+      }
+    },
+    "Finish and log workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنهاء التمرين وتسجيله"
+          }
+        }
+      }
+    },
+    "Fish" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأسماك"
+          }
+        }
+      }
+    },
+    "Fitness Goal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هدف اللياقة"
+          }
+        }
+      }
+    },
+    "Fitness Groups" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموعات اللياقة"
+          }
+        }
+      }
+    },
+    "Fitness groups" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموعات اللياقة"
+          }
+        }
+      }
+    },
+    "Fitness tools" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدوات اللياقة"
+          }
+        }
+      }
+    },
+    "Follow the demonstration for exercise-specific form." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتبع العرض التوضيحي للأداء الصحيح لكل تمرين."
+          }
+        }
+      }
+    },
+    "Food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطعام"
+          }
+        }
+      }
+    },
+    "FOOD ADDED SUCCESSFULLY" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة الطعام بنجاح"
+          }
+        }
+      }
+    },
+    "Food Database" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قاعدة بيانات الأطعمة"
+          }
+        }
+      }
+    },
+    "For example: repeated spam" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثال: رسائل مزعجة متكررة"
+          }
+        }
+      }
+    },
+    "For loose clothing, keep the working joints in view and use even lighting. Briefly hidden joints are tolerated, but fully obscured joints cannot be measured reliably. Camera processing stays on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مع الملابس الفضفاضة، أبقِ المفاصل العاملة ظاهرة واستخدم إضاءة متساوية. يُتسامح مع اختفاء المفاصل لفترة قصيرة، لكن لا يمكن قياس المفاصل المحجوبة تمامًا بدقة. تبقى معالجة الكاميرا على هذا الجهاز."
+          }
+        }
+      }
+    },
+    "From the side, sit on a chair with your hip, knee and ankle visible. Straighten and lower your leg." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من الجانب، اجلس على كرسي مع ظهور الورك والركبة والكاحل. مدّ ساقك ثم أنزلها."
+          }
+        }
+      }
+    },
+    "From your side, keep your shoulder, elbow and hip visible. Raise your arm in front of you." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من جانبك، أبقِ الكتف والمرفق والورك ظاهرة. ارفع ذراعك أمامك."
+          }
+        }
+      }
+    },
+    "Front camera unavailable — use a physical iPhone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكاميرا الأمامية غير متاحة — استخدم جهاز iPhone فعليًا"
+          }
+        }
+      }
+    },
+    "Front raise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرفع الأمامي"
+          }
+        }
+      }
+    },
+    "Fruit" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفواكه"
+          }
+        }
+      }
+    },
+    "ft" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قدم"
+          }
+        }
+      }
+    },
+    "Full range reached — return to start" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم بلوغ المدى الكامل — عد إلى البداية"
+          }
+        }
+      }
+    },
+    "Full repetition counted ✓" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم احتساب تكرار كامل ✓"
+          }
+        }
+      }
+    },
+    "g" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غ"
+          }
+        }
+      }
+    },
+    "Gain Muscle" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زيادة العضلات"
+          }
+        }
+      }
+    },
+    "Gain Weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زيادة الوزن"
+          }
+        }
+      }
+    },
+    "General" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عام"
+          }
+        }
+      }
+    },
+    "General fitness" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لياقة عامة"
+          }
+        }
+      }
+    },
+    "Generate a workout, preview every day, swap exercises you don't like, and save only when you're ready." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ تمرينًا، واستعرض كل يوم، واستبدل التمارين التي لا تعجبك، واحفظ فقط عندما تكون جاهزًا."
+          }
+        }
+      }
+    },
+    "Generate AI workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنشئ تمرينًا بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Generated plan — review before saving" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطة المُنشأة — راجعها قبل الحفظ"
+          }
+        }
+      }
+    },
+    "Generating..." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الإنشاء..."
+          }
+        }
+      }
+    },
+    "Gentle mobility flow" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمارين حركة لطيفة"
+          }
+        }
+      }
+    },
+    "Get Started" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ الآن"
+          }
+        }
+      }
+    },
+    "Glute bridge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جسر الألوية"
+          }
+        }
+      }
+    },
+    "Glutes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الألوية"
+          }
+        }
+      }
+    },
+    "Go a little deeper to complete the squat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انزل أعمق قليلًا لإكمال القرفصاء"
+          }
+        }
+      }
+    },
+    "Goal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهدف"
+          }
+        }
+      }
+    },
+    "Goal: Maintain" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهدف: الحفاظ"
+          }
+        }
+      }
+    },
+    "Good framing — keep the measured side in view" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إطار جيد — أبقِ الجانب المقاس ظاهرًا"
+          }
+        }
+      }
+    },
+    "Good tracking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبّع جيد"
+          }
+        }
+      }
+    },
+    "Grains" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحبوب"
+          }
+        }
+      }
+    },
+    "grams" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غرام"
+          }
+        }
+      }
+    },
+    "Group Details" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل المجموعة"
+          }
+        }
+      }
+    },
+    "Group name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم المجموعة"
+          }
+        }
+      }
+    },
+    "Group names need 1–60 characters and descriptions up to 300." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يتكوّن اسم المجموعة من 1 إلى 60 حرفًا والوصف حتى 300 حرف."
+          }
+        }
+      }
+    },
+    "Group Posts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منشورات المجموعة"
+          }
+        }
+      }
+    },
+    "Groups" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المجموعات"
+          }
+        }
+      }
+    },
+    "Gym" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النادي الرياضي"
+          }
+        }
+      }
+    },
+    "Gym Milestone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنجاز في النادي"
+          }
+        }
+      }
+    },
+    "Hammer curl" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثني المطرقة"
+          }
+        }
+      }
+    },
+    "Hamstrings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوتار الركبة"
+          }
+        }
+      }
+    },
+    "Heaviest logged: %@ kg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثقل وزن مسجّل: %@ كغ"
+          }
+        }
+      }
+    },
+    "Height" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطول"
+          }
+        }
+      }
+    },
+    "Hidden" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخفية"
+          }
+        }
+      }
+    },
+    "Hidden groups don't appear in the group list, so new members can't join them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تظهر المجموعات المخفية في قائمة المجموعات، لذا لا يمكن لأعضاء جدد الانضمام إليها."
+          }
+        }
+      }
+    },
+    "Hip hinge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثني الورك"
+          }
+        }
+      }
+    },
+    "Hold the starting position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حافظ على وضع البداية"
+          }
+        }
+      }
+    },
+    "Hold the starting position to arm the counter" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حافظ على وضع البداية لتفعيل العدّاد"
+          }
+        }
+      }
+    },
+    "Hold the starting position to begin" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حافظ على وضع البداية للبدء"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرئيسية"
+          }
+        }
+      }
+    },
+    "Horizontal pull" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سحب أفقي"
+          }
+        }
+      }
+    },
+    "Horizontal push" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دفع أفقي"
+          }
+        }
+      }
+    },
+    "How old are you?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كم عمرك؟"
+          }
+        }
+      }
+    },
+    "Identity" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهوية"
+          }
+        }
+      }
+    },
+    "Imperial" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إمبراطوري"
+          }
+        }
+      }
+    },
+    "Improve lighting or expose your joints for clearer tracking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسّن الإضاءة أو اكشف مفاصلك لتتبّع أوضح"
+          }
+        }
+      }
+    },
+    "in" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بوصة"
+          }
+        }
+      }
+    },
+    "In 30 Days" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد 30 يومًا"
+          }
+        }
+      }
+    },
+    "IN USE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد الاستخدام"
+          }
+        }
+      }
+    },
+    "Inches" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بوصة"
+          }
+        }
+      }
+    },
+    "Include active recovery" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تضمين تعافٍ نشط"
+          }
+        }
+      }
+    },
+    "Includes a photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتضمن صورة"
+          }
+        }
+      }
+    },
+    "Incorrect email or password." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+          }
+        }
+      }
+    },
+    "Increase body weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زيادة وزن الجسم"
+          }
+        }
+      }
+    },
+    "Intermediate" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوسط"
+          }
+        }
+      }
+    },
+    "Join Group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انضم إلى المجموعة"
+          }
+        }
+      }
+    },
+    "Join the selected fitness group before posting to it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انضم إلى مجموعة اللياقة المحددة قبل النشر فيها."
+          }
+        }
+      }
+    },
+    "Joined" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منضم"
+          }
+        }
+      }
+    },
+    "Joined Group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انضممت إلى المجموعة"
+          }
+        }
+      }
+    },
+    "JOINT ANGLE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زاوية المفصل"
+          }
+        }
+      }
+    },
+    "Joint details" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل المفاصل"
+          }
+        }
+      }
+    },
+    "kcal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سعرة"
+          }
+        }
+      }
+    },
+    "Keep post and dismiss reports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إبقاء المنشور وتجاهل البلاغات"
+          }
+        }
+      }
+    },
+    "Keep the required joints visible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبقِ المفاصل المطلوبة ظاهرة"
+          }
+        }
+      }
+    },
+    "Keep your current weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حافظ على وزنك الحالي"
+          }
+        }
+      }
+    },
+    "Keep your hip, knee and ankle in view. Small ankle movements are difficult to judge using 2D pose tracking." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبقِ الورك والركبة والكاحل ظاهرة. يصعب تقييم حركات الكاحل الصغيرة بتتبّع الوضع ثنائي الأبعاد."
+          }
+        }
+      }
+    },
+    "Keep your shoulder, elbow and hip in view. Side-view tracking is experimental for this movement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبقِ الكتف والمرفق والورك ظاهرة. التتبّع من الجانب تجريبي لهذه الحركة."
+          }
+        }
+      }
+    },
+    "kg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كغ"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة"
+          }
+        }
+      }
+    },
+    "Lateral raise (experimental)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرفع الجانبي (تجريبي)"
+          }
+        }
+      }
+    },
+    "Latest updates" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر التحديثات"
+          }
+        }
+      }
+    },
+    "lb" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رطل"
+          }
+        }
+      }
+    },
+    "Learn the movement" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعلّم الحركة"
+          }
+        }
+      }
+    },
+    "Left" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسار"
+          }
+        }
+      }
+    },
+    "LEFT JOINT" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفصل الأيسر"
+          }
+        }
+      }
+    },
+    "Lift a little higher to reach the target" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارفع أعلى قليلًا للوصول إلى الهدف"
+          }
+        }
+      }
+    },
+    "Lift suspension" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفع الإيقاف"
+          }
+        }
+      }
+    },
+    "Lift your arm forward to about shoulder height" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارفع ذراعك للأمام إلى مستوى الكتف تقريبًا"
+          }
+        }
+      }
+    },
+    "Lift your hips, keeping shoulders grounded" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارفع وركيك مع إبقاء الكتفين على الأرض"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فاتح"
+          }
+        }
+      }
+    },
+    "Light stretching" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمارين إطالة خفيفة"
+          }
+        }
+      }
+    },
+    "Like · %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعجاب · %lld"
+          }
+        }
+      }
+    },
+    "Likes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعجابات"
+          }
+        }
+      }
+    },
+    "LIVE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مباشر"
+          }
+        }
+      }
+    },
+    "LIVE COACH" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المدرب المباشر"
+          }
+        }
+      }
+    },
+    "Loading monthly ranking…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحميل الترتيب الشهري…"
+          }
+        }
+      }
+    },
+    "Loading saved posts…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تحميل المنشورات المحفوظة…"
+          }
+        }
+      }
+    },
+    "Log Out" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج"
+          }
+        }
+      }
+    },
+    "Log Out?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الخروج؟"
+          }
+        }
+      }
+    },
+    "Login" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل الدخول"
+          }
+        }
+      }
+    },
+    "Lose Fat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خسارة الدهون"
+          }
+        }
+      }
+    },
+    "Lose fat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خسارة الدهون"
+          }
+        }
+      }
+    },
+    "Low-intensity movement & mobility" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حركة منخفضة الشدة ومرونة"
+          }
+        }
+      }
+    },
+    "Lower a little farther to complete the lunge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انزل أكثر قليلًا لإكمال الطعنة"
+          }
+        }
+      }
+    },
+    "Lower into the lunge while keeping the measured leg visible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انزل في وضع الطعنة مع إبقاء الساق المقاسة ظاهرة"
+          }
+        }
+      }
+    },
+    "Lower the weight to shoulder height" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل الوزن إلى مستوى الكتف"
+          }
+        }
+      }
+    },
+    "Lower your arm slowly to your side" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل ذراعك ببطء إلى جانبك"
+          }
+        }
+      }
+    },
+    "Lower your arm to your side with control" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل ذراعك إلى جانبك بتحكم"
+          }
+        }
+      }
+    },
+    "Lower your arm until your elbow straightens" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل ذراعك حتى يستقيم مرفقك"
+          }
+        }
+      }
+    },
+    "Lower your body by bending both elbows; maintain a straight plank" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل جسمك بثني المرفقين مع الحفاظ على استقامة الجسم"
+          }
+        }
+      }
+    },
+    "Lower your heels fully to the floor" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل كعبيك بالكامل إلى الأرض"
+          }
+        }
+      }
+    },
+    "Lower your hips a little farther, keeping your feet visible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل وركيك أكثر قليلًا مع إبقاء قدميك ظاهرتين"
+          }
+        }
+      }
+    },
+    "Lower your hips to the mat to finish" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنزل وركيك إلى الأرض للإنهاء"
+          }
+        }
+      }
+    },
+    "Lower your leg back to the bent-knee position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد ساقك إلى وضع الركبة المثنية"
+          }
+        }
+      }
+    },
+    "Lunch" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الغداء"
+          }
+        }
+      }
+    },
+    "Lunge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطعنة"
+          }
+        }
+      }
+    },
+    "Maintain Weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحفاظ على الوزن"
+          }
+        }
+      }
+    },
+    "Make admin" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين كمسؤول"
+          }
+        }
+      }
+    },
+    "Make moderator" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين كمشرف"
+          }
+        }
+      }
+    },
+    "Match joint actions, movement direction, muscle emphasis, and equipment—not just the muscle group." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طابق حركات المفاصل واتجاه الحركة والعضلات المستهدفة والمعدات — وليس المجموعة العضلية فقط."
+          }
+        }
+      }
+    },
+    "Meal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجبة"
+          }
+        }
+      }
+    },
+    "Meal Details" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تفاصيل الوجبة"
+          }
+        }
+      }
+    },
+    "Meal Planner" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مخطط الوجبات"
+          }
+        }
+      }
+    },
+    "Meal Type" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نوع الوجبة"
+          }
+        }
+      }
+    },
+    "Meal type: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نوع الوجبة: %@"
+          }
+        }
+      }
+    },
+    "Meals" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوجبات"
+          }
+        }
+      }
+    },
+    "Meals for %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجبات %@"
+          }
+        }
+      }
+    },
+    "Measurement Units" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وحدات القياس"
+          }
+        }
+      }
+    },
+    "Meat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللحوم"
+          }
+        }
+      }
+    },
+    "Media attachment (optional)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرفق وسائط (اختياري)"
+          }
+        }
+      }
+    },
+    "Member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضو"
+          }
+        }
+      }
+    },
+    "Members are removed from the group and its posts stop appearing in the app. This can't be undone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُزال الأعضاء من المجموعة وتتوقف منشوراتها عن الظهور في التطبيق. لا يمكن التراجع عن ذلك."
+          }
+        }
+      }
+    },
+    "Metric" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متري"
+          }
+        }
+      }
+    },
+    "Milestones" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإنجازات المرحلية"
+          }
+        }
+      }
+    },
+    "Moderation" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشراف"
+          }
+        }
+      }
+    },
+    "Moderation actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات الإشراف"
+          }
+        }
+      }
+    },
+    "Moderation Center" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مركز الإشراف"
+          }
+        }
+      }
+    },
+    "Moderator" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشرف"
+          }
+        }
+      }
+    },
+    "Moderators and admins can also delete any post or comment, and suspend its author, from the post's menu in Community." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للمشرفين والمسؤولين أيضًا حذف أي منشور أو تعليق وإيقاف كاتبه من قائمة المنشور في المجتمع."
+          }
+        }
+      }
+    },
+    "Monthly achievements" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإنجازات الشهرية"
+          }
+        }
+      }
+    },
+    "MONTHLY CHALLENGE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحدي الشهري"
+          }
+        }
+      }
+    },
+    "Monthly challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحدي الشهري"
+          }
+        }
+      }
+    },
+    "Monthly ranking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الترتيب الشهري"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد"
+          }
+        }
+      }
+    },
+    "Move back until your body is visible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تراجع للخلف حتى يظهر جسمك"
+          }
+        }
+      }
+    },
+    "Movement completed, but AI did not verify the exercise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتملت الحركة، لكن الذكاء الاصطناعي لم يتحقق من التمرين"
+          }
+        }
+      }
+    },
+    "My Community Profile & Activity" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملفي ونشاطي في المجتمع"
+          }
+        }
+      }
+    },
+    "My Profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملفي الشخصي"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم"
+          }
+        }
+      }
+    },
+    "New exercise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمرين جديد"
+          }
+        }
+      }
+    },
+    "New group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموعة جديدة"
+          }
+        }
+      }
+    },
+    "No comments yet. Start the discussion." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد تعليقات بعد. ابدأ النقاش."
+          }
+        }
+      }
+    },
+    "No completed workouts yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد تمارين مكتملة بعد."
+          }
+        }
+      }
+    },
+    "No estimated change" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد تغيّر متوقع"
+          }
+        }
+      }
+    },
+    "No food added" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُضف طعام"
+          }
+        }
+      }
+    },
+    "No food added yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُضف أي طعام بعد."
+          }
+        }
+      }
+    },
+    "No foods found. Try chicken, rice, egg, or apple." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على أطعمة. جرّب دجاج، أرز، بيض، أو تفاح."
+          }
+        }
+      }
+    },
+    "No groups found" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على مجموعات"
+          }
+        }
+      }
+    },
+    "No groups yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد مجموعات بعد"
+          }
+        }
+      }
+    },
+    "No internet connection. Cloud features will connect when you are online." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد اتصال بالإنترنت. ستتصل الميزات السحابية عندما تكون متصلًا."
+          }
+        }
+      }
+    },
+    "No matching exercises" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد تمارين مطابقة"
+          }
+        }
+      }
+    },
+    "No meals planned for this day." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد وجبات مخططة لهذا اليوم."
+          }
+        }
+      }
+    },
+    "No meals yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد وجبات بعد"
+          }
+        }
+      }
+    },
+    "No member was found with that email or user ID." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على عضو بهذا البريد الإلكتروني أو المعرّف."
+          }
+        }
+      }
+    },
+    "No open reports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد بلاغات مفتوحة"
+          }
+        }
+      }
+    },
+    "No pose" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُكتشف وضع"
+          }
+        }
+      }
+    },
+    "No posts in this group yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منشورات في هذه المجموعة بعد."
+          }
+        }
+      }
+    },
+    "No posts yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منشورات بعد"
+          }
+        }
+      }
+    },
+    "No public posts yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منشورات عامة بعد."
+          }
+        }
+      }
+    },
+    "No saved posts yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منشورات محفوظة بعد"
+          }
+        }
+      }
+    },
+    "No saved workouts yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد تمارين محفوظة بعد."
+          }
+        }
+      }
+    },
+    "No suggestions returned. Try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُرجع أي اقتراحات. حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "No suitable foods were found. Some online searches could not be completed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على أطعمة مناسبة. تعذّر إكمال بعض عمليات البحث عبر الإنترنت."
+          }
+        }
+      }
+    },
+    "No suitable foods were found. Try a different meal type or calorie budget." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على أطعمة مناسبة. جرّب نوع وجبة أو ميزانية سعرات مختلفة."
+          }
+        }
+      }
+    },
+    "No suspended members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد أعضاء موقوفون"
+          }
+        }
+      }
+    },
+    "No user is currently logged in." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد مستخدم مسجّل الدخول حاليًا."
+          }
+        }
+      }
+    },
+    "No user is logged in." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد مستخدم مسجّل الدخول."
+          }
+        }
+      }
+    },
+    "No verified achievements yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إنجازات موثّقة بعد"
+          }
+        }
+      }
+    },
+    "Not approved" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير معتمد"
+          }
+        }
+      }
+    },
+    "Not set" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير محدد"
+          }
+        }
+      }
+    },
+    "NutriPlan" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NutriPlan"
+          }
+        }
+      }
+    },
+    "Nutrition" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التغذية"
+          }
+        }
+      }
+    },
+    "OFFLINE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متصل"
+          }
+        }
+      }
+    },
+    "Offline Core ML + MediaPipe ready (experimental)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Core ML وMediaPipe جاهزان دون اتصال (تجريبي)"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسنًا"
+          }
+        }
+      }
+    },
+    "One OPENROUTER_API_KEY is shared by workout generation and exercise alternatives, and is stored in Apple Keychain on this device. For a public production release, move the key to a secure backend rather than shipping a shared secret in the app." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُستخدم مفتاح OPENROUTER_API_KEY واحد لإنشاء التمارين وبدائلها، ويُخزَّن في سلسلة مفاتيح Apple على هذا الجهاز. عند الإصدار العام، انقل المفتاح إلى خادم آمن بدل تضمين سرّ مشترك في التطبيق."
+          }
+        }
+      }
+    },
+    "One vote per member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوت واحد لكل عضو"
+          }
+        }
+      }
+    },
+    "Open profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الملف الشخصي"
+          }
+        }
+      }
+    },
+    "Open rep counter & form coach" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح عدّاد التكرارات ومدرب الأداء"
+          }
+        }
+      }
+    },
+    "OpenRouter API key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفتاح OpenRouter API"
+          }
+        }
+      }
+    },
+    "OpenRouter API Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات OpenRouter API"
+          }
+        }
+      }
+    },
+    "OpenRouter did not return an HTTP response." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُرجع OpenRouter استجابة HTTP."
+          }
+        }
+      }
+    },
+    "OpenRouter is rate-limiting requests. Wait briefly and try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحدّ OpenRouter من الطلبات. انتظر قليلًا ثم حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "OpenRouter rejected the API key. Check the single key in AI Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفض OpenRouter مفتاح API. تحقق من المفتاح في إعدادات الذكاء الاصطناعي."
+          }
+        }
+      }
+    },
+    "OpenRouter returned an empty response. Try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع OpenRouter استجابة فارغة. حاول مرة أخرى."
+          }
+        }
+      }
+    },
+    "Opens your Ares profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح ملفك الشخصي في Ares"
+          }
+        }
+      }
+    },
+    "Partial rep — reach the full range before returning" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكرار جزئي — بلّغ المدى الكامل قبل العودة"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة المرور"
+          }
+        }
+      }
+    },
+    "Passwords do not match." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمتا المرور غير متطابقتين."
+          }
+        }
+      }
+    },
+    "Pause" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف مؤقت"
+          }
+        }
+      }
+    },
+    "Pending review" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قيد المراجعة"
+          }
+        }
+      }
+    },
+    "per %lldg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لكل %lld غ"
+          }
+        }
+      }
+    },
+    "Personal Best" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أفضل أداء شخصي"
+          }
+        }
+      }
+    },
+    "Personal Information" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المعلومات الشخصية"
+          }
+        }
+      }
+    },
+    "Personal Record" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رقم قياسي شخصي"
+          }
+        }
+      }
+    },
+    "Personal records and history" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأرقام القياسية الشخصية والسجل"
+          }
+        }
+      }
+    },
+    "Pick a theme. System matches your iPhone's Light or Dark setting." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر سمة. خيار «النظام» يطابق إعداد الوضع الفاتح أو الداكن في iPhone."
+          }
+        }
+      }
+    },
+    "Place the camera sideways at floor level. Keep your shoulder, hip and knee visible as you raise and lower your hips." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع الكاميرا جانبيًا على مستوى الأرض. أبقِ الكتف والورك والركبة ظاهرة أثناء رفع وركيك وإنزالهما."
+          }
+        }
+      }
+    },
+    "Place your phone sideways and keep your hip, knee and ankle visible throughout the rep." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع هاتفك جانبيًا وأبقِ الورك والركبة والكاحل ظاهرة طوال التكرار."
+          }
+        }
+      }
+    },
+    "Place your phone sideways with your working joints visible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع هاتفك جانبيًا مع ظهور مفاصلك العاملة"
+          }
+        }
+      }
+    },
+    "Place your phone sideways. Keep your shoulder, elbow and wrist visible for the entire movement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع هاتفك جانبيًا. أبقِ الكتف والمرفق والمعصم ظاهرة طوال الحركة."
+          }
+        }
+      }
+    },
+    "Place your phone sideways. Show your wrist, elbow, shoulder, hip, knee and ankle. Start in a straight-arm plank." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع هاتفك جانبيًا. أظهر المعصم والمرفق والكتف والورك والركبة والكاحل. ابدأ بوضع البلانك بذراعين مستقيمتين."
+          }
+        }
+      }
+    },
+    "Plan name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم الخطة"
+          }
+        }
+      }
+    },
+    "Plan your meals.\nTrack your nutrition." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطّط وجباتك.\nتتبّع تغذيتك."
+          }
+        }
+      }
+    },
+    "Please choose a food." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى اختيار طعام."
+          }
+        }
+      }
+    },
+    "Please enter a food name." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال اسم الطعام."
+          }
+        }
+      }
+    },
+    "Please enter a password." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال كلمة المرور."
+          }
+        }
+      }
+    },
+    "Please enter a valid calorie budget." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال ميزانية سعرات صحيحة."
+          }
+        }
+      }
+    },
+    "Please enter a valid height." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال طول صحيح."
+          }
+        }
+      }
+    },
+    "Please enter a valid quantity." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال كمية صحيحة."
+          }
+        }
+      }
+    },
+    "Please enter a valid weight." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال وزن صحيح."
+          }
+        }
+      }
+    },
+    "Please enter an age between 16 and 60." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال عمر بين 16 و60."
+          }
+        }
+      }
+    },
+    "Please enter your email and password." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال بريدك الإلكتروني وكلمة المرور."
+          }
+        }
+      }
+    },
+    "Please enter your email." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال بريدك الإلكتروني."
+          }
+        }
+      }
+    },
+    "Please enter your name." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرجى إدخال اسمك."
+          }
+        }
+      }
+    },
+    "Pose detection confidence" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ثقة اكتشاف الوضع"
+          }
+        }
+      }
+    },
+    "Pose tracking temporarily unavailable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبّع الوضع غير متاح مؤقتًا"
+          }
+        }
+      }
+    },
+    "Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشر"
+          }
+        }
+      }
+    },
+    "Post actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات المنشور"
+          }
+        }
+      }
+    },
+    "Post category" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فئة المنشور"
+          }
+        }
+      }
+    },
+    "Post removed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إزالة المنشور."
+          }
+        }
+      }
+    },
+    "Post text" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نص المنشور"
+          }
+        }
+      }
+    },
+    "Post text must contain between 1 and 500 characters." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يحتوي نص المنشور على 1 إلى 500 حرف."
+          }
+        }
+      }
+    },
+    "Posts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنشورات"
+          }
+        }
+      }
+    },
+    "Posts you bookmarked in the Ares community." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنشورات التي حفظتها في مجتمع Ares."
+          }
+        }
+      }
+    },
+    "Preparing on-device classifier…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تجهيز المصنّف على الجهاز…"
+          }
+        }
+      }
+    },
+    "Preparing pose tracking on your device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تجهيز تتبّع الوضع على جهازك."
+          }
+        }
+      }
+    },
+    "Preparing your cloud account…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تجهيز حسابك السحابي…"
+          }
+        }
+      }
+    },
+    "Press upward until your arm is nearly straight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادفع للأعلى حتى تصبح ذراعك شبه مستقيمة"
+          }
+        }
+      }
+    },
+    "Preview and swap exercises" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعرض التمارين واستبدلها"
+          }
+        }
+      }
+    },
+    "Preview every day, edit exercises, or replace anything you don't like." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استعرض كل يوم، وعدّل التمارين، أو استبدل أي شيء لا يعجبك."
+          }
+        }
+      }
+    },
+    "Previous" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السابق"
+          }
+        }
+      }
+    },
+    "Profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملف الشخصي"
+          }
+        }
+      }
+    },
+    "Profile & Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الملف الشخصي والإعدادات"
+          }
+        }
+      }
+    },
+    "Progress" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقدّم"
+          }
+        }
+      }
+    },
+    "Proof approved. This entry is now eligible for voting." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم اعتماد الإثبات. أصبح هذا الإدخال مؤهلًا للتصويت."
+          }
+        }
+      }
+    },
+    "Proof required" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإثبات مطلوب"
+          }
+        }
+      }
+    },
+    "Proof review queue" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قائمة مراجعة الإثباتات"
+          }
+        }
+      }
+    },
+    "Proof unavailable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإثبات غير متاح"
+          }
+        }
+      }
+    },
+    "Protein" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البروتين"
+          }
+        }
+      }
+    },
+    "Publish Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشر المنشور"
+          }
+        }
+      }
+    },
+    "Push back up until your elbows straighten" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادفع للأعلى حتى يستقيم مرفقاك"
+          }
+        }
+      }
+    },
+    "Push-up" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الضغط"
+          }
+        }
+      }
+    },
+    "Quads" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عضلات الفخذ الأمامية"
+          }
+        }
+      }
+    },
+    "Quantity" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكمية"
+          }
+        }
+      }
+    },
+    "Raise your arm closer to shoulder height" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارفع ذراعك أقرب إلى مستوى الكتف"
+          }
+        }
+      }
+    },
+    "Raise your arm toward shoulder height" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارفع ذراعك نحو مستوى الكتف"
+          }
+        }
+      }
+    },
+    "Raise your hips farther without arching your back" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارفع وركيك أكثر دون تقويس ظهرك"
+          }
+        }
+      }
+    },
+    "Reach 100,000 steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلوغ 100,000 خطوة"
+          }
+        }
+      }
+    },
+    "Reach the target elbow bend before extending" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلّغ زاوية ثني المرفق المستهدفة قبل المد"
+          }
+        }
+      }
+    },
+    "Ready" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز"
+          }
+        }
+      }
+    },
+    "Ready to pick up where you left off?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستعد لتكمل من حيث توقفت؟"
+          }
+        }
+      }
+    },
+    "Ready when you are" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز عندما تكون جاهزًا"
+          }
+        }
+      }
+    },
+    "Ready — " : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز — "
+          }
+        }
+      }
+    },
+    "Ready — begin a controlled repetition" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز — ابدأ تكرارًا متحكمًا به"
+          }
+        }
+      }
+    },
+    "Ready — start a controlled repetition" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز — ابدأ تكرارًا متحكمًا به"
+          }
+        }
+      }
+    },
+    "Reason" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السبب"
+          }
+        }
+      }
+    },
+    "Recent sessions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجلسات الأخيرة"
+          }
+        }
+      }
+    },
+    "Recognition inactive. Pose-based counting remains available for the selected exercise." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعرّف غير نشط. يظل العدّ المعتمد على الوضع متاحًا للتمرين المحدد."
+          }
+        }
+      }
+    },
+    "Recommended %@ Foods" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أطعمة موصى بها لـ%@"
+          }
+        }
+      }
+    },
+    "Recommended Foods" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأطعمة الموصى بها"
+          }
+        }
+      }
+    },
+    "Records" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأرقام القياسية"
+          }
+        }
+      }
+    },
+    "Records & history" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأرقام القياسية والسجل"
+          }
+        }
+      }
+    },
+    "Reduce body weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خفض وزن الجسم"
+          }
+        }
+      }
+    },
+    "Refresh saved posts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديث المنشورات المحفوظة"
+          }
+        }
+      }
+    },
+    "Regenerate similar exercises" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعد إنشاء تمارين مشابهة"
+          }
+        }
+      }
+    },
+    "Reject" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفض"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة"
+          }
+        }
+      }
+    },
+    "Remove key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة المفتاح"
+          }
+        }
+      }
+    },
+    "Remove Photo" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الصورة"
+          }
+        }
+      }
+    },
+    "Remove post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة المنشور"
+          }
+        }
+      }
+    },
+    "Remove role" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الدور"
+          }
+        }
+      }
+    },
+    "Remove this post?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة هذا المنشور؟"
+          }
+        }
+      }
+    },
+    "Rep rejected — move smoothly without jumping angles" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رُفض التكرار — تحرّك بسلاسة دون قفزات في الزوايا"
+          }
+        }
+      }
+    },
+    "Rep timed out — reset to the starting position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت مهلة التكرار — عد إلى وضع البداية"
+          }
+        }
+      }
+    },
+    "Replace exercise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استبدال التمرين"
+          }
+        }
+      }
+    },
+    "Replacing an exercise keeps your sets, reps, and rest settings. Personal records remain associated with the original exercise name." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتفظ استبدال التمرين بإعدادات المجموعات والتكرارات والراحة. تظل الأرقام القياسية مرتبطة باسم التمرين الأصلي."
+          }
+        }
+      }
+    },
+    "Reply" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رد"
+          }
+        }
+      }
+    },
+    "Replying to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرد على %@"
+          }
+        }
+      }
+    },
+    "Report Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن المنشور"
+          }
+        }
+      }
+    },
+    "Report sent for moderation review." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إرسال البلاغ لمراجعة الإشراف."
+          }
+        }
+      }
+    },
+    "Reported posts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنشورات المُبلّغ عنها"
+          }
+        }
+      }
+    },
+    "Reported posts will appear here for review." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر المنشورات المُبلّغ عنها هنا للمراجعة."
+          }
+        }
+      }
+    },
+    "reps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تكرارات"
+          }
+        }
+      }
+    },
+    "Reset counts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تعيين العدّ"
+          }
+        }
+      }
+    },
+    "Reset repetition counts?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تعيين عدد التكرارات؟"
+          }
+        }
+      }
+    },
+    "Reset valid and incomplete reps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تعيين التكرارات الصحيحة وغير المكتملة"
+          }
+        }
+      }
+    },
+    "Resistance bands" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحزمة المقاومة"
+          }
+        }
+      }
+    },
+    "Rest timer" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مؤقت الراحة"
+          }
+        }
+      }
+    },
+    "Rest: %llds" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الراحة: %lld ث"
+          }
+        }
+      }
+    },
+    "Resume" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استئناف"
+          }
+        }
+      }
+    },
+    "Return" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العودة"
+          }
+        }
+      }
+    },
+    "Return all the way to your start position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عد بالكامل إلى وضع البداية"
+          }
+        }
+      }
+    },
+    "Return timed out — reset your position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهت مهلة العودة — أعد ضبط وضعك"
+          }
+        }
+      }
+    },
+    "Return to the starting position and hold still" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عد إلى وضع البداية وابقَ ثابتًا"
+          }
+        }
+      }
+    },
+    "Review proof photos in the Achievements tab. Staff see the proof review queue there." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع صور الإثبات في تبويب الإنجازات، حيث تظهر قائمة مراجعة الإثباتات لفريق الإشراف."
+          }
+        }
+      }
+    },
+    "Review requested" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم طلب المراجعة"
+          }
+        }
+      }
+    },
+    "Review your plan" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "راجع خطتك"
+          }
+        }
+      }
+    },
+    "Reviews reports, removes posts and comments, suspends members and approves achievement proofs." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يراجع البلاغات، ويزيل المنشورات والتعليقات، ويوقف الأعضاء، ويعتمد إثباتات الإنجازات."
+          }
+        }
+      }
+    },
+    "Right" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمين"
+          }
+        }
+      }
+    },
+    "RIGHT JOINT" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المفصل الأيمن"
+          }
+        }
+      }
+    },
+    "Rise a little higher onto your toes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارتفع أعلى قليلًا على أطراف أصابعك"
+          }
+        }
+      }
+    },
+    "Rise onto your toes in a controlled motion" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارتفع على أطراف أصابعك بحركة متحكم بها"
+          }
+        }
+      }
+    },
+    "Role" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدور"
+          }
+        }
+      }
+    },
+    "Roles" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأدوار"
+          }
+        }
+      }
+    },
+    "Run 10 km" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجري 10 كم"
+          }
+        }
+      }
+    },
+    "Same as iPhone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثل لغة iPhone"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ"
+          }
+        }
+      }
+    },
+    "Save and activate" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ وتفعيل"
+          }
+        }
+      }
+    },
+    "Save Changes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ التغييرات"
+          }
+        }
+      }
+    },
+    "Save completed workout?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ التمرين المكتمل؟"
+          }
+        }
+      }
+    },
+    "Save key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ المفتاح"
+          }
+        }
+      }
+    },
+    "Save workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ التمرين"
+          }
+        }
+      }
+    },
+    "Saved plans" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطط المحفوظة"
+          }
+        }
+      }
+    },
+    "Saved Posts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنشورات المحفوظة"
+          }
+        }
+      }
+    },
+    "Search exercises or muscles" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن تمارين أو عضلات"
+          }
+        }
+      }
+    },
+    "Search fitness groups" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن مجموعات لياقة"
+          }
+        }
+      }
+    },
+    "Search Food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن طعام"
+          }
+        }
+      }
+    },
+    "Search food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن طعام"
+          }
+        }
+      }
+    },
+    "Search for a food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن طعام"
+          }
+        }
+      }
+    },
+    "Search Online" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عبر الإنترنت"
+          }
+        }
+      }
+    },
+    "Search Results" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتائج البحث"
+          }
+        }
+      }
+    },
+    "Searching..." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ البحث..."
+          }
+        }
+      }
+    },
+    "Seated leg extension" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدّ الساق جالسًا"
+          }
+        }
+      }
+    },
+    "Selected Day Nutrition" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغذية اليوم المحدد"
+          }
+        }
+      }
+    },
+    "Selected Food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطعام المحدد"
+          }
+        }
+      }
+    },
+    "Set %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المجموعة %lld"
+          }
+        }
+      }
+    },
+    "Set a personal record" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حقق رقمًا قياسيًا شخصيًا"
+          }
+        }
+      }
+    },
+    "Sets: %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المجموعات: %lld"
+          }
+        }
+      }
+    },
+    "Settings saved on this device." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حُفظت الإعدادات على هذا الجهاز."
+          }
+        }
+      }
+    },
+    "Share a workout, meal, gym milestone, or personal record." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارك تمرينًا أو وجبة أو إنجازًا في النادي أو رقمًا قياسيًا شخصيًا."
+          }
+        }
+      }
+    },
+    "Share with" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشاركة مع"
+          }
+        }
+      }
+    },
+    "Share workouts, meals, milestones, and progress with the Ares community." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارك التمارين والوجبات والإنجازات والتقدّم مع مجتمع Ares."
+          }
+        }
+      }
+    },
+    "Share your result with proof. Once verified, the community can vote for the achievement of the month." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارك نتيجتك مع إثبات. بعد التحقق، يمكن للمجتمع التصويت لإنجاز الشهر."
+          }
+        }
+      }
+    },
+    "Shoulder press" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضغط الكتف"
+          }
+        }
+      }
+    },
+    "Shoulders" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتفان"
+          }
+        }
+      }
+    },
+    "Show key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار المفتاح"
+          }
+        }
+      }
+    },
+    "Show similar movements only" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار الحركات المشابهة فقط"
+          }
+        }
+      }
+    },
+    "Side used for repetition counting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجانب المستخدم لعدّ التكرارات"
+          }
+        }
+      }
+    },
+    "Side-on plank required: straighten your body and keep hands under shoulders" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلزم وضع البلانك جانبيًا: افرد جسمك وضع يديك تحت كتفيك"
+          }
+        }
+      }
+    },
+    "Sign in before submitting an achievement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول قبل إرسال إنجاز."
+          }
+        }
+      }
+    },
+    "Sign in to comment." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول للتعليق."
+          }
+        }
+      }
+    },
+    "Sign in to join a group." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول للانضمام إلى مجموعة."
+          }
+        }
+      }
+    },
+    "Sign in to like posts." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول للإعجاب بالمنشورات."
+          }
+        }
+      }
+    },
+    "Sign in to publish a post." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول لنشر منشور."
+          }
+        }
+      }
+    },
+    "Sign in to report a post." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول للإبلاغ عن منشور."
+          }
+        }
+      }
+    },
+    "Sign in to save posts." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول لحفظ المنشورات."
+          }
+        }
+      }
+    },
+    "Sign in to use moderation tools." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول لاستخدام أدوات الإشراف."
+          }
+        }
+      }
+    },
+    "Sign in to view monthly achievements." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول لعرض الإنجازات الشهرية."
+          }
+        }
+      }
+    },
+    "Sign in to view your saved posts." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول لعرض منشوراتك المحفوظة."
+          }
+        }
+      }
+    },
+    "Sign in to vote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول للتصويت."
+          }
+        }
+      }
+    },
+    "Sign Up" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنشاء حساب"
+          }
+        }
+      }
+    },
+    "Signed in as" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسجّل الدخول بصفة"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تخطٍّ"
+          }
+        }
+      }
+    },
+    "Smart Food Recommendations" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توصيات غذائية ذكية"
+          }
+        }
+      }
+    },
+    "Snack" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجبة خفيفة"
+          }
+        }
+      }
+    },
+    "Squat" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القرفصاء"
+          }
+        }
+      }
+    },
+    "Staff" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فريق الإدارة"
+          }
+        }
+      }
+    },
+    "Stand back up fully to complete the rep" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قف بالكامل لإكمال التكرار"
+          }
+        }
+      }
+    },
+    "Stand side-on with even lighting and your whole body in view" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قف جانبيًا مع إضاءة متساوية وجسمك بالكامل ظاهر"
+          }
+        }
+      }
+    },
+    "Stand upright for a moment to calibrate, then squat sideways to the camera with hip, knee and ankle visible." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قف مستقيمًا للحظة للمعايرة، ثم انزل في القرفصاء جانبيًا للكاميرا مع ظهور الورك والركبة والكاحل."
+          }
+        }
+      }
+    },
+    "Standby" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في وضع الاستعداد"
+          }
+        }
+      }
+    },
+    "Start %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ %@"
+          }
+        }
+      }
+    },
+    "Start camera" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل الكاميرا"
+          }
+        }
+      }
+    },
+    "Start the camera to check visibility" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل الكاميرا للتحقق من الظهور"
+          }
+        }
+      }
+    },
+    "Start using Ares" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ استخدام Ares"
+          }
+        }
+      }
+    },
+    "Start with a manageable resistance and a controlled tempo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ بمقاومة يمكن التحكم بها وإيقاع متحكم به."
+          }
+        }
+      }
+    },
+    "Start your camera to see joint tracking, live reps and coaching cues." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل الكاميرا لرؤية تتبّع المفاصل والتكرارات المباشرة وتوجيهات التدريب."
+          }
+        }
+      }
+    },
+    "Starting camera…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تشغيل الكاميرا…"
+          }
+        }
+      }
+    },
+    "Starts or stops the on-device camera session" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشغّل جلسة الكاميرا على الجهاز أو يوقفها"
+          }
+        }
+      }
+    },
+    "Step %lld of 2" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخطوة %lld من 2"
+          }
+        }
+      }
+    },
+    "Step back until the full body is visible" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تراجع للخلف حتى يظهر جسمك بالكامل"
+          }
+        }
+      }
+    },
+    "Step farther back and keep all working joints inside the frame" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تراجع أكثر وأبقِ جميع المفاصل العاملة داخل الإطار"
+          }
+        }
+      }
+    },
+    "Stop camera" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف الكاميرا"
+          }
+        }
+      }
+    },
+    "Stop the camera before choosing another exercise" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوقف الكاميرا قبل اختيار تمرين آخر"
+          }
+        }
+      }
+    },
+    "Straighten your knee a little more" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افرد ركبتك أكثر قليلًا"
+          }
+        }
+      }
+    },
+    "Strength" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القوة"
+          }
+        }
+      }
+    },
+    "Submission failed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الإرسال."
+          }
+        }
+      }
+    },
+    "Submission rejected." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم رفض الإرسال."
+          }
+        }
+      }
+    },
+    "Submit" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال"
+          }
+        }
+      }
+    },
+    "Submit Achievement" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال الإنجاز"
+          }
+        }
+      }
+    },
+    "Submit an achievement" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرسل إنجازًا"
+          }
+        }
+      }
+    },
+    "Submit for review" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال للمراجعة"
+          }
+        }
+      }
+    },
+    "Submit your result with proof. Approved achievements will appear here for the monthly vote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرسل نتيجتك مع إثبات. ستظهر الإنجازات المعتمدة هنا للتصويت الشهري."
+          }
+        }
+      }
+    },
+    "Submitting…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الإرسال…"
+          }
+        }
+      }
+    },
+    "Suggested portion: %lldg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحصة المقترحة: %lld غ"
+          }
+        }
+      }
+    },
+    "Suspend" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف"
+          }
+        }
+      }
+    },
+    "Suspend author" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف الكاتب"
+          }
+        }
+      }
+    },
+    "Suspend member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف العضو"
+          }
+        }
+      }
+    },
+    "Suspended members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأعضاء الموقوفون"
+          }
+        }
+      }
+    },
+    "Suspended members can still use the app and read Community, but can't post or comment until a moderator lifts the suspension." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للأعضاء الموقوفين استخدام التطبيق وقراءة المجتمع، لكن لا يمكنهم النشر أو التعليق حتى يرفع مشرف الإيقاف."
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النظام"
+          }
+        }
+      }
+    },
+    "System follows your iPhone's language. The app updates right away." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتبع خيار «النظام» لغة iPhone. يتحدّث التطبيق فورًا."
+          }
+        }
+      }
+    },
+    "Tap any exercise to swap it with an alternative or adjust its sets and reps. Swipe left to remove." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على أي تمرين لاستبداله ببديل أو لتعديل مجموعاته وتكراراته. اسحب لليسار للإزالة."
+          }
+        }
+      }
+    },
+    "Target reps (e.g. 8–12)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التكرارات المستهدفة (مثل 8–12)"
+          }
+        }
+      }
+    },
+    "Team" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفريق"
+          }
+        }
+      }
+    },
+    "Technique guidance" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرشادات الأداء"
+          }
+        }
+      }
+    },
+    "Tell us a little about yourself so NutriPlan can calculate your nutrition goals." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أخبرنا قليلًا عن نفسك ليحسب NutriPlan أهدافك الغذائية."
+          }
+        }
+      }
+    },
+    "The AI classifier is supplemental. Counts use the selected exercise's pose, motion and timing checks; tracking confidence is not a form score." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصنّف الذكاء الاصطناعي مكمّل فقط. يعتمد العدّ على فحوص الوضع والحركة والتوقيت للتمرين المحدد؛ ثقة التتبّع ليست تقييمًا للأداء."
+          }
+        }
+      }
+    },
+    "The AI did not return JSON. Please retry." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُرجع الذكاء الاصطناعي بيانات JSON. يرجى إعادة المحاولة."
+          }
+        }
+      }
+    },
+    "The AI returned incomplete workout data. Please retry." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرجع الذكاء الاصطناعي بيانات تمرين غير مكتملة. يرجى إعادة المحاولة."
+          }
+        }
+      }
+    },
+    "The comment and its replies are deleted for everyone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُحذف التعليق وردوده للجميع."
+          }
+        }
+      }
+    },
+    "The OpenRouter account needs available credits or a different model." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج حساب OpenRouter إلى رصيد متاح أو نموذج مختلف."
+          }
+        }
+      }
+    },
+    "The person needs an Ares account that has connected to the cloud at least once." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يكون لدى الشخص حساب Ares اتصل بالسحابة مرة واحدة على الأقل."
+          }
+        }
+      }
+    },
+    "The post, its comments and likes are deleted for everyone. This can't be undone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُحذف المنشور وتعليقاته وإعجاباته للجميع. لا يمكن التراجع عن ذلك."
+          }
+        }
+      }
+    },
+    "The proof image could not be prepared. Choose another photo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تجهيز صورة الإثبات. اختر صورة أخرى."
+          }
+        }
+      }
+    },
+    "The proof image is too large. Choose a smaller screenshot or photo." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صورة الإثبات كبيرة جدًا. اختر لقطة شاشة أو صورة أصغر."
+          }
+        }
+      }
+    },
+    "The reply is deleted for everyone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُحذف الرد للجميع."
+          }
+        }
+      }
+    },
+    "The selected image could not be prepared." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تجهيز الصورة المحددة."
+          }
+        }
+      }
+    },
+    "The selected photo is too large. Choose a smaller image." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصورة المحددة كبيرة جدًا. اختر صورة أصغر."
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السمة"
+          }
+        }
+      }
+    },
+    "These foods were selected based on your meal type, calorie budget, and available nutritional information. Portions are estimates, and you can combine foods to make a complete meal." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيرت هذه الأطعمة بناءً على نوع وجبتك وميزانية السعرات والمعلومات الغذائية المتاحة. الحصص تقديرية، ويمكنك الجمع بين الأطعمة لتكوين وجبة كاملة."
+          }
+        }
+      }
+    },
+    "This food does not have valid calorie information." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يحتوي هذا الطعام على معلومات سعرات صحيحة."
+          }
+        }
+      }
+    },
+    "This is an estimate based on your nutrition goal. Actual weight changes can vary." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا تقدير مبني على هدفك الغذائي. قد تختلف تغيّرات الوزن الفعلية."
+          }
+        }
+      }
+    },
+    "This post has already been deleted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف هذا المنشور بالفعل."
+          }
+        }
+      }
+    },
+    "Today's Macros" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العناصر الغذائية اليوم"
+          }
+        }
+      }
+    },
+    "Today's Meals" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجبات اليوم"
+          }
+        }
+      }
+    },
+    "Today's Nutrition" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغذية اليوم"
+          }
+        }
+      }
+    },
+    "Too many attempts. Try again in a few minutes." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محاولات كثيرة جدًا. حاول مرة أخرى بعد بضع دقائق."
+          }
+        }
+      }
+    },
+    "Touch and hold a person to change their role, or swipe to remove it. You can't change your own role." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المس مطولًا أي شخص لتغيير دوره، أو اسحب لإزالته. لا يمكنك تغيير دورك."
+          }
+        }
+      }
+    },
+    "Track PRs" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتبّع الأرقام القياسية"
+          }
+        }
+      }
+    },
+    "Tracking briefly obscured — hold your position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التتبّع محجوب مؤقتًا — حافظ على وضعك"
+          }
+        }
+      }
+    },
+    "Tracking lost — return fully into view" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فُقد التتبّع — عد بالكامل إلى مجال الرؤية"
+          }
+        }
+      }
+    },
+    "Tracking options" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خيارات التتبّع"
+          }
+        }
+      }
+    },
+    "TRACKING QUALITY" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جودة التتبّع"
+          }
+        }
+      }
+    },
+    "Tracking side" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جانب التتبّع"
+          }
+        }
+      }
+    },
+    "Tracking side changed — return to your starting position" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيّر جانب التتبّع — عد إلى وضع البداية"
+          }
+        }
+      }
+    },
+    "Train smarter, eat better and grow with a community that has your back." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تدرّب بذكاء، وتغذَّ بشكل أفضل، وتطوّر مع مجتمع يدعمك."
+          }
+        }
+      }
+    },
+    "Training focus" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محور التدريب"
+          }
+        }
+      }
+    },
+    "Triceps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العضلة ثلاثية الرؤوس"
+          }
+        }
+      }
+    },
+    "Triceps extension" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدّ الذراع الخلفي"
+          }
+        }
+      }
+    },
+    "Try a different equipment filter, or turn off similar movements." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جرّب مرشّح معدات مختلفًا، أو أوقف الحركات المشابهة."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاول مرة أخرى"
+          }
+        }
+      }
+    },
+    "Try another search." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جرّب بحثًا آخر."
+          }
+        }
+      }
+    },
+    "Try chicken, rice, egg, apple, banana, or other foods." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جرّب دجاج، أرز، بيض، تفاح، موز، أو أطعمة أخرى."
+          }
+        }
+      }
+    },
+    "Unavailable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير متاح"
+          }
+        }
+      }
+    },
+    "Units" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوحدات"
+          }
+        }
+      }
+    },
+    "USDA" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USDA"
+          }
+        }
+      }
+    },
+    "USDA API access was denied. Please check your API key." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم رفض الوصول إلى USDA API. يرجى التحقق من مفتاح API."
+          }
+        }
+      }
+    },
+    "USDA API request limit reached. Please try again later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم بلوغ حد طلبات USDA API. يرجى المحاولة لاحقًا."
+          }
+        }
+      }
+    },
+    "USDA server is temporarily unavailable. Please try again later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خادم USDA غير متاح مؤقتًا. يرجى المحاولة لاحقًا."
+          }
+        }
+      }
+    },
+    "Use a comfortable range of motion; stop if you feel pain." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم مدى حركة مريحًا؛ وتوقف إذا شعرت بألم."
+          }
+        }
+      }
+    },
+    "User" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مستخدم"
+          }
+        }
+      }
+    },
+    "VALID REPS" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التكرارات الصحيحة"
+          }
+        }
+      }
+    },
+    "Vertical pull" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سحب عمودي"
+          }
+        }
+      }
+    },
+    "Vertical push" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دفع عمودي"
+          }
+        }
+      }
+    },
+    "Video not available yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفيديو غير متاح بعد"
+          }
+        }
+      }
+    },
+    "View active plan" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الخطة النشطة"
+          }
+        }
+      }
+    },
+    "Visible in Community" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ظاهرة في المجتمع"
+          }
+        }
+      }
+    },
+    "Vote for this" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوّت لهذا"
+          }
+        }
+      }
+    },
+    "Walk 30 km" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشي 30 كم"
+          }
+        }
+      }
+    },
+    "Watch demonstration / technique" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شاهد العرض / الأداء الصحيح"
+          }
+        }
+      }
+    },
+    "Watch exercise guide" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شاهد دليل التمرين"
+          }
+        }
+      }
+    },
+    "Watch technique" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شاهد الأداء الصحيح"
+          }
+        }
+      }
+    },
+    "Weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوزن"
+          }
+        }
+      }
+    },
+    "Weight personal records" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرقام الأوزان القياسية"
+          }
+        }
+      }
+    },
+    "Weight PR: %@ kg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرقم القياسي للوزن: %@ كغ"
+          }
+        }
+      }
+    },
+    "Weight Progress" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقدّم الوزن"
+          }
+        }
+      }
+    },
+    "Welcome back" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرحبًا بعودتك"
+          }
+        }
+      }
+    },
+    "Welcome back, %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرحبًا بعودتك، %@"
+          }
+        }
+      }
+    },
+    "Welcome to Ares" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرحبًا بك في Ares"
+          }
+        }
+      }
+    },
+    "What's your goal?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما هدفك؟"
+          }
+        }
+      }
+    },
+    "Why These Foods?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لماذا هذه الأطعمة؟"
+          }
+        }
+      }
+    },
+    "Workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمرين"
+          }
+        }
+      }
+    },
+    "Workout History & Records" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجل التمارين والأرقام القياسية"
+          }
+        }
+      }
+    },
+    "Workouts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التمارين"
+          }
+        }
+      }
+    },
+    "Write a comment or reply…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب تعليقًا أو ردًا…"
+          }
+        }
+      }
+    },
+    "years" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سنة"
+          }
+        }
+      }
+    },
+    "You can change this any time in Profile." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك تغيير ذلك في أي وقت من الملف الشخصي."
+          }
+        }
+      }
+    },
+    "You can vote for another member's verified achievement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك التصويت لإنجاز موثّق لعضو آخر."
+          }
+        }
+      }
+    },
+    "You can't change or remove your own role. Ask another admin." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكنك تغيير دورك أو إزالته. اطلب ذلك من مسؤول آخر."
+          }
+        }
+      }
+    },
+    "You have already voted for this month's achievement." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد صوّتّ بالفعل لإنجاز هذا الشهر."
+          }
+        }
+      }
+    },
+    "You haven’t posted yet. Share a workout, meal, or milestone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تنشر بعد. شارك تمرينًا أو وجبة أو إنجازًا."
+          }
+        }
+      }
+    },
+    "You voted this month" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوّتّ هذا الشهر"
+          }
+        }
+      }
+    },
+    "Your account doesn't have permission for this action." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يملك حسابك صلاحية هذا الإجراء."
+          }
+        }
+      }
+    },
+    "Your account is suspended from commenting. Contact the Ares team if you think this is a mistake." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسابك موقوف عن التعليق. تواصل مع فريق Ares إذا كنت تعتقد أن هذا خطأ."
+          }
+        }
+      }
+    },
+    "Your account is suspended from posting and commenting." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسابك موقوف عن النشر والتعليق."
+          }
+        }
+      }
+    },
+    "Your account is suspended from posting. Contact the Ares team if you think this is a mistake." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حسابك موقوف عن النشر. تواصل مع فريق Ares إذا كنت تعتقد أن هذا خطأ."
+          }
+        }
+      }
+    },
+    "Your AI Workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمرينك بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Your collection" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجموعتك"
+          }
+        }
+      }
+    },
+    "Your current height" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طولك الحالي"
+          }
+        }
+      }
+    },
+    "Your current weight" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وزنك الحالي"
+          }
+        }
+      }
+    },
+    "Your meals for today" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وجباتك اليوم"
+          }
+        }
+      }
+    },
+    "Your monthly vote has been recorded." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تسجيل صوتك الشهري."
+          }
+        }
+      }
+    },
+    "Your pending submissions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طلباتك قيد الانتظار"
+          }
+        }
+      }
+    },
+    "Your profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملفك الشخصي"
+          }
+        }
+      }
+    },
+    "Your result" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتيجتك"
+          }
+        }
+      }
+    },
+    "YOUR TRAINING, YOUR RULES" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تدريبك، قواعدك"
+          }
+        }
+      }
+    },
+    "Your vote" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوتك"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
