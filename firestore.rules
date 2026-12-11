@@ -6,22 +6,8 @@ service cloud.firestore {
     // --------------------------------------------------
     // Shared helpers
     // --------------------------------------------------
-    // Every rule below goes through signedIn(), so an account must have a
-    // verified email address before it can read or write anything. The app
-    // blocks unverified accounts too, but this is what actually enforces it.
     function signedIn() {
-      return request.auth != null
-        && request.auth.token.email_verified == true;
-    }
-
-    // Optional, stricter: also require that this session was completed with
-    // the second factor (TOTP). Firebase adds firebase.sign_in_second_factor
-    // to ID tokens from MFA sign-ins. To enforce 2FA server-side, test it in
-    // the emulator with your project and then add `&& usedSecondFactor()` to
-    // signedIn(). Left off by default because tokens minted right after
-    // enrollment (before the next sign-in) may not carry the claim.
-    function usedSecondFactor() {
-      return request.auth.token.firebase.get('sign_in_second_factor', null) != null;
+      return request.auth != null;
     }
 
     function ownsExistingDocument() {
@@ -146,44 +132,9 @@ service cloud.firestore {
     // --------------------------------------------------
     // USER PROFILE + SAVED POSTS
     // --------------------------------------------------
-    // A profile document may only carry the signed-in account's own email
-    // (admins look members up by it), a small avatar, and a username that the
-    // same request (batch/transaction) reserves in /usernames.
-    function ownsUsername(name) {
-      let path = /databases/$(database)/documents/usernames/$(name);
-      return existsAfter(path) && getAfter(path).data.uid == request.auth.uid;
-    }
-
-    function validUsernameChange() {
-      let data = request.resource.data;
-      return (resource == null && (!('username' in data) || ownsUsername(data.username)))
-        || (resource != null
-          && (!data.diff(resource.data).affectedKeys().hasAny(['username']) || ownsUsername(data.username)));
-    }
-
-    function validProfile() {
-      let data = request.resource.data;
-      return (!('email' in data) || data.email == request.auth.token.email.lower())
-        && (!('name' in data) || (data.name is string && data.name.size() <= 100))
-        && (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 170000))
-        && validUsernameChange();
-    }
-
-    // One document per taken username (lowercase), so names are unique.
-    match /usernames/{name} {
-      allow read: if signedIn();
-      allow create: if signedIn()
-        && name.matches('^[a-z0-9][a-z0-9._]{2,19}$')
-        && request.resource.data.uid == request.auth.uid;
-      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
-      allow update: if false;
-    }
-
     match /users/{userId} {
-      allow read, delete:
+      allow create, read, update, delete:
         if signedIn() && request.auth.uid == userId;
-      allow create, update:
-        if signedIn() && request.auth.uid == userId && validProfile();
 
       // Admins look members up by email to grant roles. (Saved posts below stay private.)
       allow read: if isAdmin();
@@ -242,6 +193,16 @@ service cloud.firestore {
     match /steps/{documentId} {
       allow create: if ownsNewDocument();
       allow read, delete: if ownsExistingDocument();
+      allow update: if ownsUpdatedDocument();
+    }
+
+    // Developer Database Test Screen (Debug builds only). Members can only touch
+    // their own test records; reading a missing record is allowed so the screen
+    // can confirm a delete worked.
+    match /devDatabaseTests/{documentId} {
+      allow create: if ownsNewDocument();
+      allow read: if signedIn() && (resource == null || resource.data.userId == request.auth.uid);
+      allow delete: if ownsExistingDocument();
       allow update: if ownsUpdatedDocument();
     }
 
@@ -429,20 +390,6 @@ service cloud.firestore {
           || isAresModerator());
 
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['userId', 'username', 'challengeTitle', 'metricValue',
-             'metricUnit', 'description', 'proofImageBase64', 'monthKey', 'status', 'createdAt',
-             'aiVerdict', 'aiReason', 'aiScore', 'aiScoreReason', 'screenshotValue'])
-        // Sprint 2: optional AI proof check and screenshot reading fields.
-        && (!('aiVerdict' in request.resource.data)
-            || request.resource.data.aiVerdict in ['valid', 'mismatch', 'unclear', 'unchecked'])
-        && (!('aiReason' in request.resource.data)
-            || (request.resource.data.aiReason is string && request.resource.data.aiReason.size() <= 300))
-        && (!('aiScore' in request.resource.data)
-            || (request.resource.data.aiScore is int && request.resource.data.aiScore >= 0 && request.resource.data.aiScore <= 100))
-        && (!('aiScoreReason' in request.resource.data)
-            || (request.resource.data.aiScoreReason is string && request.resource.data.aiScoreReason.size() <= 300))
-        && (!('screenshotValue' in request.resource.data)
-            || request.resource.data.screenshotValue is int || request.resource.data.screenshotValue is float)
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.username is string
         && request.resource.data.challengeTitle is string
@@ -457,39 +404,14 @@ service cloud.firestore {
         && request.resource.data.monthKey is string
         && request.resource.data.status == 'pending';
 
-      // Staff review: only pending entries (staff may review their own, e.g.
-      // to test the feature), and only the review fields can change.
       allow update: if isAresModerator()
-        && resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['status', 'reviewedBy', 'reviewedAt'])
         && request.resource.data.status in ['approved', 'rejected']
-        && request.resource.data.reviewedBy == request.auth.uid
-        && request.resource.data.reviewedAt == request.time;
+        && request.resource.data.reviewedBy == request.auth.uid;
 
-      // Authors can remove their own entry at any stage (pending, approved or
-      // rejected); staff can remove any entry.
-      allow delete: if isAresModerator() || ownsExistingDocument();
-    }
-
-    // Reason staff give when rejecting an entry. Readable by the entry's
-    // author and by staff; written only by staff.
-    match /achievementReviewNotes/{entryId} {
-      allow read: if signedIn()
-        && (resource.data.userId == request.auth.uid || isAresModerator());
-      allow create, update: if isAresModerator()
-        && request.resource.data.entryId == entryId
-        && request.resource.data.reviewedBy == request.auth.uid
-        && request.resource.data.note is string
-        && request.resource.data.note.size() > 0
-        && request.resource.data.note.size() <= 200
-        && exists(/databases/$(database)/documents/monthlyAchievementEntries/$(entryId))
-        && get(/databases/$(database)/documents/monthlyAchievementEntries/$(entryId)).data.userId == request.resource.data.userId;
-      // Removed with its entry: by staff, by the entry's author, or when there
-      // is no note (deleting a missing document is a no-op).
       allow delete: if isAresModerator()
-        || resource == null
-        || resource.data.userId == request.auth.uid;
+        || (ownsExistingDocument() && resource.data.status == 'pending');
     }
 
     match /monthlyAchievementVotes/{voteId} {
@@ -503,13 +425,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/monthlyAchievementEntries/$(request.resource.data.entryId)).data.status == 'approved'
         && get(/databases/$(database)/documents/monthlyAchievementEntries/$(request.resource.data.entryId)).data.monthKey == request.resource.data.monthKey
         && get(/databases/$(database)/documents/monthlyAchievementEntries/$(request.resource.data.entryId)).data.userId != request.auth.uid;
-      allow update: if false;
-      // When an entry is removed, its votes are cleared (in the same batch) so
-      // voters can vote again: by staff, or by the entry's author. get() reads
-      // the entry as it was before the batch, so it still exists here.
-      allow delete: if isAresModerator()
-        || (exists(/databases/$(database)/documents/monthlyAchievementEntries/$(resource.data.entryId))
-          && get(/databases/$(database)/documents/monthlyAchievementEntries/$(resource.data.entryId)).data.userId == request.auth.uid);
+      allow update, delete: if false;
     }
 
     // No other collection is accessible unless an explicit match above allows it.
