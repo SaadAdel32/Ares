@@ -1,90 +1,227 @@
 import SwiftUI
 import Combine
 import SwiftData
+import FirebaseAuth
 
+/// Security switches for the account system.
+enum AresSecurityConfig {
+    /// When true, every account must enroll an authenticator app (TOTP)
+    /// before it can use the app. Off: two-factor authentication is optional
+    /// and members can turn it on in Profile → Account & Security. Accounts
+    /// that have it on are always asked for the code when signing in.
+    static let requireTwoFactor = false
+}
+
+/// The signed-in member and where they are in the account flow.
+///
+/// Firebase Authentication owns the session: it keeps the member signed in
+/// (in the Keychain) across launches until they sign out, and this object
+/// mirrors that state. Nothing about the session is stored in UserDefaults.
+@MainActor
 final class AppSession: ObservableObject {
 
-    @Published var currentUser: User?
-    @Published var needsProfileSetup = false
-
-    /// True once the saved sign-in (if any) has been looked up at launch.
-    @Published private(set) var hasRestored = false
-
-    // The signed-in member is remembered on this device until they log out.
-    private static let userIDKey = "ares.session.userID"
-    private static let needsSetupKey = "ares.session.needsProfileSetup"
-
-    /// The password typed at login or sign-up, kept in memory only (never saved) so the
-    /// cloud account can be signed in. It is nil after the app restarts; Firebase keeps
-    /// its own sign-in between launches, so it is only needed the first time.
-    private(set) var cloudPassword: String?
-
-    var isLoggedIn: Bool {
-        currentUser != nil
+    enum Phase: Equatable {
+        /// Waiting for Firebase to report the saved sign-in (first frame only).
+        case restoring
+        case signedOut
+        /// Signed in, but the email address hasn't been confirmed yet.
+        case verifyEmail
+        /// Email confirmed, but no authenticator app is enrolled yet.
+        case setUpTwoFactor
+        /// Fully authenticated; the profile questionnaire isn't finished.
+        case profileSetup
+        /// Fully authenticated with a complete profile.
+        case ready
     }
 
-    func login(user: User, password: String? = nil) {
-        // Set before currentUser: the cloud bridge reacts to currentUser changing.
-        cloudPassword = password
-        needsProfileSetup = false
-        currentUser = user
-        persist()
+    @Published private(set) var phase: Phase = .restoring
+    @Published private(set) var currentUser: User?
+    /// A one-off message for the sign-in screen (e.g. "your session ended").
+    @Published var signedOutNotice: String?
+
+    var hasRestored: Bool { phase != .restoring }
+    var isLoggedIn: Bool { phase == .ready || phase == .profileSetup }
+    var needsProfileSetup: Bool { phase == .profileSetup }
+
+    /// First name to greet a returning member with. Only set once the member
+    /// has been authenticated and the app is about to open their account.
+    var authenticatedFirstName: String? {
+        guard phase == .ready || phase == .profileSetup, let name = currentUser?.name else { return nil }
+        let first = name.split(separator: " ").first.map(String.init) ?? ""
+        return first.isEmpty ? nil : first
     }
 
-    func startProfileSetup(for user: User, password: String? = nil) {
-        cloudPassword = password
-        needsProfileSetup = true
-        currentUser = user
-        persist()
+    private var modelContext: ModelContext?
+    private var authHandle: AuthStateDidChangeListenerHandle?
+    private var evaluatedUID: String?
+    private var syncTask: Task<Void, Never>?
+
+    // MARK: - Lifecycle
+
+    /// Called once the SwiftData container is available. Reads the session
+    /// Firebase restored from the Keychain and starts following sign-in changes.
+    func start(with context: ModelContext) {
+        guard modelContext == nil else { return }
+        modelContext = context
+        AresProfileSync.scrubLegacyPasswords(in: context)
+        // Session keys written by older builds (sign-in is now Firebase's job).
+        UserDefaults.standard.removeObject(forKey: "ares.session.userID")
+        UserDefaults.standard.removeObject(forKey: "ares.session.needsProfileSetup")
+
+        // Firebase loads the saved session synchronously during configure(),
+        // so this decides the first screen without waiting for the network.
+        evaluate(Auth.auth().currentUser, validateOnline: true)
+
+        authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            Task { @MainActor in
+                guard let self else { return }
+                // The listener also fires once at registration; skip if nothing changed.
+                if user?.uid != self.evaluatedUID || user == nil {
+                    self.evaluate(user, validateOnline: false)
+                }
+            }
+        }
+    }
+
+    /// Re-reads the account from Firebase (after verifying an email, enrolling
+    /// 2FA, returning to the app, …) and moves to the right screen.
+    func refresh() async {
+        guard Auth.auth().currentUser != nil else {
+            evaluate(nil, validateOnline: false)
+            return
+        }
+        do {
+            let user = try await AresAuth.refreshCurrentUser()
+            evaluate(user, validateOnline: false)
+        } catch {
+            if AresAuth.isSessionInvalid(error) {
+                endSession(notice: AresL10n.tr("Your session has ended. Please sign in again."))
+            }
+            // Offline: keep the current state.
+        }
+    }
+
+    // MARK: - Transitions used by the screens
+
+    /// Called after a successful sign-in or registration.
+    func didAuthenticate(_ user: FirebaseAuth.User) {
+        signedOutNotice = nil
+        evaluate(user, validateOnline: false)
     }
 
     func finishProfileSetup() {
-        needsProfileSetup = false
-        persist()
+        guard let user = currentUser else { return }
+        user.isProfileComplete = true
+        try? modelContext?.save()
+        Task {
+            try? await AresProfileSync.save(user)
+        }
+        recomputePhase()
+    }
+
+    /// Saves the local profile and uploads it. Throws if the cloud save fails.
+    func saveProfile() async throws {
+        guard let user = currentUser else { throw AresAuthError.notSignedIn }
+        try modelContext?.save()
+        try await AresProfileSync.save(user)
     }
 
     func logout() {
-        cloudPassword = nil
-        currentUser = nil
-        needsProfileSetup = false
-        UserDefaults.standard.removeObject(forKey: Self.userIDKey)
-        UserDefaults.standard.removeObject(forKey: Self.needsSetupKey)
+        endSession(notice: nil)
     }
 
-    /// Signs the remembered member back in when the app opens.
-    func restore(using context: ModelContext) {
-        defer { hasRestored = true }
-        guard currentUser == nil,
-              let stored = UserDefaults.standard.string(forKey: Self.userIDKey),
-              let userID = UUID(uuidString: stored) else { return }
+    // MARK: - Internals
 
-        let descriptor = FetchDescriptor<User>(predicate: #Predicate { $0.id == userID })
-        if let user = try? context.fetch(descriptor).first {
-            currentUser = user
-            needsProfileSetup = UserDefaults.standard.bool(forKey: Self.needsSetupKey)
-        } else {
-            // The account no longer exists on this device.
-            logout()
+    private func endSession(notice: String?) {
+        syncTask?.cancel()
+        AresAuth.signOut()
+        currentUser = nil
+        evaluatedUID = nil
+        signedOutNotice = notice
+        // Older builds cached a name here for "Welcome back" even after sign-out.
+        UserDefaults.standard.removeObject(forKey: "ares.lastMemberFirstName")
+        phase = .signedOut
+    }
+
+    private func evaluate(_ firebaseUser: FirebaseAuth.User?, validateOnline: Bool) {
+        guard let firebaseUser, let modelContext else {
+            currentUser = nil
+            evaluatedUID = nil
+            if phase != .signedOut { phase = .signedOut }
+            return
+        }
+
+        evaluatedUID = firebaseUser.uid
+        let user = AresProfileSync.localUser(for: firebaseUser, in: modelContext)
+        currentUser = user
+        recomputePhase()
+
+        syncTask?.cancel()
+        syncTask = Task { [weak self] in
+            if validateOnline {
+                do {
+                    // Also refreshes a stale ID token after email verification.
+                    _ = try await AresAuth.refreshCurrentUser()
+                    guard !Task.isCancelled else { return }
+                } catch {
+                    guard let self, !Task.isCancelled else { return }
+                    if AresAuth.isSessionInvalid(error) {
+                        // Deleted, disabled or revoked: the saved session is not valid.
+                        self.endSession(notice: AresL10n.tr("Your session has ended. Please sign in again."))
+                        return
+                    }
+                    // Offline: the cached Firebase session stays valid.
+                }
+            }
+            guard let self, !Task.isCancelled,
+                  let current = Auth.auth().currentUser, current.uid == user.firebaseUID else { return }
+            if current.isEmailVerified {
+                try? await AresProfileSync.sync(user, firebaseUser: current, in: modelContext)
+            }
+            guard !Task.isCancelled else { return }
+            self.recomputePhase()
+
+            // Sprint 2: merge this device's food log with Firestore
+            // (adds meals logged on other devices, uploads offline ones).
+            if current.isEmailVerified, !Task.isCancelled {
+                try? await AresMealSync.syncAll(for: user, in: modelContext)
+            }
         }
     }
 
-    private func persist() {
-        guard let currentUser else { return }
-        UserDefaults.standard.set(currentUser.id.uuidString, forKey: Self.userIDKey)
-        UserDefaults.standard.set(needsProfileSetup, forKey: Self.needsSetupKey)
+    private func recomputePhase() {
+        guard let firebaseUser = Auth.auth().currentUser, let user = currentUser,
+              firebaseUser.uid == user.firebaseUID else {
+            phase = .signedOut
+            return
+        }
+        if !firebaseUser.isEmailVerified {
+            phase = .verifyEmail
+        } else if AresSecurityConfig.requireTwoFactor && firebaseUser.multiFactor.enrolledFactors.isEmpty {
+            phase = .setUpTwoFactor
+        } else if !user.hasCompletedProfile {
+            phase = .profileSetup
+        } else {
+            phase = .ready
+        }
     }
 }
 
-/// Restores the remembered sign-in as soon as the model container is available.
+/// Starts the session as soon as the SwiftData container is available.
 struct SessionRestoreModifier: ViewModifier {
     @ObservedObject var session: AppSession
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
-        content.task {
-            if !session.hasRestored {
-                session.restore(using: modelContext)
+        content
+            .task { session.start(with: modelContext) }
+            // Coming back to the app (e.g. after tapping the verification link
+            // in Mail) re-checks the account.
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active, session.hasRestored {
+                    Task { await session.refresh() }
+                }
             }
-        }
     }
 }

@@ -25,6 +25,13 @@ struct AresMoreView: View {
                     }
 
                     NavigationLink {
+                        ActivityHistoryView()
+                            .environmentObject(session)
+                    } label: {
+                        Label("Nutrition History", systemImage: "clock.arrow.circlepath")
+                    }
+
+                    NavigationLink {
                         CoachRecordsView()
                     } label: {
                         Label("Workout History & Records", systemImage: "chart.bar")
@@ -52,20 +59,6 @@ struct AresMoreView: View {
                         Text("Staff")
                     }
                 }
-
-                #if DEBUG
-                Section {
-                    NavigationLink {
-                        AresDatabaseTestView()
-                    } label: {
-                        Label("Database Test", systemImage: "externaldrive.badge.checkmark")
-                    }
-                } header: {
-                    Text("Developer")
-                } footer: {
-                    Text("Only in Debug builds. \(AresBuildInfo.label)")
-                }
-                #endif
 
                 Section("Community") {
                     NavigationLink {
