@@ -1,6 +1,28 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "" : {},
+    "—" : {},
+    "(you)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(أنت)"
+          }
+        }
+      }
+    },
+    "/ %lldg" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/ %lld غ"
+          }
+        }
+      }
+    },
     "#%lld" : {
       "localizations" : {
         "ar" : {
@@ -11,12 +33,42 @@
         }
       }
     },
-    "%@ side" : {
+    "%@ · %@" : {
       "localizations" : {
-        "ar" : {
+        "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "الجانب %@"
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "%@ • %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ • %2$@"
           }
         }
       }
@@ -31,12 +83,54 @@
         }
       }
     },
+    "%@ • set %lld: %@ kg × %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ • set %2$lld: %3$@ kg × %4$lld"
+          }
+        }
+      }
+    },
+    "%@ side" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجانب %@"
+          }
+        }
+      }
+    },
+    "%lld" : {},
+    "%lld / %lld %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld %3$@"
+          }
+        }
+      }
+    },
     "%lld / %lld kcal" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld / %2$lld سعرة"
+          }
+        }
+      }
+    },
+    "%lld cm · %lld kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld cm · %2$lld kg"
           }
         }
       }
@@ -151,6 +245,16 @@
         }
       }
     },
+    "%lld of %lld key joints visible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld key joints visible"
+          }
+        }
+      }
+    },
     "%lld of %lld sets complete" : {
       "localizations" : {
         "ar" : {
@@ -181,22 +285,13 @@
         }
       }
     },
+    "%lld scheduled training days. Consider rest between intense sessions." : {},
     "%lld sets · %@ reps · %llds rest" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld مجموعات · %2$@ تكرارات · راحة %3$lld ث"
-          }
-        }
-      }
-    },
-    "%lld sets × %@ reps • %llds rest" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld مجموعات × %2$@ تكرارات • راحة %3$lld ث"
           }
         }
       }
@@ -211,6 +306,17 @@
         }
       }
     },
+    "%lld sets × %@ reps • %llds rest" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld مجموعات × %2$@ تكرارات • راحة %3$lld ث"
+          }
+        }
+      }
+    },
+    "%lld training day(s) + 1 guided active-recovery day." : {},
     "%lld training days" : {
       "localizations" : {
         "ar" : {
@@ -241,6 +347,17 @@
         }
       }
     },
+    "%lld:%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld:%2$@"
+          }
+        }
+      }
+    },
+    "%lld/500" : {},
     "%lld%%" : {
       "localizations" : {
         "ar" : {
@@ -251,6 +368,7 @@
         }
       }
     },
+    "%lld°" : {},
     "%lldg" : {
       "localizations" : {
         "ar" : {
@@ -261,16 +379,7 @@
         }
       }
     },
-    "(you)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(أنت)"
-          }
-        }
-      }
-    },
+    "•" : {},
     "+15s" : {
       "localizations" : {
         "ar" : {
@@ -281,17 +390,45 @@
         }
       }
     },
-    "/ %lldg" : {
+    "1. Add Ares to your authenticator app" : {},
+    "2. Enter the 6-digit code it shows" : {},
+    "4 ft 7 in" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "/ %lld غ"
+            "value" : "4 قدم 7 بوصة"
           }
         }
       }
     },
+    "5" : {},
+    "5–10 min" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5–10 دقائق"
+          }
+        }
+      }
+    },
+    "7 ft 3 in" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 قدم 3 بوصة"
+          }
+        }
+      }
+    },
+    "10" : {},
     "10 min" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -301,17 +438,8 @@
         }
       }
     },
-    "140 cm" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "140 سم"
-          }
-        }
-      }
-    },
     "16 years" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -321,32 +449,14 @@
         }
       }
     },
-    "200 kg" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "200 كغ"
-          }
-        }
-      }
-    },
+    "19" : {},
     "20–30 min" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "20–30 دقيقة"
-          }
-        }
-      }
-    },
-    "220 cm" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "220 سم"
           }
         }
       }
@@ -371,17 +481,8 @@
         }
       }
     },
-    "4 ft 7 in" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "4 قدم 7 بوصة"
-          }
-        }
-      }
-    },
     "40 kg" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -391,27 +492,8 @@
         }
       }
     },
-    "441 lb" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "441 رطلًا"
-          }
-        }
-      }
-    },
-    "5–10 min" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "5–10 دقائق"
-          }
-        }
-      }
-    },
     "60 years" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -421,17 +503,9 @@
         }
       }
     },
-    "7 ft 3 in" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7 قدم 3 بوصة"
-          }
-        }
-      }
-    },
+    "84" : {},
     "88 lb" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -441,7 +515,55 @@
         }
       }
     },
+    "140 cm" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "140 سم"
+          }
+        }
+      }
+    },
+    "177" : {},
+    "185" : {},
+    "200 kg" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "200 كغ"
+          }
+        }
+      }
+    },
+    "220 cm" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "220 سم"
+          }
+        }
+      }
+    },
+    "441 lb" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "441 رطلًا"
+          }
+        }
+      }
+    },
+    "123456" : {},
     "A cloud account with this email already exists with a different password." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -452,6 +574,7 @@
       }
     },
     "A licensed demonstration has not been added for this exercise. No third-party video will be shown without permission." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -462,6 +585,7 @@
       }
     },
     "A little lower — complete the elbow bend" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -472,6 +596,7 @@
       }
     },
     "Accept" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -492,6 +617,7 @@
       }
     },
     "Achievement" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -501,7 +627,9 @@
         }
       }
     },
+    "Achievement proof review" : {},
     "Achievement submitted. It will appear in the ranking after proof review." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -542,6 +670,7 @@
       }
     },
     "Active Recovery" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -592,6 +721,7 @@
       }
     },
     "Add a short description (1–400 characters)." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -631,6 +761,7 @@
         }
       }
     },
+    "Add Photo" : {},
     "Add team member" : {
       "localizations" : {
         "ar" : {
@@ -662,6 +793,7 @@
       }
     },
     "Add your OpenRouter API key once in More → AI Settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -672,6 +804,7 @@
       }
     },
     "Adjust camera" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -702,6 +835,7 @@
       }
     },
     "Admins and moderators can't be suspended. Remove their role first." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -712,6 +846,7 @@
       }
     },
     "Advanced" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -752,6 +887,7 @@
       }
     },
     "AI not initialized" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -762,6 +898,7 @@
       }
     },
     "AI not running" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -782,6 +919,7 @@
       }
     },
     "AI suggested" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -802,6 +940,7 @@
       }
     },
     "AI suggestions couldn't be read. Retry or use the exercise library." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -832,6 +971,7 @@
       }
     },
     "All" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -862,6 +1002,7 @@
       }
     },
     "An account with this email already exists." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -881,7 +1022,10 @@
         }
       }
     },
+    "Animated demonstration · plays on a loop" : {},
+    "Animated demonstration of %@" : {},
     "Any" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -901,6 +1045,7 @@
         }
       }
     },
+    "Approve or reject submitted proofs. Members see the result, and your reason, in their Achievements tab." : {},
     "Approve proof" : {
       "localizations" : {
         "ar" : {
@@ -911,6 +1056,9 @@
         }
       }
     },
+    "Approved" : {},
+    "Approved — it's in this month's ranking." : {},
+    "Approved." : {},
     "Are you sure you want to log out?" : {
       "localizations" : {
         "ar" : {
@@ -921,6 +1069,7 @@
         }
       }
     },
+    "Ares" : {},
     "ARES  /  CAMERA COACH" : {
       "localizations" : {
         "ar" : {
@@ -931,7 +1080,7 @@
         }
       }
     },
-    "Ares Member" : {
+    "Ares member" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -941,7 +1090,8 @@
         }
       }
     },
-    "Ares member" : {
+    "Ares Member" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -961,7 +1111,19 @@
         }
       }
     },
+    "At least 8 characters, with letters and numbers." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 أحرف على الأقل، تتضمن حروفًا وأرقامًا."
+          }
+        }
+      }
+    },
+    "At least 8 characters, with letters and numbers. We'll email you a link to confirm your address. You can turn on two-factor authentication later in Account & Security." : {},
     "Attach a proof photo before submitting." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1001,7 +1163,9 @@
         }
       }
     },
+    "Authenticator app" : {},
     "Auto" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1012,6 +1176,7 @@
       }
     },
     "Auto can follow the moving arm instead of a resting one. For active reps it only changes sides when the transfer appears safe. Manual Left/Right restarts the current rep, not your totals." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1021,6 +1186,7 @@
         }
       }
     },
+    "Auto can follow the moving side instead of a resting one. For active reps it only changes sides when the transfer appears safe. Manual Left/Right restarts the current rep, not your totals." : {},
     "Available equipment" : {
       "localizations" : {
         "ar" : {
@@ -1032,6 +1198,7 @@
       }
     },
     "Back" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1052,6 +1219,7 @@
       }
     },
     "Beginner" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1062,6 +1230,7 @@
       }
     },
     "Bend your elbow and bring your wrist upward" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1072,6 +1241,7 @@
       }
     },
     "Bend your elbow through the full motion" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1082,6 +1252,7 @@
       }
     },
     "Bend your knees and hips; lower into the squat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1092,6 +1263,7 @@
       }
     },
     "Biceps" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1102,6 +1274,7 @@
       }
     },
     "Biceps curl" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1112,6 +1285,7 @@
       }
     },
     "BMI" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1121,7 +1295,9 @@
         }
       }
     },
+    "Body & Goal" : {},
     "Bodyweight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1141,6 +1317,11 @@
         }
       }
     },
+    "Both arms" : {},
+    "Both arms move together — each rep counts once, only when both arms complete it." : {},
+    "Both legs" : {},
+    "Both legs move together — each rep counts once, only when both legs complete it." : {},
+    "Both sides are tracked for this exercise. Choose Single or Both above to set how reps are counted." : {},
     "Both totals will return to zero. This cannot be undone." : {
       "localizations" : {
         "ar" : {
@@ -1152,6 +1333,7 @@
       }
     },
     "Breakfast" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1172,6 +1354,7 @@
       }
     },
     "Build muscle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1182,6 +1365,7 @@
       }
     },
     "Build strength and muscle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1221,6 +1405,7 @@
         }
       }
     },
+    "C %lldg" : {},
     "Calculate My Nutrition" : {
       "localizations" : {
         "ar" : {
@@ -1232,6 +1417,7 @@
       }
     },
     "Calf raise (experimental)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1292,6 +1478,7 @@
       }
     },
     "Camera is off" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1302,6 +1489,7 @@
       }
     },
     "Camera off" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1312,6 +1500,7 @@
       }
     },
     "Camera output unavailable" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1322,6 +1511,7 @@
       }
     },
     "Camera permission denied" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1332,6 +1522,7 @@
       }
     },
     "Camera permission is disabled" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1352,6 +1543,7 @@
       }
     },
     "Carbohydrates" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1362,6 +1554,7 @@
       }
     },
     "Carbs" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1391,6 +1584,7 @@
         }
       }
     },
+    "Change Password" : {},
     "Change Photo" : {
       "localizations" : {
         "ar" : {
@@ -1401,6 +1595,7 @@
         }
       }
     },
+    "Change profile picture" : {},
     "Change proof photo" : {
       "localizations" : {
         "ar" : {
@@ -1422,6 +1617,7 @@
       }
     },
     "Checking camera permission…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1432,6 +1628,7 @@
       }
     },
     "Chest" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1572,6 +1769,7 @@
       }
     },
     "Cloud features need a password of at least 6 characters." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1592,6 +1790,7 @@
       }
     },
     "Comments" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1612,6 +1811,7 @@
       }
     },
     "Comments must contain between 1 and 300 characters." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1672,6 +1872,7 @@
       }
     },
     "Complete 12 workouts" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1701,6 +1902,8 @@
         }
       }
     },
+    "Confirm It's You" : {},
+    "Confirm new password" : {},
     "Confirm Password" : {
       "localizations" : {
         "ar" : {
@@ -1742,6 +1945,7 @@
       }
     },
     "Continue to the full range of motion" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1751,7 +1955,9 @@
         }
       }
     },
+    "Copy setup key" : {},
     "Core" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1762,6 +1968,7 @@
       }
     },
     "Core stability" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1772,6 +1979,7 @@
       }
     },
     "Could not connect to the USDA food database. Please try again later." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1782,6 +1990,7 @@
       }
     },
     "Could not create the account." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1792,6 +2001,7 @@
       }
     },
     "Could not load the selected proof image." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1802,6 +2012,7 @@
       }
     },
     "Could not save your profile." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1852,6 +2063,7 @@
       }
     },
     "Curl a little farther before lowering" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1861,6 +2073,8 @@
         }
       }
     },
+    "Current" : {},
+    "Current password" : {},
     "Current Weight" : {
       "localizations" : {
         "ar" : {
@@ -1902,6 +2116,7 @@
       }
     },
     "Dairy" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1981,6 +2196,7 @@
         }
       }
     },
+    "Delete Account…" : {},
     "Delete comment" : {
       "localizations" : {
         "ar" : {
@@ -2022,6 +2238,7 @@
       }
     },
     "Demonstration video" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2052,6 +2269,7 @@
       }
     },
     "Dinner" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2072,6 +2290,7 @@
       }
     },
     "Dumbbells" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2081,6 +2300,8 @@
         }
       }
     },
+    "Each arm is counted on its own — alternate arms or train one arm." : {},
+    "Each leg is counted on its own — alternate or train one leg." : {},
     "Earn the Ares monthly prize" : {
       "localizations" : {
         "ar" : {
@@ -2092,6 +2313,7 @@
       }
     },
     "Easy walk or cycle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2131,7 +2353,9 @@
         }
       }
     },
+    "Edit Profile & Account" : {},
     "Elbow extension" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2142,6 +2366,7 @@
       }
     },
     "Elbow flexion" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2182,6 +2407,7 @@
       }
     },
     "Enter a reason (1–200 characters)." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2192,6 +2418,7 @@
       }
     },
     "Enter a valid achievement result." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2202,6 +2429,7 @@
       }
     },
     "Enter a valid positive result." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2211,6 +2439,7 @@
         }
       }
     },
+    "Enter the 6-digit code from your authenticator app." : {},
     "Equipment" : {
       "localizations" : {
         "ar" : {
@@ -2282,6 +2511,7 @@
       }
     },
     "Exercise demonstration video for %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2352,6 +2582,7 @@
       }
     },
     "Extend your arm fully overhead" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2362,6 +2593,7 @@
       }
     },
     "Extend your elbow back to the start" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2372,6 +2604,7 @@
       }
     },
     "Extend your knee steadily while seated" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2381,7 +2614,9 @@
         }
       }
     },
+    "F %lldg" : {},
     "Fair tracking" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2392,6 +2627,7 @@
       }
     },
     "Fat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2442,6 +2678,7 @@
       }
     },
     "Find start" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2462,6 +2699,7 @@
       }
     },
     "Finding side" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2482,6 +2720,7 @@
       }
     },
     "Fish" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2501,7 +2740,7 @@
         }
       }
     },
-    "Fitness Groups" : {
+    "Fitness groups" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2511,7 +2750,7 @@
         }
       }
     },
-    "Fitness groups" : {
+    "Fitness Groups" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2532,6 +2771,7 @@
       }
     },
     "Follow the demonstration for exercise-specific form." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2541,6 +2781,7 @@
         }
       }
     },
+    "Follow the technique guidance below, or swap it for a similar exercise that has a demonstration." : {},
     "Food" : {
       "localizations" : {
         "ar" : {
@@ -2552,6 +2793,7 @@
       }
     },
     "FOOD ADDED SUCCESSFULLY" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2591,7 +2833,9 @@
         }
       }
     },
+    "Forgot password?" : {},
     "From the side, sit on a chair with your hip, knee and ankle visible. Straighten and lower your leg." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2602,6 +2846,7 @@
       }
     },
     "From your side, keep your shoulder, elbow and hip visible. Raise your arm in front of you." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2612,6 +2857,7 @@
       }
     },
     "Front camera unavailable — use a physical iPhone" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2622,6 +2868,7 @@
       }
     },
     "Front raise" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2632,6 +2879,7 @@
       }
     },
     "Fruit" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2652,6 +2900,7 @@
       }
     },
     "Full range reached — return to start" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2662,6 +2911,7 @@
       }
     },
     "Full repetition counted ✓" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2672,6 +2922,7 @@
       }
     },
     "g" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2682,6 +2933,7 @@
       }
     },
     "Gain Muscle" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2692,6 +2944,7 @@
       }
     },
     "Gain Weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2702,6 +2955,7 @@
       }
     },
     "General" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2712,6 +2966,7 @@
       }
     },
     "General fitness" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2762,6 +3017,7 @@
       }
     },
     "Gentle mobility flow" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2782,6 +3038,7 @@
       }
     },
     "Glute bridge" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2792,6 +3049,7 @@
       }
     },
     "Glutes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2802,6 +3060,7 @@
       }
     },
     "Go a little deeper to complete the squat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2821,6 +3080,7 @@
         }
       }
     },
+    "Goal: %@" : {},
     "Goal: Maintain" : {
       "localizations" : {
         "ar" : {
@@ -2832,6 +3092,7 @@
       }
     },
     "Good framing — keep the measured side in view" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2842,6 +3103,7 @@
       }
     },
     "Good tracking" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2852,6 +3114,7 @@
       }
     },
     "Grains" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2892,6 +3155,7 @@
       }
     },
     "Group names need 1–60 characters and descriptions up to 300." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2922,6 +3186,7 @@
       }
     },
     "Gym" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2932,6 +3197,7 @@
       }
     },
     "Gym Milestone" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2942,6 +3208,7 @@
       }
     },
     "Hammer curl" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2952,6 +3219,7 @@
       }
     },
     "Hamstrings" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2981,6 +3249,8 @@
         }
       }
     },
+    "Height, Weight & Goal" : {},
+    "Hello, world!" : {},
     "Hidden" : {
       "localizations" : {
         "ar" : {
@@ -3002,6 +3272,7 @@
       }
     },
     "Hip hinge" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3012,6 +3283,7 @@
       }
     },
     "Hold the starting position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3022,6 +3294,7 @@
       }
     },
     "Hold the starting position to arm the counter" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3032,6 +3305,7 @@
       }
     },
     "Hold the starting position to begin" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3052,6 +3326,7 @@
       }
     },
     "Horizontal pull" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3062,6 +3337,7 @@
       }
     },
     "Horizontal push" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3071,7 +3347,9 @@
         }
       }
     },
+    "How are you training?" : {},
     "How old are you?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3081,7 +3359,9 @@
         }
       }
     },
+    "I've verified my email" : {},
     "Identity" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3102,6 +3382,7 @@
       }
     },
     "Improve lighting or expose your joints for clearer tracking" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3172,6 +3453,7 @@
       }
     },
     "Incorrect email or password." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3182,6 +3464,7 @@
       }
     },
     "Increase body weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3192,6 +3475,7 @@
       }
     },
     "Intermediate" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3212,6 +3496,7 @@
       }
     },
     "Join the selected fitness group before posting to it." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3282,6 +3567,7 @@
       }
     },
     "Keep the required joints visible" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3292,6 +3578,7 @@
       }
     },
     "Keep your current weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3302,6 +3589,7 @@
       }
     },
     "Keep your hip, knee and ankle in view. Small ankle movements are difficult to judge using 2D pose tracking." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3312,6 +3600,7 @@
       }
     },
     "Keep your shoulder, elbow and hip in view. Side-view tracking is experimental for this movement." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3342,6 +3631,7 @@
       }
     },
     "Lateral raise (experimental)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3382,6 +3672,7 @@
       }
     },
     "Left" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3391,7 +3682,18 @@
         }
       }
     },
+    "Left %lld, right %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Left %1$lld, right %2$lld"
+          }
+        }
+      }
+    },
     "LEFT JOINT" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3402,6 +3704,7 @@
       }
     },
     "Lift a little higher to reach the target" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3422,6 +3725,7 @@
       }
     },
     "Lift your arm forward to about shoulder height" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3432,6 +3736,7 @@
       }
     },
     "Lift your hips, keeping shoulders grounded" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3452,6 +3757,7 @@
       }
     },
     "Light stretching" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3472,6 +3778,7 @@
       }
     },
     "Likes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3521,6 +3828,7 @@
         }
       }
     },
+    "Log In" : {},
     "Log Out" : {
       "localizations" : {
         "ar" : {
@@ -3542,6 +3850,7 @@
       }
     },
     "Login" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3551,7 +3860,8 @@
         }
       }
     },
-    "Lose Fat" : {
+    "Lose fat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3561,7 +3871,8 @@
         }
       }
     },
-    "Lose fat" : {
+    "Lose Fat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3572,6 +3883,7 @@
       }
     },
     "Low-intensity movement & mobility" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3582,6 +3894,7 @@
       }
     },
     "Lower a little farther to complete the lunge" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3592,6 +3905,7 @@
       }
     },
     "Lower into the lunge while keeping the measured leg visible" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3602,6 +3916,7 @@
       }
     },
     "Lower the weight to shoulder height" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3612,6 +3927,7 @@
       }
     },
     "Lower your arm slowly to your side" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3622,6 +3938,7 @@
       }
     },
     "Lower your arm to your side with control" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3632,6 +3949,7 @@
       }
     },
     "Lower your arm until your elbow straightens" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3642,6 +3960,7 @@
       }
     },
     "Lower your body by bending both elbows; maintain a straight plank" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3652,6 +3971,7 @@
       }
     },
     "Lower your heels fully to the floor" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3662,6 +3982,7 @@
       }
     },
     "Lower your hips a little farther, keeping your feet visible" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3672,6 +3993,7 @@
       }
     },
     "Lower your hips to the mat to finish" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3682,6 +4004,7 @@
       }
     },
     "Lower your leg back to the bent-knee position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3692,6 +4015,7 @@
       }
     },
     "Lunch" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3702,6 +4026,7 @@
       }
     },
     "Lunge" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3712,6 +4037,7 @@
       }
     },
     "Maintain Weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3832,6 +4158,7 @@
       }
     },
     "Meat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3882,6 +4209,7 @@
       }
     },
     "Milestones" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3951,7 +4279,7 @@
         }
       }
     },
-    "MONTHLY CHALLENGE" : {
+    "Monthly challenge" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3961,7 +4289,7 @@
         }
       }
     },
-    "Monthly challenge" : {
+    "MONTHLY CHALLENGE" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3992,6 +4320,7 @@
       }
     },
     "Move back until your body is visible" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4001,7 +4330,9 @@
         }
       }
     },
+    "Move to a New Authenticator App…" : {},
     "Movement completed, but AI did not verify the exercise" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4022,6 +4353,7 @@
       }
     },
     "My Profile" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4041,7 +4373,9 @@
         }
       }
     },
+    "New email" : {},
     "New exercise" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4061,6 +4395,8 @@
         }
       }
     },
+    "New password" : {},
+    "New submissions appear here as soon as members send them." : {},
     "No comments yet. Start the discussion." : {
       "localizations" : {
         "ar" : {
@@ -4081,7 +4417,9 @@
         }
       }
     },
+    "No demonstration for this exercise yet" : {},
     "No estimated change" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4112,6 +4450,7 @@
       }
     },
     "No foods found. Try chicken, rice, egg, or apple." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4142,6 +4481,7 @@
       }
     },
     "No internet connection. Cloud features will connect when you are online." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4182,6 +4522,7 @@
       }
     },
     "No member was found with that email or user ID." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4202,6 +4543,7 @@
       }
     },
     "No pose" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4222,6 +4564,7 @@
       }
     },
     "No posts yet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4262,6 +4605,7 @@
       }
     },
     "No suggestions returned. Try again." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4272,6 +4616,7 @@
       }
     },
     "No suitable foods were found. Some online searches could not be completed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4302,6 +4647,7 @@
       }
     },
     "No user is currently logged in." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4312,6 +4658,7 @@
       }
     },
     "No user is logged in." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4342,6 +4689,7 @@
       }
     },
     "Not set" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4352,6 +4700,7 @@
       }
     },
     "NutriPlan" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4382,6 +4731,7 @@
       }
     },
     "Offline Core ML + MediaPipe ready (experimental)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4401,6 +4751,7 @@
         }
       }
     },
+    "Oldest first. Check that the proof supports the result before approving." : {},
     "One OPENROUTER_API_KEY is shared by workout generation and exercise alternatives, and is stored in Apple Keychain on this device. For a public production release, move the key to a secure backend rather than shipping a shared secret in the app." : {
       "localizations" : {
         "ar" : {
@@ -4421,6 +4772,8 @@
         }
       }
     },
+    "Only moderators and admins can review achievement proofs." : {},
+    "Open in authenticator app" : {},
     "Open profile" : {
       "localizations" : {
         "ar" : {
@@ -4441,6 +4794,7 @@
         }
       }
     },
+    "Open the link in that email to activate your account. Check your spam folder if you can't find it." : {},
     "OpenRouter API key" : {
       "localizations" : {
         "ar" : {
@@ -4462,6 +4816,7 @@
       }
     },
     "OpenRouter did not return an HTTP response." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4472,6 +4827,7 @@
       }
     },
     "OpenRouter is rate-limiting requests. Wait briefly and try again." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4482,6 +4838,7 @@
       }
     },
     "OpenRouter rejected the API key. Check the single key in AI Settings." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4492,6 +4849,7 @@
       }
     },
     "OpenRouter returned an empty response. Try again." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4501,6 +4859,7 @@
         }
       }
     },
+    "Opens Edit Profile" : {},
     "Opens your Ares profile" : {
       "localizations" : {
         "ar" : {
@@ -4511,7 +4870,9 @@
         }
       }
     },
+    "P %lldg" : {},
     "Partial rep — reach the full range before returning" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4532,6 +4893,7 @@
       }
     },
     "Passwords do not match." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4571,7 +4933,9 @@
         }
       }
     },
+    "Permanently deletes your Ares login, your cloud profile and the data stored on this iPhone. This can't be undone." : {},
     "Personal Best" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4592,6 +4956,7 @@
       }
     },
     "Personal Record" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4622,6 +4987,7 @@
       }
     },
     "Place the camera sideways at floor level. Keep your shoulder, hip and knee visible as you raise and lower your hips." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4632,6 +4998,7 @@
       }
     },
     "Place your phone sideways and keep your hip, knee and ankle visible throughout the rep." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4642,6 +5009,7 @@
       }
     },
     "Place your phone sideways with your working joints visible" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4652,6 +5020,7 @@
       }
     },
     "Place your phone sideways. Keep your shoulder, elbow and wrist visible for the entire movement." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4662,6 +5031,7 @@
       }
     },
     "Place your phone sideways. Show your wrist, elbow, shoulder, hip, knee and ankle. Start in a straight-arm plank." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4682,6 +5052,7 @@
       }
     },
     "Plan your meals.\nTrack your nutrition." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4692,6 +5063,7 @@
       }
     },
     "Please choose a food." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4702,6 +5074,7 @@
       }
     },
     "Please enter a food name." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4712,6 +5085,7 @@
       }
     },
     "Please enter a password." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4722,6 +5096,7 @@
       }
     },
     "Please enter a valid calorie budget." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4732,6 +5107,7 @@
       }
     },
     "Please enter a valid height." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4742,6 +5118,7 @@
       }
     },
     "Please enter a valid quantity." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4752,6 +5129,7 @@
       }
     },
     "Please enter a valid weight." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4762,6 +5140,7 @@
       }
     },
     "Please enter an age between 16 and 60." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4772,6 +5151,7 @@
       }
     },
     "Please enter your email and password." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4782,6 +5162,7 @@
       }
     },
     "Please enter your email." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4792,6 +5173,7 @@
       }
     },
     "Please enter your name." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4812,6 +5194,7 @@
       }
     },
     "Pose tracking temporarily unavailable" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4852,6 +5235,7 @@
       }
     },
     "Post removed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4872,6 +5256,7 @@
       }
     },
     "Post text must contain between 1 and 500 characters." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4882,6 +5267,7 @@
       }
     },
     "Posts" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4902,6 +5288,7 @@
       }
     },
     "Preparing on-device classifier…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4932,6 +5319,7 @@
       }
     },
     "Press upward until your arm is nearly straight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -4991,7 +5379,10 @@
         }
       }
     },
+    "Profile picture" : {},
+    "Profile Picture" : {},
     "Progress" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5002,6 +5393,7 @@
       }
     },
     "Proof approved. This entry is now eligible for voting." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5021,6 +5413,8 @@
         }
       }
     },
+    "Proof review" : {},
+    "Proof Review" : {},
     "Proof review queue" : {
       "localizations" : {
         "ar" : {
@@ -5041,7 +5435,9 @@
         }
       }
     },
+    "Protect your account" : {},
     "Protein" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5062,6 +5458,7 @@
       }
     },
     "Push back up until your elbows straighten" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5072,6 +5469,7 @@
       }
     },
     "Push-up" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5081,7 +5479,9 @@
         }
       }
     },
+    "QR code for your authenticator app" : {},
     "Quads" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5102,6 +5502,7 @@
       }
     },
     "Raise your arm closer to shoulder height" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5112,6 +5513,7 @@
       }
     },
     "Raise your arm toward shoulder height" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5122,6 +5524,7 @@
       }
     },
     "Raise your hips farther without arching your back" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5132,6 +5535,7 @@
       }
     },
     "Reach 100,000 steps" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5142,6 +5546,7 @@
       }
     },
     "Reach the target elbow bend before extending" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5152,11 +5557,45 @@
       }
     },
     "Ready" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "جاهز"
+          }
+        }
+      }
+    },
+    "Ready — " : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز — "
+          }
+        }
+      }
+    },
+    "Ready — begin a controlled repetition" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز — ابدأ تكرارًا متحكمًا به"
+          }
+        }
+      }
+    },
+    "Ready — start a controlled repetition" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاهز — ابدأ تكرارًا متحكمًا به"
           }
         }
       }
@@ -5181,36 +5620,6 @@
         }
       }
     },
-    "Ready — " : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جاهز — "
-          }
-        }
-      }
-    },
-    "Ready — begin a controlled repetition" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جاهز — ابدأ تكرارًا متحكمًا به"
-          }
-        }
-      }
-    },
-    "Ready — start a controlled repetition" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جاهز — ابدأ تكرارًا متحكمًا به"
-          }
-        }
-      }
-    },
     "Reason" : {
       "localizations" : {
         "ar" : {
@@ -5221,6 +5630,7 @@
         }
       }
     },
+    "Reason shown to the member (optional)" : {},
     "Recent sessions" : {
       "localizations" : {
         "ar" : {
@@ -5237,6 +5647,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التعرّف غير نشط. يظل العدّ المعتمد على الوضع متاحًا للتمرين المحدد."
+          }
+        }
+      }
+    },
+    "Recognized: %@ · %lld%% model confidence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Recognized: %1$@ · %2$lld%% model confidence"
           }
         }
       }
@@ -5262,6 +5682,7 @@
       }
     },
     "Records" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5282,6 +5703,7 @@
       }
     },
     "Reduce body weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5321,6 +5743,7 @@
         }
       }
     },
+    "Reject this submission?" : {},
     "Remove" : {
       "localizations" : {
         "ar" : {
@@ -5371,6 +5794,8 @@
         }
       }
     },
+    "Remove submission" : {},
+    "Remove Submission" : {},
     "Remove this post?" : {
       "localizations" : {
         "ar" : {
@@ -5381,7 +5806,9 @@
         }
       }
     },
+    "Remove this submission?" : {},
     "Rep rejected — move smoothly without jumping angles" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5392,6 +5819,7 @@
       }
     },
     "Rep timed out — reset to the starting position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5452,6 +5880,7 @@
       }
     },
     "Report sent for moderation review." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5522,6 +5951,7 @@
       }
     },
     "Resistance bands" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5562,6 +5992,7 @@
       }
     },
     "Return" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5572,6 +6003,7 @@
       }
     },
     "Return all the way to your start position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5582,6 +6014,7 @@
       }
     },
     "Return timed out — reset your position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5592,6 +6025,7 @@
       }
     },
     "Return to the starting position and hold still" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5602,6 +6036,7 @@
       }
     },
     "Review proof photos in the Achievements tab. Staff see the proof review queue there." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5612,6 +6047,7 @@
       }
     },
     "Review requested" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5642,6 +6078,7 @@
       }
     },
     "Right" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5652,6 +6089,7 @@
       }
     },
     "RIGHT JOINT" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5662,6 +6100,7 @@
       }
     },
     "Rise a little higher onto your toes" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5672,6 +6111,7 @@
       }
     },
     "Rise onto your toes in a controlled motion" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5702,6 +6142,7 @@
       }
     },
     "Run 10 km" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5712,6 +6153,7 @@
       }
     },
     "Same as iPhone" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5781,6 +6223,7 @@
         }
       }
     },
+    "Saved" : {},
     "Saved plans" : {
       "localizations" : {
         "ar" : {
@@ -5801,6 +6244,7 @@
         }
       }
     },
+    "Scan the code with another device, open it directly in an app on this iPhone, or enter the setup key manually." : {},
     "Search exercises or muscles" : {
       "localizations" : {
         "ar" : {
@@ -5821,22 +6265,22 @@
         }
       }
     },
-    "Search Food" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "البحث عن طعام"
-          }
-        }
-      }
-    },
     "Search food" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ابحث عن طعام"
+          }
+        }
+      }
+    },
+    "Search Food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن طعام"
           }
         }
       }
@@ -5882,6 +6326,7 @@
       }
     },
     "Seated leg extension" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5911,6 +6356,7 @@
         }
       }
     },
+    "Send Confirmation Link" : {},
     "Set %lld" : {
       "localizations" : {
         "ar" : {
@@ -5922,6 +6368,7 @@
       }
     },
     "Set a personal record" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -5931,6 +6378,8 @@
         }
       }
     },
+    "Set Up Authenticator App" : {},
+    "Set Up Two-Factor Authentication…" : {},
     "Sets: %lld" : {
       "localizations" : {
         "ar" : {
@@ -5992,6 +6441,7 @@
       }
     },
     "Shoulder press" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6002,6 +6452,7 @@
       }
     },
     "Shoulders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6042,6 +6493,7 @@
       }
     },
     "Side-on plank required: straighten your body and keep hands under shoulders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6052,6 +6504,7 @@
       }
     },
     "Sign in before submitting an achievement." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6062,6 +6515,7 @@
       }
     },
     "Sign in to comment." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6072,6 +6526,7 @@
       }
     },
     "Sign in to join a group." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6082,6 +6537,7 @@
       }
     },
     "Sign in to like posts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6091,7 +6547,9 @@
         }
       }
     },
+    "Sign in to pick up where you left off." : {},
     "Sign in to publish a post." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6102,6 +6560,7 @@
       }
     },
     "Sign in to report a post." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6112,6 +6571,7 @@
       }
     },
     "Sign in to save posts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6122,6 +6582,7 @@
       }
     },
     "Sign in to use moderation tools." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6132,6 +6593,7 @@
       }
     },
     "Sign in to view monthly achievements." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6142,6 +6604,7 @@
       }
     },
     "Sign in to view your saved posts." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6152,6 +6615,7 @@
       }
     },
     "Sign in to vote." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6161,6 +6625,7 @@
         }
       }
     },
+    "Sign Out" : {},
     "Sign Up" : {
       "localizations" : {
         "ar" : {
@@ -6171,6 +6636,7 @@
         }
       }
     },
+    "Sign-In" : {},
     "Signed in as" : {
       "localizations" : {
         "ar" : {
@@ -6181,6 +6647,9 @@
         }
       }
     },
+    "Single arm" : {},
+    "Single leg" : {},
+    "sk-or-v1-..." : {},
     "Skip" : {
       "localizations" : {
         "ar" : {
@@ -6202,6 +6671,7 @@
       }
     },
     "Snack" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6212,6 +6682,7 @@
       }
     },
     "Squat" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6231,7 +6702,9 @@
         }
       }
     },
+    "Staff only" : {},
     "Stand back up fully to complete the rep" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6242,6 +6715,7 @@
       }
     },
     "Stand side-on with even lighting and your whole body in view" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6252,6 +6726,7 @@
       }
     },
     "Stand upright for a moment to calibrate, then squat sideways to the camera with hip, knee and ankle visible." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6312,6 +6787,7 @@
       }
     },
     "Start with a manageable resistance and a controlled tempo." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6362,6 +6838,7 @@
       }
     },
     "Step back until the full body is visible" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6372,6 +6849,7 @@
       }
     },
     "Step farther back and keep all working joints inside the frame" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6391,6 +6869,7 @@
         }
       }
     },
+    "Stop the camera before changing how reps are counted" : {},
     "Stop the camera before choosing another exercise" : {
       "localizations" : {
         "ar" : {
@@ -6402,6 +6881,7 @@
       }
     },
     "Straighten your knee a little more" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6412,6 +6892,7 @@
       }
     },
     "Strength" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6422,6 +6903,7 @@
       }
     },
     "Submission failed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6432,6 +6914,7 @@
       }
     },
     "Submission rejected." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6621,7 +7104,9 @@
         }
       }
     },
+    "Tell us a little about yourself so Ares can calculate your nutrition goals." : {},
     "Tell us a little about yourself so NutriPlan can calculate your nutrition goals." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6642,6 +7127,7 @@
       }
     },
     "The AI did not return JSON. Please retry." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6652,6 +7138,7 @@
       }
     },
     "The AI returned incomplete workout data. Please retry." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6661,6 +7148,7 @@
         }
       }
     },
+    "The Ares team couldn't verify this result." : {},
     "The comment and its replies are deleted for everyone." : {
       "localizations" : {
         "ar" : {
@@ -6671,7 +7159,9 @@
         }
       }
     },
+    "The member will see that it wasn't approved, with your reason." : {},
     "The OpenRouter account needs available credits or a different model." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6702,6 +7192,7 @@
       }
     },
     "The proof image could not be prepared. Choose another photo." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6712,6 +7203,7 @@
       }
     },
     "The proof image is too large. Choose a smaller screenshot or photo." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6732,6 +7224,7 @@
       }
     },
     "The selected image could not be prepared." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6742,6 +7235,7 @@
       }
     },
     "The selected photo is too large. Choose a smaller image." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6762,6 +7256,7 @@
       }
     },
     "These foods were selected based on your meal type, calorie budget, and available nutritional information. Portions are estimates, and you can combine foods to make a complete meal." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6771,7 +7266,9 @@
         }
       }
     },
+    "This account's second factor isn't an authenticator app. Contact Ares support." : {},
     "This food does not have valid calorie information." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6832,6 +7329,7 @@
       }
     },
     "Too many attempts. Try again in a few minutes." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6862,6 +7360,7 @@
       }
     },
     "Tracking briefly obscured — hold your position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6872,6 +7371,7 @@
       }
     },
     "Tracking lost — return fully into view" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6912,6 +7412,7 @@
       }
     },
     "Tracking side changed — return to your starting position" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6942,6 +7443,7 @@
       }
     },
     "Triceps" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6952,6 +7454,7 @@
       }
     },
     "Triceps extension" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7001,6 +7504,11 @@
         }
       }
     },
+    "Turn Off Two-Factor Authentication…" : {},
+    "Turn On Two-Factor Authentication" : {},
+    "Two-Factor Authentication" : {},
+    "Two-factor authentication asks for a code from an authenticator app (such as Google Authenticator, Microsoft Authenticator, 1Password or the iPhone Passwords app) whenever you sign in." : {},
+    "Two-factor authentication is required for every Ares account." : {},
     "Unavailable" : {
       "localizations" : {
         "ar" : {
@@ -7022,6 +7530,7 @@
       }
     },
     "USDA" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7032,6 +7541,7 @@
       }
     },
     "USDA API access was denied. Please check your API key." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7042,6 +7552,7 @@
       }
     },
     "USDA API request limit reached. Please try again later." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7052,6 +7563,7 @@
       }
     },
     "USDA server is temporarily unavailable. Please try again later." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7062,6 +7574,7 @@
       }
     },
     "Use a comfortable range of motion; stop if you feel pain." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7071,7 +7584,9 @@
         }
       }
     },
+    "Use a different email" : {},
     "User" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7081,6 +7596,8 @@
         }
       }
     },
+    "username" : {},
+    "Username" : {},
     "VALID REPS" : {
       "localizations" : {
         "ar" : {
@@ -7091,7 +7608,19 @@
         }
       }
     },
+    "Verified" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معتمدة"
+          }
+        }
+      }
+    },
+    "Verify" : {},
     "Vertical pull" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7102,6 +7631,7 @@
       }
     },
     "Vertical push" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7112,6 +7642,7 @@
       }
     },
     "Video not available yet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7151,7 +7682,9 @@
         }
       }
     },
+    "Waiting for the Ares team to check your proof. You'll see the result here." : {},
     "Walk 30 km" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7191,6 +7724,8 @@
         }
       }
     },
+    "We sent a verification link to" : {},
+    "We'll send a confirmation link to the new address. Your email changes only after you open it, and you'll then sign in again with the new address." : {},
     "Weight" : {
       "localizations" : {
         "ar" : {
@@ -7281,7 +7816,9 @@
         }
       }
     },
+    "Withdraw submission" : {},
     "Workout" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7302,6 +7839,7 @@
       }
     },
     "Workouts" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7342,6 +7880,7 @@
       }
     },
     "You can vote for another member's verified achievement." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7352,6 +7891,7 @@
       }
     },
     "You can't change or remove your own role. Ask another admin." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7362,6 +7902,7 @@
       }
     },
     "You have already voted for this month's achievement." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7391,7 +7932,9 @@
         }
       }
     },
+    "You'll confirm your current password first. A new email address must be confirmed from its inbox before it takes effect." : {},
     "Your account doesn't have permission for this action." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7402,6 +7945,7 @@
       }
     },
     "Your account is suspended from commenting. Contact the Ares team if you think this is a mistake." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7422,6 +7966,7 @@
       }
     },
     "Your account is suspended from posting. Contact the Ares team if you think this is a mistake." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7452,6 +7997,7 @@
       }
     },
     "Your current height" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7462,6 +8008,7 @@
       }
     },
     "Your current weight" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7482,6 +8029,7 @@
       }
     },
     "Your monthly vote has been recorded." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7491,7 +8039,9 @@
         }
       }
     },
+    "Your name" : {},
     "Your pending submissions" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7521,6 +8071,7 @@
         }
       }
     },
+    "Your submissions" : {},
     "YOUR TRAINING, YOUR RULES" : {
       "localizations" : {
         "ar" : {
@@ -7531,12 +8082,1063 @@
         }
       }
     },
+    "Your username is unique: 3–20 lowercase letters, numbers, dots or underscores. Your name appears on new Community posts and achievements." : {},
     "Your vote" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "صوتك"
+          }
+        }
+      }
+    },
+    "%lld training days." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld أيام تدريب."
+          }
+        }
+      }
+    },
+    "Your key is stored securely in Keychain on this iPhone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحفظ مفتاحك بأمان في سلسلة المفاتيح على هذا الآيفون."
+          }
+        }
+      }
+    },
+    "Tap to edit or swap. Swipe to delete." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط للتعديل أو الاستبدال. اسحب للحذف."
+          }
+        }
+      }
+    },
+    "AI suggestions need internet. Built-in options work offline." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقتراحات الذكاء الاصطناعي تحتاج إلى الإنترنت. الخيارات المدمجة تعمل دون اتصال."
+          }
+        }
+      }
+    },
+    "Follow the technique tips below." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتبع نصائح الأداء أدناه."
+          }
+        }
+      }
+    },
+    "For guidance only. Not medical advice." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للإرشاد فقط، وليست نصيحة طبية."
+          }
+        }
+      }
+    },
+    "Camera processing stays on this iPhone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم معالجة الكاميرا على هذا الآيفون فقط."
+          }
+        }
+      }
+    },
+    "Auto follows the side that's moving." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوضع التلقائي يتبع الجانب المتحرك."
+          }
+        }
+      }
+    },
+    "Recognition is off. Rep counting still works." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التعرّف متوقف، لكن عدّ التكرارات يعمل."
+          }
+        }
+      }
+    },
+    "Bookmarked posts appear here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المنشورات المحفوظة."
+          }
+        }
+      }
+    },
+    "It will be deleted for everyone. This can't be undone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُحذف للجميع. لا يمكن التراجع عن ذلك."
+          }
+        }
+      }
+    },
+    "Members see the result and your reason." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرى الأعضاء النتيجة وسببك."
+          }
+        }
+      }
+    },
+    "They can't post or comment until the suspension is lifted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكنه النشر أو التعليق حتى يُرفع الإيقاف."
+          }
+        }
+      }
+    },
+    "Touch and hold to change a role. Swipe to remove." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط مطولًا لتغيير الدور. اسحب للإزالة."
+          }
+        }
+      }
+    },
+    "Reviews reports and proofs, removes content, suspends members." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يراجع البلاغات والإثباتات، ويحذف المحتوى، ويوقف الأعضاء."
+          }
+        }
+      }
+    },
+    "Moderator tools, plus team and group management." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدوات المشرف، بالإضافة إلى إدارة الفريق والمجموعات."
+          }
+        }
+      }
+    },
+    "They must have signed in to Ares at least once." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يكون قد سجّل الدخول إلى Ares مرة واحدة على الأقل."
+          }
+        }
+      }
+    },
+    "Members are removed and its posts are hidden. This can't be undone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُزال الأعضاء وتُخفى منشوراتها. لا يمكن التراجع عن ذلك."
+          }
+        }
+      }
+    },
+    "Hidden groups can't be joined." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن الانضمام إلى المجموعات المخفية."
+          }
+        }
+      }
+    },
+    "Open the link to activate your account. Check your spam folder." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح الرابط لتفعيل حسابك. تحقق من مجلد البريد العشوائي."
+          }
+        }
+      }
+    },
+    "Use a code from an authenticator app each time you sign in." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم رمزًا من تطبيق المصادقة في كل مرة تسجّل فيها الدخول."
+          }
+        }
+      }
+    },
+    "Scan the code, or enter the setup key manually." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امسح الرمز، أو أدخل مفتاح الإعداد يدويًا."
+          }
+        }
+      }
+    },
+    "Deletes your account and data permanently. This can't be undone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحذف حسابك وبياناتك نهائيًا. لا يمكن التراجع عن ذلك."
+          }
+        }
+      }
+    },
+    "3–20 lowercase letters, numbers, dots or underscores." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من 3 إلى 20 حرفًا صغيرًا أو رقمًا أو نقطة أو شرطة سفلية."
+          }
+        }
+      }
+    },
+    "Changes need your current password." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب التغييرات كلمة مرورك الحالية."
+          }
+        }
+      }
+    },
+    "We'll email a link to the new address. The change applies after you open it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سنرسل رابطًا إلى العنوان الجديد. يُطبَّق التغيير بعد فتحه."
+          }
+        }
+      }
+    },
+    "Submit your result with proof. The community votes for the best." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرسل نتيجتك مع إثبات، ويصوّت المجتمع للأفضل."
+          }
+        }
+      }
+    },
+    "Oldest first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأقدم أولًا."
+          }
+        }
+      }
+    },
+    "Approved results appear here for the monthly vote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا النتائج المعتمدة للتصويت الشهري."
+          }
+        }
+      }
+    },
+    "Waiting for review." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار المراجعة."
+          }
+        }
+      }
+    },
+    "Add a screenshot or photo of your result." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف لقطة شاشة أو صورة لنتيجتك."
+          }
+        }
+      }
+    },
+    "Based on votes and effort." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بناءً على الأصوات والجهد."
+          }
+        }
+      }
+    },
+    "Doesn't match the screenshot." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تطابق لقطة الشاشة."
+          }
+        }
+      }
+    },
+    "No value found. Enter it manually." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على قيمة. أدخلها يدويًا."
+          }
+        }
+      }
+    },
+    "Ares score: 60% votes · 40% AI" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقاط Ares: ‏60٪ أصوات · 40٪ ذكاء اصطناعي"
+          }
+        }
+      }
+    },
+    "Bronze 100% · Silver 125% · Gold 150%" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برونزي 100٪ · فضي 125٪ · ذهبي 150٪"
+          }
+        }
+      }
+    },
+    "Challenges" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التحديات"
+          }
+        }
+      }
+    },
+    "Join a challenge and track your progress" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انضم إلى تحدٍّ وتابع تقدمك"
+          }
+        }
+      }
+    },
+    "AI Achievement of the Month" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنجاز الشهر بالذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "AI is judging…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي يقيّم…"
+          }
+        }
+      }
+    },
+    "Ask AI to choose" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اطلب من الذكاء الاصطناعي الاختيار"
+          }
+        }
+      }
+    },
+    "Ask AI again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسأل الذكاء الاصطناعي مجددًا"
+          }
+        }
+      }
+    },
+    "Ares score %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقاط Ares ‏%lld"
+          }
+        }
+      }
+    },
+    "AI %lld/100" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي %lld/100"
+          }
+        }
+      }
+    },
+    "View details" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض التفاصيل"
+          }
+        }
+      }
+    },
+    "Reading the screenshot on your iPhone…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ قراءة لقطة الشاشة على الآيفون…"
+          }
+        }
+      }
+    },
+    "Use the screenshot value" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدم قيمة لقطة الشاشة"
+          }
+        }
+      }
+    },
+    "AI is checking your proof…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي يتحقق من إثباتك…"
+          }
+        }
+      }
+    },
+    "Read from screenshot:" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقروء من لقطة الشاشة:"
+          }
+        }
+      }
+    },
+    "Read from screenshot" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مقروء من لقطة الشاشة"
+          }
+        }
+      }
+    },
+    "Ends" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتهي"
+          }
+        }
+      }
+    },
+    "Verified finishers" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكملون المعتمدون"
+          }
+        }
+      }
+    },
+    "Reward" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكافأة"
+          }
+        }
+      }
+    },
+    "Badges + a chance at the monthly prize" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارات وفرصة للفوز بالجائزة الشهرية"
+          }
+        }
+      }
+    },
+    "View my progress" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض تقدمي"
+          }
+        }
+      }
+    },
+    "Leave challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مغادرة التحدي"
+          }
+        }
+      }
+    },
+    "Join challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الانضمام إلى التحدي"
+          }
+        }
+      }
+    },
+    "Progress this month" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقدم هذا الشهر"
+          }
+        }
+      }
+    },
+    "Log progress" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل التقدم"
+          }
+        }
+      }
+    },
+    "Log your best result" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل أفضل نتيجة لك"
+          }
+        }
+      }
+    },
+    "History" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السجل"
+          }
+        }
+      }
+    },
+    "Goal reached — submit with proof" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم بلوغ الهدف — أرسل مع إثبات"
+          }
+        }
+      }
+    },
+    "Requirement" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتطلب"
+          }
+        }
+      }
+    },
+    "of the goal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من الهدف"
+          }
+        }
+      }
+    },
+    "Gold" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذهبي"
+          }
+        }
+      }
+    },
+    "Silver" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضي"
+          }
+        }
+      }
+    },
+    "Bronze" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برونزي"
+          }
+        }
+      }
+    },
+    "badge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارة"
+          }
+        }
+      }
+    },
+    "Reach 100% of the goal to earn a badge." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اوصل إلى 100٪ من الهدف لتحصل على شارة."
+          }
+        }
+      }
+    },
+    "AI check" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فحص الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "AI score" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقييم الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Ranking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الترتيب"
+          }
+        }
+      }
+    },
+    "Votes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأصوات"
+          }
+        }
+      }
+    },
+    "Ares score" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نقاط Ares"
+          }
+        }
+      }
+    },
+    "AI: proof matches the result" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي: الإثبات يطابق النتيجة"
+          }
+        }
+      }
+    },
+    "AI: proof doesn't match the result" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي: الإثبات لا يطابق النتيجة"
+          }
+        }
+      }
+    },
+    "AI: proof is unclear" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الذكاء الاصطناعي: الإثبات غير واضح"
+          }
+        }
+      }
+    },
+    "AI check didn't run" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُجرَ فحص الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Not checked by AI" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يفحصه الذكاء الاصطناعي"
+          }
+        }
+      }
+    },
+    "Screenshot shows" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقطة الشاشة تُظهر"
+          }
+        }
+      }
+    },
+    "Walk a total of 30 km during the month. Every walk counts." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امشِ 30 كم إجمالًا خلال الشهر. كل مشية تُحتسب."
+          }
+        }
+      }
+    },
+    "Run a total of 10 km during the month, in one run or many." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اركض 10 كم إجمالًا خلال الشهر، في جولة واحدة أو أكثر."
+          }
+        }
+      }
+    },
+    "Reach 100,000 steps in total during the month." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اوصل إلى 100,000 خطوة إجمالًا خلال الشهر."
+          }
+        }
+      }
+    },
+    "Complete 12 workouts this month — about three a week." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أكمل 12 تمرينًا هذا الشهر — نحو ثلاثة أسبوعيًا."
+          }
+        }
+      }
+    },
+    "Beat your best lift, time or distance and prove it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حطّم أفضل رقم لك في الرفع أو الوقت أو المسافة وأثبته."
+          }
+        }
+      }
+    },
+    "Estimated from the result and the challenge target." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقدير مبني على النتيجة وهدف التحدي."
+          }
+        }
+      }
+    },
+    "We'll use this to set your daily goals." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سنستخدم هذه المعلومات لتحديد أهدافك اليومية."
+          }
+        }
+      }
+    },
+    "This Month" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الشهر"
+          }
+        }
+      }
+    },
+    "Members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأعضاء"
+          }
+        }
+      }
+    },
+    "Section" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القسم"
+          }
+        }
+      }
+    },
+    "days left" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيام متبقية"
+          }
+        }
+      }
+    },
+    "Your rank" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترتيبك"
+          }
+        }
+      }
+    },
+    "My achievements profile" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف إنجازاتي"
+          }
+        }
+      }
+    },
+    "See how others see you" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شاهد كيف يراك الآخرون"
+          }
+        }
+      }
+    },
+    "Search members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن الأعضاء"
+          }
+        }
+      }
+    },
+    "No members yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد أعضاء بعد"
+          }
+        }
+      }
+    },
+    "%lld achievements · %lld votes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld إنجازات · %2$lld أصوات"
+          }
+        }
+      }
+    },
+    "You" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنت"
+          }
+        }
+      }
+    },
+    "Months" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأشهر"
+          }
+        }
+      }
+    },
+    "Last month" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الشهر الماضي"
+          }
+        }
+      }
+    },
+    "No achievements last month." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إنجازات في الشهر الماضي."
+          }
+        }
+      }
+    },
+    "Performance" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأداء"
+          }
+        }
+      }
+    },
+    "Couldn't load" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحميل"
+          }
+        }
+      }
+    },
+    "No achievements yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد إنجازات بعد"
+          }
+        }
+      }
+    },
+    "New post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منشور جديد"
           }
         }
       }

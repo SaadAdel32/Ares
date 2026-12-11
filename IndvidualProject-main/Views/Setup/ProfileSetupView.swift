@@ -68,14 +68,10 @@ struct ProfileSetupView: View {
 
                             Image(systemName: "arrow.right")
                         }
-                        .foregroundStyle(AresPalette.onAccent)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            RoundedRectangle(cornerRadius: 16)
-                                .fill(AresPalette.accent)
-                        )
+                        .frame(maxWidth: .infinity, minHeight: 44)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
                     .padding(.top, 5)
                 }
                 .padding(20)
@@ -111,7 +107,7 @@ struct ProfileSetupView: View {
                 .font(.system(size: 30, weight: .bold))
 
             Text(
-                "Tell us a little about yourself so NutriPlan can calculate your nutrition goals."
+                "We'll use this to set your daily goals."
             )
             .font(.subheadline)
             .foregroundStyle(.secondary)
@@ -553,7 +549,7 @@ struct ProfileSetupView: View {
             }
             .padding(14)
             .background(
-                RoundedRectangle(cornerRadius: 17)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(
                         goal == title
                         ? AresPalette.accent.opacity(0.08)
@@ -561,7 +557,7 @@ struct ProfileSetupView: View {
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 17)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(
                         goal == title
                         ? AresPalette.accent
@@ -694,9 +690,11 @@ struct ProfileSetupView: View {
         user.proteinTarget = result.protein
         user.carbsTarget = result.carbs
         user.fatTarget = result.fat
+        user.isProfileComplete = true
 
         do {
             try modelContext.save()
+            // Marks the profile complete and uploads it to users/{uid}.
             session.finishProfileSetup()
         } catch {
             errorMessage = "Could not save your profile."

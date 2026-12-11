@@ -7,7 +7,7 @@ import SwiftUI
 /// updates live when the user changes the system appearance or the in-app
 /// Appearance setting. Do not hard-code RGB values in views; add a role here.
 enum AresPalette {
-    // Accent — Xcode's default AccentColor asset resolves to systemBlue.
+    // Accent — the Ares brand red from the logo (AccentColor asset, with a lighter dark-mode variant).
     static let accent = Color.accentColor
     static let onAccent = Color.white
 
@@ -48,40 +48,58 @@ struct AresGlobalNavigationControls: ViewModifier {
     @EnvironmentObject private var session: AppSession
     @State private var activeSheet: AresGlobalSheet?
 
+    /// One look for every main tab: the same grouped background, a large title,
+    /// the brand-red tint, and the same More and Profile buttons at the top right.
+    /// The toolbar symbols use the system size and the tint colour (Apple's
+    /// Human Interface Guidelines), whatever text colour the screen itself uses.
     func body(content: Content) -> some View {
         content
+            .background(AresPalette.background.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
                         activeSheet = .more
                     } label: {
                         Image(systemName: "ellipsis.circle")
-                            .font(.system(size: 21, weight: .regular))
+                            .foregroundStyle(AresPalette.accent)
                     }
                     .accessibilityLabel("More")
 
-                    // Keep Profile as the final (rightmost) toolbar control on every tab.
+                    // Profile stays the last (rightmost) control on every tab.
                     Button {
                         activeSheet = .profile
                     } label: {
-                        Image(systemName: "person.crop.circle.fill")
-                            .font(.system(size: 27, weight: .regular))
-                            .symbolRenderingMode(.hierarchical)
+                        Image(systemName: "person.crop.circle")
+                            .foregroundStyle(AresPalette.accent)
                     }
                     .accessibilityLabel("Open profile")
                     .accessibilityHint("Opens your Ares profile")
                 }
             }
+            .tint(AresPalette.accent)
             .sheet(item: $activeSheet) { destination in
                 switch destination {
                 case .more:
                     AresMoreView()
                         .environmentObject(session)
+                        .tint(AresPalette.accent)
                 case .profile:
                     ProfileView()
                         .environmentObject(session)
+                        .tint(AresPalette.accent)
                 }
             }
+    }
+}
+
+/// The style for any other toolbar button on a main tab (such as Add), so it
+/// matches More and Profile.
+struct AresToolbarIcon: View {
+    let systemName: String
+    var body: some View {
+        Image(systemName: systemName)
+            .foregroundStyle(AresPalette.accent)
     }
 }
 

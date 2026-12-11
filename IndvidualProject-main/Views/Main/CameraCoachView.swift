@@ -10,6 +10,8 @@ import Combine
 // initial (often asymmetric) joint-confidence scores.
 nonisolated enum CoachTrackingSide: String, CaseIterable, Identifiable {
     case automatic = "Auto"
+    /// Counts each arm (or leg) independently, with its own rep count.
+    case both = "Both"
     case left = "Left"
     case right = "Right"
     var id: String { rawValue }
@@ -147,12 +149,54 @@ nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
         }
     }
     var startIsHigh: Bool { ![.lateralRaise, .frontRaise, .calfRaise, .shoulderPress, .legExtension, .gluteBridge].contains(self) }
+    /// Exercises done one limb at a time (or alternating), where each side
+    /// can be counted on its own. Bilateral moves (push-up, squat, lunge,
+    /// bridge, calf raise) use both limbs per rep and are counted once.
+    var supportsIndependentSides: Bool {
+        [.curl, .hammerCurl, .shoulderPress, .tricepsExtension, .lateralRaise, .frontRaise, .legExtension].contains(self)
+    }
+    var limbName: String { self == .legExtension ? "leg" : "arm" }
     var usesUpperBodySide: Bool { [.pushUp, .curl, .hammerCurl, .shoulderPress, .tricepsExtension, .lateralRaise, .frontRaise].contains(self) }
     func atStart(_ angle: Double) -> Bool { startIsHigh ? angle >= startAngle : angle <= startAngle }
     func atFar(_ angle: Double) -> Bool { startIsHigh ? angle <= farAngle : angle >= farAngle }
 }
 
 typealias Joint = VNHumanBodyPoseObservation.JointName
+
+/// Frames are analysed mirrored (like the selfie preview). Vision names joints
+/// from the body it sees, so in a mirrored image its "left" joints are the
+/// member's RIGHT arm/leg. Side index 0 = Vision's left joints.
+nonisolated enum CoachSides {
+    static let framesAreMirrored = true
+
+    /// "Left"/"Right" from the member's own point of view.
+    static func userName(forIndex index: Int) -> String {
+        let visionLeft = index == 0
+        return (visionLeft != framesAreMirrored) ? "Left" : "Right"
+    }
+
+    /// Side index for the member's own left/right.
+    static func index(forUserSide side: String) -> Int {
+        userName(forIndex: 0) == side ? 0 : 1
+    }
+
+    /// Which of the member's sides a Vision joint belongs to ("" for neck, etc.).
+    static func userSide(of joint: Joint) -> String {
+        let key = joint.rawValue.rawValue.lowercased()
+        if key.contains("left") { return userName(forIndex: 0) }
+        if key.contains("right") { return userName(forIndex: 1) }
+        return ""
+    }
+}
+
+/// One side's measurement in one processed frame.
+nonisolated struct CoachSideReading {
+    let angle: Double
+    let confidence: Float
+    let formProblem: String?
+    let overheadReached: Bool?
+    let pressStartPosition: Bool?
+}
 
 nonisolated private func coachAngle(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint) -> Double {
     let ux = Double(a.x - b.x), uy = Double(a.y - b.y)
@@ -178,6 +222,8 @@ private nonisolated struct CoachReading {
     let requiredJointCount: Int
     let cameraGuidance: String
     var squatHipRatio: Double? = nil
+    /// Every side measured this frame, by side index (0 = Vision's left joints).
+    var sideReadings: [Int: CoachSideReading] = [:]
 }
 
 // Vision runs on the camera's serial output queue, never on the UI thread.
@@ -186,6 +232,9 @@ private nonisolated struct CoachReading {
 private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     var exercise: CameraCoachExercise = .pushUp
     var onReading: ((CoachReading) -> Void)?
+    /// True when the capture connection delivers frames already rotated to
+    /// portrait and mirrored, exactly like the preview. Set on the capture queue.
+    var framesAreUpright = false
     private var frameNumber = 0
     private var preferredSide: Int?
     private var missingPreferredFrames = 0
@@ -255,14 +304,18 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
         frameNumber += 1
 #if canImport(MediaPipeTasksVision)
         if let aiPipeline {
-            onClassification?(aiPipeline.process(sampleBuffer))
+            onClassification?(aiPipeline.process(sampleBuffer, framesAreUpright: framesAreUpright))
         }
 #endif
         guard frameNumber % 2 == 0, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         let request = VNDetectHumanBodyPoseRequest()
         do {
-            // Front-facing camera held upright in portrait orientation.
-            try VNImageRequestHandler(cvPixelBuffer: buffer, orientation: .leftMirrored).perform([request])
+            // Vision analyses the upright, mirrored portrait image the member
+            // sees in the preview, so joint coordinates (normalized, origin at
+            // the bottom-left) are in that same image's space. If the
+            // connection couldn't rotate the frames, Vision rotates them.
+            let orientation: CGImagePropertyOrientation = framesAreUpright ? .up : .leftMirrored
+            try VNImageRequestHandler(cvPixelBuffer: buffer, orientation: orientation).perform([request])
             guard let pose = request.results?.first else {
                 noPoseFrames += 1
                 if noPoseFrames >= 2 { recentJoints.removeAll() }
@@ -361,8 +414,18 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
             let skeleton: [Joint: CGPoint] = recentJoints.reduce(into: [:]) { output, item in
                 if item.value.age <= 2 { output[item.key] = item.value.position }
             }
-            let leftAngle = candidates.first(where: { $0.0 == 0 })?.2
-            let rightAngle = candidates.first(where: { $0.0 == 1 })?.2
+            // Member's own left/right (frames are mirrored, see CoachSides).
+            let leftAngle = candidates.first(where: { $0.0 == CoachSides.index(forUserSide: "Left") })?.2
+            let rightAngle = candidates.first(where: { $0.0 == CoachSides.index(forUserSide: "Right") })?.2
+            var sideReadings: [Int: CoachSideReading] = [:]
+            for candidate in candidates {
+                let shoulder = skeleton[candidate.0 == 0 ? .leftShoulder : .rightShoulder]
+                let wrist = skeleton[candidate.0 == 0 ? .leftWrist : .rightWrist]
+                sideReadings[candidate.0] = CoachSideReading(
+                    angle: candidate.2, confidence: candidate.1, formProblem: candidate.3,
+                    overheadReached: shoulder.flatMap { sh in wrist.map { $0.y > sh.y + 0.10 } },
+                    pressStartPosition: shoulder.flatMap { sh in wrist.map { $0.y < sh.y + 0.10 } })
+            }
             if exercise.usesUpperBodySide {
                 for candidate in candidates where candidate.3 == nil && candidate.1 >= 0.47 {
                     sideActivity.observe(side: candidate.0, angle: candidate.2,
@@ -383,12 +446,12 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
             }
             switch chosenSide {
             case .left, .right:
-                let requested = chosenSide == .left ? 0 : 1
+                let requested = CoachSides.index(forUserSide: chosenSide == .left ? "Left" : "Right")
                 best = candidates.first(where: { $0.0 == requested })
                 preferredSide = requested
                 missingPreferredFrames = 0
                 betterSideFrames = 0
-            case .automatic:
+            case .automatic, .both:
                 if let preferredSide, let current = candidates.first(where: { $0.0 == preferredSide }) {
                     missingPreferredFrames = 0
                     if let other = candidates.first(where: { $0.0 != preferredSide }) {
@@ -505,19 +568,20 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
                 onReading?(CoachReading(angle: fusedAngle, skeleton: skeleton, formProblem: best.3,
                                         overheadReached: overhead, pressStartPosition: atBottom,
                                         leftAngle: leftAngle, rightAngle: rightAngle,
-                                        trackedSide: best.0 == 0 ? "Left" : "Right",
+                                        trackedSide: CoachSides.userName(forIndex: best.0),
                                         trackingConfidence: best.1, changedSide: sideChanged,
                                         visibleRequiredJoints: visible, requiredJointCount: required.count,
-                                        cameraGuidance: guidance, squatHipRatio: hipRatio))
+                                        cameraGuidance: guidance, squatHipRatio: hipRatio,
+                                        sideReadings: sideReadings))
             } else {
                 onReading?(CoachReading(angle: nil, skeleton: skeleton,
                                         formProblem: "Keep the required joints visible",
                                         overheadReached: nil, pressStartPosition: nil,
                                         leftAngle: leftAngle, rightAngle: rightAngle,
-                                        trackedSide: preferredSide == 0 ? "Left" : (preferredSide == 1 ? "Right" : nil),
+                                        trackedSide: preferredSide.map { CoachSides.userName(forIndex: $0) },
                                         trackingConfidence: 0, changedSide: false,
                                         visibleRequiredJoints: visible, requiredJointCount: required.count,
-                                        cameraGuidance: guidance))
+                                        cameraGuidance: guidance, sideReadings: sideReadings))
             }
         } catch {
             onReading?(CoachReading(angle: nil, skeleton: [:], formProblem: "Pose tracking temporarily unavailable", overheadReached: nil, pressStartPosition: nil,
@@ -540,6 +604,12 @@ final class CameraCoachEngine: ObservableObject {
     @Published private(set) var visibleRequiredJoints = 0
     @Published private(set) var requiredJointCount = 3
     @Published private(set) var partialReps = 0
+    /// Both-sides mode: each arm (or leg) has its own count.
+    @Published private(set) var countsSidesIndependently = false
+    @Published private(set) var leftReps = 0
+    @Published private(set) var rightReps = 0
+    /// Single arm (each arm counts) or both arms together (one rep per pair).
+    @Published private(set) var handMode: CoachHandMode = .single
     @Published private(set) var recentSideSwitch = ""
     @Published private(set) var movementPhase = "Find start"
     @Published private(set) var skeleton: [Joint: CGPoint] = [:]
@@ -559,6 +629,8 @@ final class CameraCoachEngine: ObservableObject {
     private var wantsCamera = false
     private var exercise: CameraCoachExercise = .pushUp
     private var repCounter = CoachRepCounter()
+    private var sideBySide = CoachSideBySideCounter()
+    private var sideSmoothAngles: [Int: Double] = [:]
     private var squatDepth = CoachSquatDepthTracker()
     private var sidePreference: CoachTrackingSide = .automatic
     private var smoothAngle: Double?
@@ -569,11 +641,20 @@ final class CameraCoachEngine: ObservableObject {
     // to erase the pose state on every intervening frame.
     private var lastMatchingAIAt: Date?
 
-    func start(_ selected: CameraCoachExercise) {
+    func start(_ selected: CameraCoachExercise, side: CoachTrackingSide, handMode: CoachHandMode) {
         guard !wantsCamera else { return }
         wantsCamera = true
+        sidePreference = side
         exercise = selected
         processor.exercise = selected
+        // One-limb exercises always measure both sides; the hand mode decides
+        // whether each arm counts on its own or only both arms together.
+        countsSidesIndependently = selected.supportsIndependentSides
+        if self.handMode != handMode {
+            self.handMode = handMode
+            sideBySide.mode = handMode
+            resetReps()
+        }
         permissionDenied = false
         starting = true
         feedback = "Checking camera permission…"
@@ -625,6 +706,20 @@ final class CameraCoachEngine: ObservableObject {
                     return
                 }
                 self.session.addOutput(output)
+                // Deliver frames upright (portrait) and mirrored, matching the
+                // front-camera preview, so pose coordinates map 1:1 onto it.
+                var upright = false
+                if let connection = output.connection(with: .video) {
+                    if connection.isVideoRotationAngleSupported(90) {
+                        connection.videoRotationAngle = 90
+                        upright = true
+                    }
+                    if connection.isVideoMirroringSupported {
+                        connection.automaticallyAdjustsVideoMirroring = false
+                        connection.isVideoMirrored = upright
+                    }
+                }
+                self.processor.framesAreUpright = upright
                 output.setSampleBufferDelegate(self.processor, queue: self.captureQueue)
                 self.session.commitConfiguration()
                 self.configured = true
@@ -699,8 +794,20 @@ final class CameraCoachEngine: ObservableObject {
     func resetReps() {
         repetitions = 0
         partialReps = 0
+        leftReps = 0
+        rightReps = 0
+        sideBySide.resetCounts()
         resetCycle()
         feedback = "Hold the starting position"
+    }
+
+    /// Single-arm vs both-arms counting. Totals restart because a "rep" means
+    /// something different in each mode.
+    func setHandMode(_ mode: CoachHandMode) {
+        guard handMode != mode else { return }
+        handMode = mode
+        sideBySide.mode = mode
+        resetReps()
     }
 
     func selectSide(_ side: CoachTrackingSide) {
@@ -716,6 +823,8 @@ final class CameraCoachEngine: ObservableObject {
 
     private func resetCycle() {
         repCounter.reset()
+        sideBySide.resetCycle()
+        sideSmoothAngles = [:]
         squatDepth.reset()
         movementPhase = repCounter.phase.rawValue
         smoothAngle = nil
@@ -734,6 +843,11 @@ final class CameraCoachEngine: ObservableObject {
         cameraGuidance = reading.cameraGuidance
         visibleRequiredJoints = reading.visibleRequiredJoints
         requiredJointCount = reading.requiredJointCount
+
+        if countsSidesIndependently {
+            receiveBothSides(reading, now: now)
+            return
+        }
 
         // Auto switches after sustained confidence evidence or when the
         // previous side was resting and the other arm starts moving.
@@ -823,6 +937,88 @@ final class CameraCoachEngine: ObservableObject {
             feedback = "Return to the starting position and hold still"
         }
     }
+
+    /// One-limb exercises: every frame updates each side's own counter.
+    /// - Single arm: each arm's completed rep counts (alternating sets give
+    ///   separate left/right counts).
+    /// - Both arms: one rep only when both arms complete it together; an arm
+    ///   that finishes alone is recorded as incomplete.
+    private func receiveBothSides(_ reading: CoachReading, now: TimeInterval) {
+        trackedSide = "Both"
+        var events: [String] = []
+        var bestProgress = -1.0
+        let limb = AresL10n.tr(exercise.limbName)
+
+        for index in 0...1 {
+            let userSide = AresL10n.tr(CoachSides.userName(forIndex: index))
+            var input: CoachSideBySideCounter.Input?
+            if let side = reading.sideReadings[index], side.confidence >= 0.40 {
+                let filtered = sideSmoothAngles[index].map { 0.50 * $0 + 0.50 * side.angle } ?? side.angle
+                sideSmoothAngles[index] = filtered
+                let progress = exercise.rangeProgress(filtered)
+                input = .init(
+                    formProblem: side.formProblem,
+                    atStart: exercise.atStart(filtered) &&
+                        (exercise != .shoulderPress || side.pressStartPosition == true),
+                    atFar: exercise.atFar(filtered) &&
+                        (exercise != .shoulderPress || side.overheadReached == true),
+                    progress: progress)
+                if progress > bestProgress {
+                    bestProgress = progress
+                    measuredAngle = filtered
+                }
+            }
+            let outcome = sideBySide.update(side: index, input: input, now: now)
+            if input == nil, sideBySide.phase(index) == .waitingForStart {
+                sideSmoothAngles[index] = nil
+            }
+            if outcome.countedRep {
+                events.append(handMode == .both
+                    ? String(format: AresL10n.tr("Rep %d counted — both %@s ✓"), sideBySide.total, limb)
+                    : String(format: AresL10n.tr("%@ %@ rep counted ✓"), userSide, limb))
+            } else if outcome.result.rejectedIncomplete {
+                events.append(String(format: AresL10n.tr("%@ %@: incomplete rep"), userSide, limb))
+            }
+        }
+        if let lonely = sideBySide.expireUnpaired(now: now) {
+            events.append(String(format: AresL10n.tr("Only your %@ %@ finished — move both %@s together"),
+                                 AresL10n.tr(CoachSides.userName(forIndex: lonely)).lowercased(), limb, limb))
+        }
+        if bestProgress < 0 { measuredAngle = nil }
+
+        let leftIndex = CoachSides.index(forUserSide: "Left")
+        let rightIndex = CoachSides.index(forUserSide: "Right")
+        leftReps = sideBySide.reps[leftIndex]
+        rightReps = sideBySide.reps[rightIndex]
+        repetitions = sideBySide.total
+        partialReps = sideBySide.incomplete
+        let leftPhase = sideBySide.phase(leftIndex)
+        let rightPhase = sideBySide.phase(rightIndex)
+        movementPhase = "L: \(AresL10n.tr(leftPhase.rawValue)) · R: \(AresL10n.tr(rightPhase.rawValue))"
+
+        if !events.isEmpty {
+            feedback = events.joined(separator: " · ")
+            feedbackHoldUntil = now + 1.4
+            return
+        }
+        if now < feedbackHoldUntil { return }
+        if reading.sideReadings.isEmpty {
+            feedback = cameraGuidance
+        } else if handMode == .both, reading.sideReadings.count < 2 {
+            feedback = String(format: AresL10n.tr("Keep both %@s in view"), limb)
+        } else if leftPhase == .waitingForStart && rightPhase == .waitingForStart {
+            feedback = handMode == .both
+                ? String(format: AresL10n.tr("Hold both %@s at the start position"), limb)
+                : String(format: AresL10n.tr("Hold each %@ at the start position — each one is counted separately"), limb)
+        } else if let waiting = sideBySide.sideWaitingForPartner {
+            let other = AresL10n.tr(CoachSides.userName(forIndex: 1 - waiting)).lowercased()
+            feedback = String(format: AresL10n.tr("Finish the rep with your %@ %@ too"), other, limb)
+        } else if leftPhase == .atFar || rightPhase == .atFar {
+            feedback = exercise.returnCue
+        } else {
+            feedback = exercise.movementCue
+        }
+    }
 }
 
 // MARK: - Preview-attached skeleton (uses the preview layer coordinate conversion)
@@ -870,7 +1066,32 @@ private final class CoachPreviewUIView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        alignPreviewConnection()
         drawSkeleton()
+    }
+
+    /// The preview shows the front camera upright and mirrored (like a mirror),
+    /// which is also how the pose frames are analysed.
+    private func alignPreviewConnection() {
+        guard let connection = previewLayer.connection else { return }
+        if connection.isVideoRotationAngleSupported(90), connection.videoRotationAngle != 90 {
+            connection.videoRotationAngle = 90
+        }
+        if connection.isVideoMirroringSupported, !connection.isVideoMirrored {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = true
+        }
+    }
+
+    /// Where the video picture actually sits inside this view (aspect-fit
+    /// leaves bars above/below or at the sides).
+    private func videoRect() -> CGRect {
+        let fromLayer = previewLayer.layerRectConverted(fromMetadataOutputRect: CGRect(x: 0, y: 0, width: 1, height: 1))
+        if fromLayer.width > 1, fromLayer.height > 1, fromLayer.width.isFinite, fromLayer.height.isFinite {
+            return fromLayer.standardized
+        }
+        // Before the first frame: the .medium preset is 4:3, i.e. 3:4 in portrait.
+        return AVMakeRect(aspectRatio: CGSize(width: 3, height: 4), insideRect: bounds)
     }
 
     func updateSkeleton(_ joints: [Joint: CGPoint], activeSide: String) {
@@ -881,15 +1102,23 @@ private final class CoachPreviewUIView: UIView {
 
     private func drawSkeleton() {
         guard bounds.width > 0, bounds.height > 0 else { return }
+        alignPreviewConnection()
+        // Vision points are normalized to the upright, mirrored image shown in
+        // the preview, with the origin at the bottom-left. Earlier builds passed
+        // them to layerPointConverted(fromCaptureDevicePoint:), which expects
+        // the sensor's sideways, unmirrored coordinates, so the skeleton was
+        // drawn rotated 90° and flipped, away from the person.
+        let rect = videoRect()
         func videoPoint(_ p: CGPoint) -> CGPoint {
-            let capturePoint = CGPoint(x: min(1, max(0, p.x)),
-                                       y: min(1, max(0, 1 - p.y)))
-            return previewLayer.layerPointConverted(fromCaptureDevicePoint: capturePoint)
+            let x = min(1, max(0, p.x))
+            let y = min(1, max(0, p.y))
+            return CGPoint(x: rect.minX + x * rect.width,
+                           y: rect.minY + (1 - y) * rect.height)
         }
         func isActive(_ joint: Joint) -> Bool {
-            let key = joint.rawValue.rawValue.lowercased()
-            return (activeSide == "Left" && key.contains("left")) ||
-                   (activeSide == "Right" && key.contains("right"))
+            let side = CoachSides.userSide(of: joint)
+            guard !side.isEmpty else { return false }
+            return activeSide == "Both" || activeSide == side
         }
         let allBones = UIBezierPath()
         let activeBones = UIBezierPath()
@@ -937,12 +1166,16 @@ struct CameraCoachView: View {
     let exerciseName: String
     init(exerciseName: String = "Squat") {
         self.exerciseName = exerciseName
-        self._selectedExercise = State(initialValue: CameraCoachExercise.match(exerciseName) ?? .squat)
+        let exercise = CameraCoachExercise.match(exerciseName) ?? .squat
+        self._selectedExercise = State(initialValue: exercise)
+        // One-arm/one-leg exercises count each side on its own by default.
+        self._sidePreference = State(initialValue: exercise.supportsIndependentSides ? .both : .automatic)
     }
 
     @State private var selectedExercise: CameraCoachExercise
     @StateObject private var engine = CameraCoachEngine()
-    @State private var sidePreference: CoachTrackingSide = .automatic
+    @State private var sidePreference: CoachTrackingSide
+    @State private var handMode: CoachHandMode = .single
     @State private var showTrackingOptions = false
     @State private var showMovementDetails = false
     @State private var showAIInfo = false
@@ -1012,7 +1245,7 @@ struct CameraCoachView: View {
                         .foregroundStyle(AresPalette.accent)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("For loose clothing, keep the working joints in view and use even lighting. Briefly hidden joints are tolerated, but fully obscured joints cannot be measured reliably. Camera processing stays on this device.")
+                Text("Camera processing stays on this iPhone.")
                     .font(.footnote)
                     .foregroundStyle(AresPalette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1079,18 +1312,48 @@ struct CameraCoachView: View {
                 .font(.subheadline.weight(.semibold))
                 .tint(AresPalette.accent)
                 .disabled(engine.cameraReady || engine.starting)
-                .onChange(of: selectedExercise) { _, _ in engine.resetReps() }
+                .onChange(of: selectedExercise) { _, newExercise in
+                    engine.resetReps()
+                    sidePreference = newExercise.supportsIndependentSides ? .both : .automatic
+                }
                 .accessibilityHint("Stop the camera before choosing another exercise")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 12))
+            if exercise.supportsIndependentSides {
+                handModePicker
+            }
             Text(AresL10n.tr(exercise.instructions))
                 .font(.subheadline)
                 .foregroundStyle(AresPalette.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Asked before starting: one arm at a time, or both arms together.
+    private var handModePicker: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Picker("How are you training?", selection: $handMode) {
+                Text(exercise.limbName == "leg" ? "Single leg" : "Single arm").tag(CoachHandMode.single)
+                Text(exercise.limbName == "leg" ? "Both legs" : "Both arms").tag(CoachHandMode.both)
+            }
+            .pickerStyle(.segmented)
+            .disabled(engine.cameraReady || engine.starting)
+            .onChange(of: handMode) { _, mode in engine.setHandMode(mode) }
+            .accessibilityHint("Stop the camera before changing how reps are counted")
+            Text(handMode == .single
+                 ? (exercise.limbName == "leg"
+                    ? "Each leg is counted on its own — alternate or train one leg."
+                    : "Each arm is counted on its own — alternate arms or train one arm.")
+                 : (exercise.limbName == "leg"
+                    ? "Both legs move together — each rep counts once, only when both legs complete it."
+                    : "Both arms move together — each rep counts once, only when both arms complete it."))
+                .font(.caption)
+                .foregroundStyle(AresPalette.secondaryLabel)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private var cameraPanel: some View {
@@ -1110,7 +1373,8 @@ struct CameraCoachView: View {
                             .padding(.vertical, 8)
                             .background(AresPalette.cameraOverlay, in: Capsule())
                         Spacer(minLength: 0)
-                        Text(engine.trackedSide == "—" ? "Finding side" : "\(AresL10n.tr(engine.trackedSide)) side")
+                        Text(engine.trackedSide == "—" ? "Finding side"
+                             : (engine.trackedSide == "Both" ? AresL10n.tr("Both sides") : "\(AresL10n.tr(engine.trackedSide)) side"))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(AresPalette.onCamera)
                             .padding(.horizontal, 11)
@@ -1169,7 +1433,7 @@ struct CameraCoachView: View {
     private var primaryCameraButton: some View {
         Button {
             if engine.cameraReady || engine.starting { engine.stop() }
-            else { engine.start(exercise) }
+            else { engine.start(exercise, side: sidePreference, handMode: handMode) }
         } label: {
             Label(engine.cameraReady || engine.starting ? "Stop camera" : "Start camera",
                   systemImage: engine.cameraReady || engine.starting ? "stop.fill" : "camera.fill")
@@ -1195,6 +1459,14 @@ struct CameraCoachView: View {
                     .contentTransition(.numericText())
                     .foregroundStyle(AresPalette.onAccent)
                     .accessibilityLabel("\(engine.repetitions) valid repetitions")
+                if engine.countsSidesIndependently && engine.handMode == .single {
+                    HStack(spacing: 6) {
+                        sideCountChip("L", engine.leftReps)
+                        sideCountChip("R", engine.rightReps)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Left \(engine.leftReps), right \(engine.rightReps)")
+                }
                 Text("\(engine.partialReps) incomplete · not counted")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(AresPalette.onProminentSecondary)
@@ -1223,8 +1495,20 @@ struct CameraCoachView: View {
         }
         .padding(17)
         .frame(maxWidth: .infinity)
-        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: engine.repetitions)
+    }
+
+    private func sideCountChip(_ side: String, _ count: Int) -> some View {
+        HStack(spacing: 4) {
+            Text(verbatim: side).font(.caption.weight(.heavy))
+            Text("\(count)").font(.subheadline.weight(.bold)).monospacedDigit()
+                .contentTransition(.numericText())
+        }
+        .foregroundStyle(AresPalette.onAccent)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(AresPalette.onProminent.opacity(0.2), in: Capsule())
     }
 
     private var liveCoachPanel: some View {
@@ -1248,7 +1532,7 @@ struct CameraCoachView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }
@@ -1297,6 +1581,8 @@ struct CameraCoachView: View {
                     .foregroundStyle(AresPalette.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Side options only apply to single-side exercises.
+            if !exercise.supportsIndependentSides {
             Divider()
             DisclosureGroup(isExpanded: $showTrackingOptions) {
                 VStack(alignment: .leading, spacing: 9) {
@@ -1304,14 +1590,14 @@ struct CameraCoachView: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AresPalette.secondaryLabel)
                     Picker("Tracking side", selection: $sidePreference) {
-                        ForEach(CoachTrackingSide.allCases) { side in
+                        ForEach(CoachTrackingSide.allCases.filter { $0 != .both }) { side in
                             Text(AresL10n.tr(side.rawValue)).tag(side)
                         }
                     }
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Side used for repetition counting")
                     .onChange(of: sidePreference) { _, selected in engine.selectSide(selected) }
-                    Text("Auto can follow the moving arm instead of a resting one. For active reps it only changes sides when the transfer appears safe. Manual Left/Right restarts the current rep, not your totals.")
+                    Text("Auto follows the side that's moving.")
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1325,9 +1611,10 @@ struct CameraCoachView: View {
             }
             .tint(AresPalette.accent)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showTrackingOptions)
+            }
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var movementDetailsPanel: some View {
@@ -1335,8 +1622,8 @@ struct CameraCoachView: View {
             DisclosureGroup(isExpanded: $showMovementDetails) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 12) {
-                        angleTile("LEFT JOINT", engine.leftAngle, selected: engine.trackedSide == "Left")
-                        angleTile("RIGHT JOINT", engine.rightAngle, selected: engine.trackedSide == "Right")
+                        angleTile("LEFT JOINT", engine.leftAngle, selected: engine.trackedSide == "Left" || engine.trackedSide == "Both")
+                        angleTile("RIGHT JOINT", engine.rightAngle, selected: engine.trackedSide == "Right" || engine.trackedSide == "Both")
                     }
                     if !engine.recentSideSwitch.isEmpty {
                         Label(AresL10n.tr(engine.recentSideSwitch), systemImage: "arrow.left.arrow.right")
@@ -1364,7 +1651,7 @@ struct CameraCoachView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showMovementDetails)
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var aiPanel: some View {
@@ -1377,13 +1664,9 @@ struct CameraCoachView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(engine.aiAvailable
                          ? "Recognized: \(engine.recognizedExercise) · \(Int(engine.recognitionConfidence * 100))% model confidence"
-                         : "Recognition inactive. Pose-based counting remains available for the selected exercise.")
+                         : "Recognition is off. Rep counting still works.")
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.label)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("The AI classifier is supplemental. Counts use the selected exercise's pose, motion and timing checks; tracking confidence is not a form score.")
-                        .font(.caption)
-                        .foregroundStyle(AresPalette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 10)
@@ -1403,7 +1686,7 @@ struct CameraCoachView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showAIInfo)
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func angleTile(_ name: String, _ value: Double?, selected: Bool) -> some View {

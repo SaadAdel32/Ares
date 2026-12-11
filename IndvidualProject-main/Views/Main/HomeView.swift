@@ -176,7 +176,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(RoundedRectangle(cornerRadius: 20).fill(AresPalette.card))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AresPalette.card))
     }
 
     // MARK: - WELCOME

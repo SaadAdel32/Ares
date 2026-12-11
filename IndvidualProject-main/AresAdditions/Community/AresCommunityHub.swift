@@ -62,7 +62,7 @@ private struct AresCard<Content: View>: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(AresPalette.label)
-        .background(AresStyle.card, in: RoundedRectangle(cornerRadius: 17, style: .continuous))
+        .background(AresStyle.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -439,7 +439,6 @@ private final class CommunityStore: ObservableObject {
                 try await AresModeration.deletePost(postID: postID)
                 posts.removeAll { $0.id == postID }
                 savedPosts.removeAll { $0.id == postID }
-                message = "Post removed."
                 completion?()
             } catch {
                 message = error.localizedDescription
@@ -476,7 +475,6 @@ private final class CommunityStore: ObservableObject {
         }
 
         let memberDisplayName = displayName
-        let groupName = group.name
         let memberReference = db.collection("groups").document(groupID)
             .collection("members").document(userID)
 
@@ -516,7 +514,6 @@ private final class CommunityStore: ObservableObject {
                 do {
                     try await batch.commit()
                     self.joinedGroupIDs.insert(groupID)
-                    self.message = "You joined \(groupName)."
                 } catch {
                     self.message = error.localizedDescription
                 }
@@ -601,9 +598,6 @@ struct CommunityHomeView: View {
                 AresCard {
                     Text("Connect. Share. Grow.")
                         .font(.headline)
-                    Text("Share workouts, meals, milestones, and progress with the Ares community.")
-                        .font(.subheadline)
-                        .foregroundStyle(AresPalette.secondaryLabel)
                     HStack(spacing: 12) {
                         NavigationLink {
                             FitnessGroupsView(store: store)
@@ -767,8 +761,9 @@ struct CommunityHomeView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showingComposer = true } label: {
-                    Image(systemName: "plus.square")
+                    AresToolbarIcon(systemName: "plus")
                 }
+                .accessibilityLabel("New post")
             }
         }
         .sheet(isPresented: $showingComposer) {
@@ -783,7 +778,7 @@ struct CommunityHomeView: View {
             Button("Remove post", role: .destructive) { store.removePostAsStaff(post) }
             Button("Cancel", role: .cancel) { }
         } message: { _ in
-            Text("The post, its comments and likes are deleted for everyone. This can't be undone.")
+            Text("It will be deleted for everyone. This can't be undone.")
         }
         .alert("Community", isPresented: Binding(
             get: { store.message != nil },
@@ -812,7 +807,7 @@ private struct SavedCommunityPostsView: View {
                 ContentUnavailableView(
                     "No saved posts yet",
                     systemImage: "bookmark",
-                    description: Text("Bookmark a post in Community and it will appear here for quick access.")
+                    description: Text("Bookmarked posts appear here.")
                 )
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -1233,7 +1228,7 @@ private struct CommunityPostDetailView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("The post, its comments and likes are deleted for everyone. This can't be undone.")
+            Text("It will be deleted for everyone. This can't be undone.")
         }
         .confirmationDialog("Delete this comment?", isPresented: Binding(
             get: { commentPendingRemoval != nil }, set: { if !$0 { commentPendingRemoval = nil } }

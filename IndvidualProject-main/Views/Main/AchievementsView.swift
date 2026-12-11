@@ -5,7 +5,7 @@ import FirebaseFirestore
 import PhotosUI
 import UIKit
 
-private enum MonthlyChallengeOption: String, CaseIterable, Identifiable {
+enum MonthlyChallengeOption: String, CaseIterable, Identifiable {
     case walk30 = "Walk 30 km"
     case run10 = "Run 10 km"
     case steps100k = "Reach 100,000 steps"
@@ -32,9 +32,48 @@ private enum MonthlyChallengeOption: String, CaseIterable, Identifiable {
         case .personalRecord: return "record"
         }
     }
+
+    /// The goal a member works towards this month.
+    var target: Double {
+        switch self {
+        case .walk30: return 30
+        case .run10: return 10
+        case .steps100k: return 100_000
+        case .workouts12: return 12
+        case .personalRecord: return 1
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .walk30: return "figure.walk"
+        case .run10: return "figure.run"
+        case .steps100k: return "shoeprints.fill"
+        case .workouts12: return "dumbbell.fill"
+        case .personalRecord: return "trophy.fill"
+        }
+    }
+
+    var summary: String {
+        switch self {
+        case .walk30: return "Walk a total of 30 km during the month. Every walk counts."
+        case .run10: return "Run a total of 10 km during the month, in one run or many."
+        case .steps100k: return "Reach 100,000 steps in total during the month."
+        case .workouts12: return "Complete 12 workouts this month — about three a week."
+        case .personalRecord: return "Beat your best lift, time or distance and prove it."
+        }
+    }
+
+    /// Cumulative challenges add up progress; a personal record is one achievement.
+    var isCumulative: Bool { self != .personalRecord }
+
+    init?(title: String) {
+        guard let match = Self.allCases.first(where: { $0.rawValue == title }) else { return nil }
+        self = match
+    }
 }
 
-private struct MonthlyAchievementEntry: Identifiable {
+struct MonthlyAchievementEntry: Identifiable {
     let id: String
     let userID: String
     let username: String
@@ -44,23 +83,66 @@ private struct MonthlyAchievementEntry: Identifiable {
     let description: String
     let proofImageBase64: String
     let monthKey: String
-    let status: String
+    var status: String
+    var reviewNote: String
     let createdAt: Date
+    var reviewedAt: Date?
+    // Sprint 2: AI proof check and on-device screenshot reading.
+    var aiVerdict: String? = nil
+    var aiReason: String = ""
+    var aiScore: Int? = nil
+    var aiScoreReason: String = ""
+    var screenshotValue: Double? = nil
+
+    var challenge: MonthlyChallengeOption? { MonthlyChallengeOption(title: challengeTitle) }
+    var target: Double { challenge?.target ?? 0 }
+    /// AI score, or a simple score from the result vs. the target when the AI check didn't run.
+    var effectiveAIScore: Int { aiScore ?? AresAchievementAI.localScore(value: metricValue, target: target) }
 }
 
+/// Loads and updates monthly achievement entries, votes and reviews.
+///
+/// Uses Firestore snapshot listeners, so a member sees their entry move from
+/// "Pending review" to "Approved" or "Not approved" as soon as staff review
+/// it, and the staff queue updates as entries arrive or are reviewed by
+/// another moderator.
+///
+/// Root causes fixed here (previously the queue often looked empty to staff
+/// and approving appeared to do nothing):
+/// - Entries were loaded once from `onAppear`, which fired while the cloud
+///   sign-in was still connecting, so nothing was loaded afterwards.
+/// - Staff status came from a one-off read, separate from `AresStaffSession`,
+///   so a role granted while the app was open never showed the queue.
+/// - The queue only included the current month, so entries submitted late in
+///   a month vanished from it on the 1st without ever being reviewed.
+/// - Rejected entries disappeared for their author, who never saw the outcome.
 @MainActor
-private final class MonthlyAchievementStore: ObservableObject {
-    @Published private(set) var entries: [MonthlyAchievementEntry] = []
+final class MonthlyAchievementStore: ObservableObject {
+    @Published private(set) var rankingEntries: [MonthlyAchievementEntry] = []
+    @Published private(set) var myEntries: [MonthlyAchievementEntry] = []
+    @Published private(set) var reviewQueue: [MonthlyAchievementEntry] = []
     @Published private(set) var voteCounts: [String: Int] = [:]
     @Published private(set) var votedEntryID: String?
     @Published private(set) var isModerator = false
     @Published private(set) var isLoading = false
+    @Published private(set) var reviewingIDs: Set<String> = []
+    /// Rejection reasons for the member's own entries, by entry ID.
+    @Published private(set) var reviewNotes: [String: String] = [:]
     @Published var message: String?
+    /// Sprint 2: the AI's pick for Achievement of the Month.
+    @Published private(set) var aiWinnerID: String?
+    @Published private(set) var aiWinnerExplanation = ""
+    @Published private(set) var isPickingWinner = false
 
     private let db = Firestore.firestore()
+    private var listeners: [ListenerRegistration] = []
+    private var startedFor: String?
 
     var currentUserID: String? { Auth.auth().currentUser?.uid }
-    var displayName: String { Auth.auth().currentUser?.displayName ?? "Ares Member" }
+    var displayName: String {
+        let name = Auth.auth().currentUser?.displayName ?? ""
+        return name.isEmpty ? AresL10n.tr("Ares Member") : name
+    }
     var hasVotedThisMonth: Bool { votedEntryID != nil }
 
     static var currentMonthKey: String {
@@ -68,102 +150,110 @@ private final class MonthlyAchievementStore: ObservableObject {
         return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
     }
 
-    func load() {
+    private var collection: CollectionReference { db.collection("monthlyAchievementEntries") }
+
+    /// Starts (or restarts) the live queries for the signed-in member and role.
+    /// `includeCommunity` is false for the staff-only review screen.
+    func start(isModerator: Bool, includeCommunity: Bool = true, force: Bool = false) {
         guard let userID = currentUserID else {
-            entries = []
-            voteCounts = [:]
-            votedEntryID = nil
-            isModerator = false
-            message = "Sign in to view monthly achievements."
+            stop()
+            rankingEntries = []; myEntries = []; reviewQueue = []
+            voteCounts = [:]; votedEntryID = nil; self.isModerator = false
             return
         }
-
+        let key = "\(userID)|\(isModerator)|\(includeCommunity)|\(Self.currentMonthKey)"
+        guard force || key != startedFor else { return }
+        stop()
+        startedFor = key
+        self.isModerator = isModerator
         isLoading = true
         let monthKey = Self.currentMonthKey
 
-        db.collection("appAdmins").document(userID).getDocument { [weak self] adminSnapshot, _ in
-            guard let self else { return }
-            Task { @MainActor in
-                let moderator = adminSnapshot?.exists == true
-                self.isModerator = moderator
-                self.loadEntries(monthKey: monthKey, userID: userID, moderator: moderator)
-            }
+        if includeCommunity {
+            // Ranking: approved entries for this month.
+            listeners.append(collection
+                .whereField("monthKey", isEqualTo: monthKey)
+                .whereField("status", isEqualTo: "approved")
+                .addSnapshotListener { [weak self] snapshot, error in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        self.isLoading = false
+                        if let error { self.message = "Could not load achievements: \(error.localizedDescription)"; return }
+                        self.rankingEntries = self.decodeEntries(snapshot?.documents ?? [])
+                    }
+                })
+
+            // The member's own entries, every month, with their review status.
+            listeners.append(collection
+                .whereField("userId", isEqualTo: userID)
+                .addSnapshotListener { [weak self] snapshot, error in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        if let error { self.message = "Could not load your submissions: \(error.localizedDescription)"; return }
+                        self.myEntries = self.decodeEntries(snapshot?.documents ?? [])
+                            .sorted { $0.createdAt > $1.createdAt }
+                    }
+                })
+
+            // Reasons staff gave when rejecting the member's entries.
+            listeners.append(db.collection("achievementReviewNotes")
+                .whereField("userId", isEqualTo: userID)
+                .addSnapshotListener { [weak self] snapshot, _ in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        var notes: [String: String] = [:]
+                        for document in snapshot?.documents ?? [] {
+                            if let note = document.data()["note"] as? String { notes[document.documentID] = note }
+                        }
+                        self.reviewNotes = notes
+                    }
+                })
+
+            listeners.append(db.collection("monthlyAchievementVotes")
+                .whereField("monthKey", isEqualTo: monthKey)
+                .addSnapshotListener { [weak self] snapshot, error in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        if let error { self.message = "Could not load votes: \(error.localizedDescription)"; return }
+                        var counts: [String: Int] = [:]
+                        var mine: String?
+                        for document in snapshot?.documents ?? [] {
+                            let data = document.data()
+                            guard let entryID = data["entryId"] as? String else { continue }
+                            counts[entryID, default: 0] += 1
+                            if data["voterId"] as? String == userID { mine = entryID }
+                        }
+                        self.voteCounts = counts
+                        self.votedEntryID = mine
+                    }
+                })
         }
 
-        db.collection("monthlyAchievementVotes")
-            .whereField("monthKey", isEqualTo: monthKey)
-            .getDocuments { [weak self] snapshot, error in
-                guard let self else { return }
-                Task { @MainActor in
-                    if let error {
-                        self.message = "Could not load votes: \(error.localizedDescription)"
-                        return
-                    }
-                    var counts: [String: Int] = [:]
-                    for document in snapshot?.documents ?? [] {
-                        if let entryID = document.data()["entryId"] as? String {
-                            counts[entryID, default: 0] += 1
+        if isModerator {
+            // Staff queue: every pending entry, whatever month it was submitted in.
+            listeners.append(collection
+                .whereField("status", isEqualTo: "pending")
+                .addSnapshotListener { [weak self] snapshot, error in
+                    Task { @MainActor in
+                        guard let self else { return }
+                        self.isLoading = false
+                        if let error {
+                            self.message = "Could not load the proof review queue: \(error.localizedDescription)"
+                            return
                         }
+                        self.reviewQueue = self.decodeEntries(snapshot?.documents ?? [])
+                            .sorted { $0.createdAt < $1.createdAt }
                     }
-                    self.voteCounts = counts
-                }
-            }
-
-        db.collection("monthlyAchievementVotes")
-            .document("\(monthKey)_\(userID)")
-            .getDocument { [weak self] snapshot, _ in
-                guard let self else { return }
-                Task { @MainActor in
-                    self.votedEntryID = snapshot?.data()?["entryId"] as? String
-                }
-            }
-
+                })
+        } else {
+            reviewQueue = []
+        }
     }
 
-    private func loadEntries(monthKey: String, userID: String, moderator: Bool) {
-        // Use Firestore's async API instead of nesting completion handlers.
-        // The store remains on MainActor, and UI state is only changed here.
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            do {
-                let collection = self.db.collection("monthlyAchievementEntries")
-                let documents: [QueryDocumentSnapshot]
-
-                if moderator {
-                    let snapshot = try await collection
-                        .whereField("monthKey", isEqualTo: monthKey)
-                        .getDocuments()
-                    documents = snapshot.documents
-                } else {
-                    let approvedSnapshot = try await collection
-                        .whereField("monthKey", isEqualTo: monthKey)
-                        .whereField("status", isEqualTo: "approved")
-                        .getDocuments()
-
-                    let ownSnapshot = try await collection
-                        .whereField("userId", isEqualTo: userID)
-                        .getDocuments()
-
-                    var merged: [String: QueryDocumentSnapshot] = [:]
-                    for document in approvedSnapshot.documents {
-                        merged[document.documentID] = document
-                    }
-                    for document in ownSnapshot.documents where
-                        document.data()["monthKey"] as? String == monthKey {
-                        merged[document.documentID] = document
-                    }
-                    documents = Array(merged.values)
-                }
-
-                self.entries = self.decodeEntries(documents)
-                self.message = nil
-            } catch {
-                self.message = moderator
-                    ? "Could not load proof review queue: \(error.localizedDescription)"
-                    : "Could not load achievements: \(error.localizedDescription)"
-            }
-            self.isLoading = false
-        }
+    func stop() {
+        listeners.forEach { $0.remove() }
+        listeners = []
+        startedFor = nil
     }
 
     private func decodeEntries(_ documents: [QueryDocumentSnapshot]) -> [MonthlyAchievementEntry] {
@@ -179,7 +269,7 @@ private final class MonthlyAchievementStore: ObservableObject {
             return MonthlyAchievementEntry(
                 id: document.documentID,
                 userID: userID,
-                username: data["username"] as? String ?? "Ares Member",
+                username: data["username"] as? String ?? AresL10n.tr("Ares Member"),
                 challengeTitle: challengeTitle,
                 metricValue: amount,
                 metricUnit: data["metricUnit"] as? String ?? "",
@@ -187,13 +277,66 @@ private final class MonthlyAchievementStore: ObservableObject {
                 proofImageBase64: proof,
                 monthKey: data["monthKey"] as? String ?? Self.currentMonthKey,
                 status: data["status"] as? String ?? "pending",
-                createdAt: (data["createdAt"] as? Timestamp)?.dateValue() ?? Date()
+                reviewNote: data["reviewNote"] as? String ?? "",
+                // Pending server timestamps read as nil locally; treat as "now".
+                createdAt: (data["createdAt"] as? Timestamp)?.dateValue() ?? Date(),
+                reviewedAt: (data["reviewedAt"] as? Timestamp)?.dateValue(),
+                aiVerdict: data["aiVerdict"] as? String,
+                aiReason: data["aiReason"] as? String ?? "",
+                aiScore: (data["aiScore"] as? NSNumber)?.intValue,
+                aiScoreReason: data["aiScoreReason"] as? String ?? "",
+                screenshotValue: (data["screenshotValue"] as? NSNumber)?.doubleValue
             )
         }
     }
 
+    /// The entry with its rejection reason attached (reasons live in
+    /// `achievementReviewNotes`; older entries may carry one inline).
+    func withReviewNote(_ entry: MonthlyAchievementEntry) -> MonthlyAchievementEntry {
+        var copy = entry
+        if copy.reviewNote.isEmpty { copy.reviewNote = reviewNotes[entry.id] ?? "" }
+        return copy
+    }
+
     func votes(for entry: MonthlyAchievementEntry) -> Int {
         voteCounts[entry.id, default: 0]
+    }
+
+    // MARK: Sprint 2 — combined ranking and AI Achievement of the Month
+
+    /// Ares score (0–100): 60% community votes (relative to the most-voted entry)
+    /// and 40% the AI score for difficulty and effort.
+    func aresScore(for entry: MonthlyAchievementEntry) -> Int {
+        let maxVotes = rankingEntries.map { votes(for: $0) }.max() ?? 0
+        let voteShare = maxVotes > 0 ? Double(votes(for: entry)) / Double(maxVotes) * 100 : 0
+        return Int((0.6 * voteShare + 0.4 * Double(entry.effectiveAIScore)).rounded())
+    }
+
+    /// Sends this month's approved entries to the AI and stores its pick.
+    func pickAchievementOfMonth() async {
+        guard !isPickingWinner else { return }
+        let summaries = rankingEntries.map { entry in
+            AresAchievementSummary(
+                id: entry.id,
+                username: entry.username,
+                challenge: entry.challengeTitle,
+                value: entry.metricValue,
+                unit: entry.metricUnit,
+                target: entry.target,
+                votes: votes(for: entry),
+                aiScore: entry.effectiveAIScore,
+                description: entry.description
+            )
+        }
+        isPickingWinner = true
+        defer { isPickingWinner = false }
+        do {
+            let result = try await AresAchievementAI.pickAchievementOfMonth(from: summaries)
+            aiWinnerID = result.winnerID
+            aiWinnerExplanation = result.explanation
+        } catch {
+            message = error.localizedDescription
+        }
     }
 
     func submit(
@@ -201,6 +344,8 @@ private final class MonthlyAchievementStore: ObservableObject {
         value: Double,
         description: String,
         proofData: Data,
+        aiCheck: AresProofCheckResult? = nil,
+        screenshotValue: Double? = nil,
         completion: @escaping (Bool) -> Void
     ) {
         guard let userID = currentUserID else {
@@ -226,7 +371,7 @@ private final class MonthlyAchievementStore: ObservableObject {
             return
         }
 
-        let data: [String: Any] = [
+        var data: [String: Any] = [
             "userId": userID,
             "username": displayName,
             "challengeTitle": challenge.rawValue,
@@ -238,15 +383,24 @@ private final class MonthlyAchievementStore: ObservableObject {
             "status": "pending",
             "createdAt": FieldValue.serverTimestamp()
         ]
+        // Sprint 2: AI proof check result and the number read from the screenshot.
+        if let aiCheck {
+            data["aiVerdict"] = aiCheck.verdict
+            data["aiReason"] = String(aiCheck.reason.prefix(300))
+            data["aiScore"] = aiCheck.score
+            data["aiScoreReason"] = String(aiCheck.scoreReason.prefix(300))
+        }
+        if let screenshotValue {
+            data["screenshotValue"] = screenshotValue
+        }
 
-        db.collection("monthlyAchievementEntries").addDocument(data: data) { [weak self] error in
-            DispatchQueue.main.async {
+        collection.addDocument(data: data) { [weak self] error in
+            Task { @MainActor in
                 if let error {
                     self?.message = "Could not submit achievement: \(error.localizedDescription)"
                     completion(false)
                 } else {
-                    self?.message = "Achievement submitted. It will appear in the ranking after proof review."
-                    self?.load()
+                    // No success alert: the entry appears under "Your submissions" as Pending.
                     completion(true)
                 }
             }
@@ -275,192 +429,252 @@ private final class MonthlyAchievementStore: ObservableObject {
             "voterId": userID,
             "createdAt": FieldValue.serverTimestamp()
         ]) { [weak self] error in
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 guard let self else { return }
+                // No success alert: the card shows "Your vote" straight away.
                 if let error {
                     self.message = "Vote could not be saved: \(error.localizedDescription)"
-                } else {
-                    self.votedEntryID = entry.id
-                    self.voteCounts[entry.id, default: 0] += 1
-                    self.message = "Your monthly vote has been recorded."
                 }
             }
         }
     }
 
-    func review(_ entry: MonthlyAchievementEntry, approved: Bool) {
-        guard let userID = currentUserID, isModerator else { return }
-        db.collection("monthlyAchievementEntries").document(entry.id).updateData([
+    /// Approves or rejects an entry. The write is checked by the Firestore
+    /// rules (staff only, status/review fields only), and the live queries
+    /// update the queue, the ranking and the author's view.
+    func review(_ entry: MonthlyAchievementEntry, approved: Bool, note: String = "") async -> Bool {
+        guard let userID = currentUserID else {
+            message = "Sign in to review achievements."
+            return false
+        }
+        guard isModerator else {
+            message = "Your account doesn't have permission for this action."
+            return false
+        }
+        guard !reviewingIDs.contains(entry.id) else { return false }
+        let cleanNote = String(note.trimmingCharacters(in: .whitespacesAndNewlines).prefix(200))
+
+        reviewingIDs.insert(entry.id)
+        defer { reviewingIDs.remove(entry.id) }
+
+        let reference = collection.document(entry.id)
+        // Only these three fields change on the entry. Firestore rules (old and
+        // current versions) reject any other field in a review, which is what
+        // caused "Missing or insufficient permissions" when a reason was
+        // written onto the entry. The reason is stored separately below.
+        let decision: [String: Any] = [
             "status": approved ? "approved" : "rejected",
             "reviewedBy": userID,
             "reviewedAt": FieldValue.serverTimestamp()
-        ]) { [weak self] error in
-            DispatchQueue.main.async {
-                if let error {
-                    self?.message = "Review failed: \(error.localizedDescription)"
-                } else {
-                    self?.message = approved ? "Proof approved. This entry is now eligible for voting." : "Submission rejected."
-                    self?.load()
+        ]
+        do {
+            // Re-read first so two moderators can't overwrite each other's decision.
+            let current = try await reference.getDocument()
+            guard current.exists else {
+                message = "This submission was deleted by its author."
+                return false
+            }
+            guard current.data()?["status"] as? String == "pending" else {
+                message = "Another staff member has already reviewed this submission."
+                return false
+            }
+            do {
+                try await reference.updateData(decision)
+            } catch let error where AresModeration.isPermissionDenied(error) {
+                // A cached ID token can lag behind (e.g. the email was verified
+                // or the role granted after this session started). Refresh once.
+                _ = try? await Auth.auth().currentUser?.getIDTokenResult(forcingRefresh: true)
+                try await reference.updateData(decision)
+            }
+            reviewQueue.removeAll { $0.id == entry.id }
+
+            var noteSaved = true
+            if !approved, !cleanNote.isEmpty {
+                do {
+                    try await db.collection("achievementReviewNotes").document(entry.id).setData([
+                        "entryId": entry.id,
+                        "userId": entry.userID,
+                        "note": cleanNote,
+                        "reviewedBy": userID,
+                        "createdAt": FieldValue.serverTimestamp()
+                    ])
+                } catch {
+                    noteSaved = false
                 }
+            }
+            // No success alert: the entry leaves the queue. Only report a problem.
+            if !approved, !noteSaved {
+                message = "Submission rejected, but the reason couldn't be saved. Publish the latest Firebase/firestore.rules to store reasons."
+            }
+            return true
+        } catch {
+            if AresModeration.isPermissionDenied(error) {
+                message = await AresModeration.explainPermissionDenied()
+            } else {
+                message = "Review failed: \(error.localizedDescription)"
+            }
+            return false
+        }
+    }
+
+    /// Whether the signed-in member may remove this entry: their own entry at
+    /// any stage (pending, approved or rejected), or any entry for staff.
+    func canRemove(_ entry: MonthlyAchievementEntry) -> Bool {
+        guard let userID = currentUserID else { return false }
+        return entry.userID == userID || AresStaffSession.shared.isStaff
+    }
+
+    /// Removes a submission at any stage, including after approval. Its votes
+    /// and any rejection reason go with it in one batch, so voters can vote
+    /// again this month and nothing is left pointing at a missing entry.
+    func remove(_ entry: MonthlyAchievementEntry) async {
+        guard canRemove(entry) else {
+            message = "You can only remove your own submissions."
+            return
+        }
+        guard !reviewingIDs.contains(entry.id) else { return }
+        reviewingIDs.insert(entry.id)
+        defer { reviewingIDs.remove(entry.id) }
+
+        do {
+            let votes = try await db.collection("monthlyAchievementVotes")
+                .whereField("entryId", isEqualTo: entry.id)
+                .getDocuments()
+            let batch = db.batch()
+            votes.documents.prefix(400).forEach { batch.deleteDocument($0.reference) }
+            batch.deleteDocument(db.collection("achievementReviewNotes").document(entry.id))
+            batch.deleteDocument(collection.document(entry.id))
+            try await batch.commit()
+
+            rankingEntries.removeAll { $0.id == entry.id }
+            reviewQueue.removeAll { $0.id == entry.id }
+            myEntries.removeAll { $0.id == entry.id }
+            // No success alert: the entry disappears from the list.
+        } catch {
+            if AresModeration.isPermissionDenied(error) {
+                message = entry.userID == currentUserID && !AresStaffSession.shared.isStaff
+                    ? "The server refused this. Publish the latest Firebase/firestore.rules so members can remove approved submissions."
+                    : await AresModeration.explainPermissionDenied()
+            } else {
+                message = "Could not remove the submission: \(error.localizedDescription)"
             }
         }
     }
 }
 
+/// The Achievements tab, organised in three sections:
+/// - This Month: month hero with countdown, podium, AI Achievement of the Month,
+///   the full ranking and the member's own submissions.
+/// - Challenges: join challenges and track progress.
+/// - Members: leaderboard of every member, each with an Instagram-style profile.
+enum AchievementsSection: String, CaseIterable, Identifiable {
+    case month = "This Month"
+    case challenges = "Challenges"
+    case members = "Members"
+    var id: String { rawValue }
+}
+
 struct AchievementsView: View {
     @EnvironmentObject private var bridge: FirebaseAccountBridge
+    @ObservedObject private var staff = AresStaffSession.shared
     @StateObject private var store = MonthlyAchievementStore()
+    @StateObject private var community = AchievementCommunityStore()
+    @State private var section: AchievementsSection = .month
     @State private var showingSubmission = false
+    @State private var authUID = Auth.auth().currentUser?.uid
+    @State private var removeTarget: MonthlyAchievementEntry?
 
+    /// Ranked by the Ares score (60% votes + 40% AI score), not votes alone.
     private var rankedEntries: [MonthlyAchievementEntry] {
-        store.entries
-            .filter { $0.status == "approved" }
+        store.rankingEntries
             .sorted {
-                let left = store.votes(for: $0)
-                let right = store.votes(for: $1)
+                let left = store.aresScore(for: $0)
+                let right = store.aresScore(for: $1)
                 if left == right { return $0.createdAt < $1.createdAt }
                 return left > right
             }
     }
 
-    private var reviewEntries: [MonthlyAchievementEntry] {
-        store.entries.filter { $0.status == "pending" && (store.isModerator || $0.userID == store.currentUserID) }
-            .sorted { $0.createdAt > $1.createdAt }
-    }
+    private var totalVotes: Int { store.voteCounts.values.reduce(0, +) }
 
-    private var prizeHeader: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top) {
-                Image(systemName: "trophy.fill")
-                    .font(.system(size: 25, weight: .semibold))
-                    .foregroundStyle(AresPalette.onProminent)
-                    .padding(12)
-                    .background(AresPalette.onProminent.opacity(0.2), in: RoundedRectangle(cornerRadius: 14))
-
-                Spacer()
-
-                Text("MONTHLY CHALLENGE")
-                    .font(.caption2.weight(.bold))
-                    .tracking(1.1)
-                    .foregroundStyle(AresPalette.onAccent)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(AresPalette.onProminent.opacity(0.2), in: Capsule())
-            }
-
-            Text("Earn the Ares monthly prize")
-                .font(.title2.bold())
-                .foregroundStyle(AresPalette.onAccent)
-
-            Text("Share your result with proof. Once verified, the community can vote for the achievement of the month.")
-                .font(.subheadline)
-                .foregroundStyle(AresPalette.onProminentSecondary)
-
-            HStack(spacing: 8) {
-                Label("Proof required", systemImage: "checkmark.seal")
-                Text("•")
-                Label("One vote per member", systemImage: "hand.thumbsup")
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(AresPalette.onAccent)
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    private var myRank: Int? {
+        guard let me = store.currentUserID,
+              let index = rankedEntries.firstIndex(where: { $0.userID == me }) else { return nil }
+        return index + 1
     }
 
     var body: some View {
         NavigationStack {
             Group {
-                if Auth.auth().currentUser == nil {
+                if authUID == nil {
                     CloudAccountStatusView(bridge: bridge)
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
-                            prizeHeader
+                            Picker("Section", selection: $section) {
+                                ForEach(AchievementsSection.allCases) { item in
+                                    Text(LocalizedStringKey(item.rawValue)).tag(item)
+                                }
+                            }
+                            .pickerStyle(.segmented)
 
-                            if rankedEntries.isEmpty {
-                                ContentUnavailableView(
-                                    "No verified achievements yet",
-                                    systemImage: "trophy",
-                                    description: Text("Submit your result with proof. Approved achievements will appear here for the monthly vote.")
+                            switch section {
+                            case .month:
+                                monthContent
+                            case .challenges:
+                                ChallengesContent(store: store)
+                            case .members:
+                                AchievementMembersContent(
+                                    community: community,
+                                    myUserID: store.currentUserID,
+                                    myName: store.displayName
                                 )
-                                .padding(.top, 12)
-                            } else {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    Text("Monthly ranking")
-                                        .font(.title3.bold())
-                                    ForEach(Array(rankedEntries.enumerated()), id: \.element.id) { index, entry in
-                                        MonthlyAchievementCard(
-                                            entry: entry,
-                                            rank: index + 1,
-                                            voteCount: store.votes(for: entry),
-                                            currentUserID: store.currentUserID,
-                                            votedEntryID: store.votedEntryID,
-                                            canModerate: false,
-                                            onVote: { store.vote(for: entry) },
-                                            onReview: nil
-                                        )
-                                    }
-                                }
                             }
-
-                            if !reviewEntries.isEmpty {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    Text(store.isModerator ? "Proof review queue" : "Your pending submissions")
-                                        .font(.title3.bold())
-                                    ForEach(reviewEntries) { entry in
-                                        MonthlyAchievementCard(
-                                            entry: entry,
-                                            rank: nil,
-                                            voteCount: store.votes(for: entry),
-                                            currentUserID: store.currentUserID,
-                                            votedEntryID: store.votedEntryID,
-                                            canModerate: store.isModerator,
-                                            onVote: {},
-                                            onReview: { approved in store.review(entry, approved: approved) }
-                                        )
-                                    }
-                                }
-                            }
-
-                            Text("Evidence is reviewed before an entry can be voted on. One vote per account each month. The monthly prize is awarded by the Ares team after reviewing the final ranking.")
-                                .font(.footnote)
-                                .foregroundStyle(AresPalette.secondaryLabel)
-                                .padding(.top, 4)
                         }
                         .padding()
+                        .animation(.easeInOut(duration: 0.2), value: section)
                     }
-                    .background(AresPalette.background)
-                    .refreshable { store.load() }
+                    .refreshable {
+                        store.start(isModerator: staff.isStaff, force: true)
+                        await community.load()
+                    }
                     .overlay {
-                        if store.isLoading && store.entries.isEmpty {
-                            ProgressView("Loading monthly ranking…")
+                        if section == .month, store.isLoading, store.rankingEntries.isEmpty, store.myEntries.isEmpty {
+                            ProgressView()
                         }
                     }
                 }
             }
             .navigationTitle("Achievements")
-            .tint(AresPalette.accent)
-            .foregroundStyle(AresPalette.label)
             .toolbar {
-                if Auth.auth().currentUser != nil {
+                if authUID != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
                             showingSubmission = true
                         } label: {
-                            Label("Submit", systemImage: "plus")
+                            AresToolbarIcon(systemName: "plus")
                         }
                         .accessibilityLabel("Submit an achievement")
                     }
                 }
             }
             .aresGlobalNavigationControls()
-            .onAppear {
-                if Auth.auth().currentUser != nil { store.load() }
+            // Restart the live queries whenever the signed-in account or its
+            // staff role changes (roles are granted/removed live by admins).
+            .task(id: "\(authUID ?? "-")|\(staff.isStaff)") {
+                store.start(isModerator: staff.isStaff)
+            }
+            .task(id: authUID) {
+                await community.load()
+            }
+            .onChange(of: bridge.status) { _, _ in
+                authUID = Auth.auth().currentUser?.uid
             }
             .sheet(isPresented: $showingSubmission) {
                 AchievementSubmissionView(store: store)
+            }
+            .removeSubmissionDialog(target: $removeTarget) { entry in
+                Task { await store.remove(entry) }
             }
             .alert("Achievements", isPresented: Binding(
                 get: { store.message != nil },
@@ -473,21 +687,275 @@ struct AchievementsView: View {
         }
     }
 
+    // MARK: This Month
+
+    @ViewBuilder
+    private var monthContent: some View {
+        AchievementMonthHero(entries: rankedEntries.count, votes: totalVotes, myRank: myRank)
+
+        if store.isModerator {
+            NavigationLink {
+                AchievementReviewQueueView()
+            } label: {
+                HStack {
+                    Label("Proof review queue", systemImage: "checkmark.seal")
+                        .font(.headline)
+                    Spacer()
+                    Text("\(store.reviewQueue.count)")
+                        .font(.subheadline.monospacedDigit().weight(.semibold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(store.reviewQueue.isEmpty ? AresPalette.fill : AresPalette.warning.opacity(0.25), in: Capsule())
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(AresPalette.tertiaryLabel)
+                }
+                .padding(15)
+                .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+
+        if rankedEntries.isEmpty {
+            ContentUnavailableView(
+                "No verified achievements yet",
+                systemImage: "trophy",
+                description: Text("Approved results appear here for the monthly vote.")
+            )
+            .padding(.top, 12)
+        } else {
+            AchievementPodiumView(entries: Array(rankedEntries.prefix(3))) { store.aresScore(for: $0) }
+
+            aiWinnerSection
+
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Ranking")
+                        .font(.title3.bold())
+                    Spacer()
+                    Text("Ares score: 60% votes · 40% AI")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                }
+                ForEach(Array(rankedEntries.enumerated()), id: \.element.id) { index, entry in
+                    MonthlyAchievementCard(
+                        entry: entry,
+                        rank: index + 1,
+                        voteCount: store.votes(for: entry),
+                        aresScore: store.aresScore(for: entry),
+                        currentUserID: store.currentUserID,
+                        votedEntryID: store.votedEntryID,
+                        showsStatusDetail: false,
+                        onVote: { store.vote(for: entry) },
+                        onWithdraw: store.canRemove(entry) ? { removeTarget = entry } : nil
+                    )
+                }
+            }
+        }
+
+        if !store.myEntries.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Your submissions")
+                    .font(.title3.bold())
+                ForEach(store.myEntries) { entry in
+                    MonthlyAchievementCard(
+                        entry: store.withReviewNote(entry),
+                        rank: nil,
+                        voteCount: store.votes(for: entry),
+                        currentUserID: store.currentUserID,
+                        votedEntryID: store.votedEntryID,
+                        showsStatusDetail: true,
+                        onVote: {},
+                        onWithdraw: { removeTarget = entry }
+                    )
+                }
+            }
+        }
+    }
+
+    /// The AI picks the Achievement of the Month and explains why.
+    private var aiWinnerSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("AI Achievement of the Month", systemImage: "sparkles")
+                .font(.headline)
+            if let winnerID = store.aiWinnerID,
+               let winner = store.rankingEntries.first(where: { $0.id == winnerID }) {
+                NavigationLink {
+                    AchievementProfileView(userID: winner.userID, name: winner.username)
+                } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        AresMemberAvatar(name: winner.username, size: 40, ring: true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(verbatim: "\(winner.username) — \(winner.metricValue.formatted(.number.precision(.fractionLength(0...2)))) \(AresL10n.tr(winner.metricUnit))")
+                                .font(.subheadline.weight(.semibold))
+                            if !store.aiWinnerExplanation.isEmpty {
+                                Text(verbatim: store.aiWinnerExplanation)
+                                    .font(.caption)
+                                    .foregroundStyle(AresPalette.secondaryLabel)
+                            }
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text("Based on votes and effort.")
+                    .font(.caption)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+            }
+            Button {
+                Task { await store.pickAchievementOfMonth() }
+            } label: {
+                HStack {
+                    if store.isPickingWinner { ProgressView() }
+                    Text(store.isPickingWinner ? "AI is judging…" : (store.aiWinnerID == nil ? "Ask AI to choose" : "Ask AI again"))
+                }
+            }
+            .buttonStyle(.bordered)
+            .disabled(store.isPickingWinner)
+        }
+        .padding(15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+/// Staff screen for approving or rejecting achievement proofs. Reachable from
+/// the Achievements tab and from More → Moderation Center.
+struct AchievementReviewQueueView: View {
+    @ObservedObject private var staff = AresStaffSession.shared
+    @StateObject private var store = MonthlyAchievementStore()
+    @State private var rejecting: MonthlyAchievementEntry?
+    @State private var rejectionNote = ""
+    @State private var removeTarget: MonthlyAchievementEntry?
+
+    var body: some View {
+        Group {
+            if !staff.isStaff {
+                ContentUnavailableView(
+                    "Staff only",
+                    systemImage: "lock",
+                    description: Text("Only moderators and admins can review achievement proofs.")
+                )
+            } else if store.reviewQueue.isEmpty {
+                ContentUnavailableView(
+                    LocalizedStringKey(store.isLoading ? "Loading…" : "All caught up"),
+                    systemImage: "checkmark.seal",
+                    description: Text("New submissions appear here as soon as members send them.")
+                )
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Oldest first.")
+                            .font(.footnote)
+                            .foregroundStyle(AresPalette.secondaryLabel)
+                        ForEach(store.reviewQueue) { entry in
+                            MonthlyAchievementCard(
+                                entry: entry,
+                                rank: nil,
+                                voteCount: 0,
+                                currentUserID: store.currentUserID,
+                                votedEntryID: nil,
+                                showsStatusDetail: false,
+                                onVote: {},
+                                onWithdraw: { removeTarget = entry },
+                                review: ReviewControls(
+                                    isBusy: store.reviewingIDs.contains(entry.id),
+                                    approve: { Task { _ = await store.review(entry, approved: true) } },
+                                    reject: {
+                                        rejectionNote = ""
+                                        rejecting = entry
+                                    }
+                                )
+                            )
+                        }
+                    }
+                    .padding()
+                }
+            }
+        }
+        .background(AresPalette.background)
+        .navigationTitle("Proof Review")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: staff.isStaff) {
+            store.start(isModerator: staff.isStaff, includeCommunity: false)
+        }
+        .onDisappear { store.stop() }
+        .removeSubmissionDialog(target: $removeTarget) { entry in
+            Task { await store.remove(entry) }
+        }
+        .alert("Reject this submission?", isPresented: Binding(
+            get: { rejecting != nil },
+            set: { if !$0 { rejecting = nil } }
+        )) {
+            TextField("Reason shown to the member (optional)", text: $rejectionNote)
+            Button("Cancel", role: .cancel) { rejecting = nil }
+            Button("Reject", role: .destructive) {
+                if let entry = rejecting {
+                    let note = rejectionNote
+                    Task { _ = await store.review(entry, approved: false, note: note) }
+                }
+                rejecting = nil
+            }
+        } message: {
+            Text("The member will see that it wasn't approved, with your reason.")
+        }
+        .alert("Proof review", isPresented: Binding(
+            get: { store.message != nil },
+            set: { if !$0 { store.message = nil } }
+        )) {
+            Button("OK", role: .cancel) { store.message = nil }
+        } message: {
+            Text(AresL10n.tr(store.message ?? ""))
+        }
+    }
+}
+
+private extension View {
+    /// Confirmation before removing a submission (at any stage).
+    func removeSubmissionDialog(
+        target: Binding<MonthlyAchievementEntry?>,
+        onConfirm: @escaping (MonthlyAchievementEntry) -> Void
+    ) -> some View {
+        confirmationDialog(
+            "Remove this submission?",
+            isPresented: Binding(get: { target.wrappedValue != nil },
+                                 set: { if !$0 { target.wrappedValue = nil } }),
+            titleVisibility: .visible,
+            presenting: target.wrappedValue
+        ) { entry in
+            Button("Remove Submission", role: .destructive) { onConfirm(entry) }
+            Button("Cancel", role: .cancel) {}
+        } message: { entry in
+            Text(entry.status == "approved"
+                 ? AresL10n.tr("It will be taken out of the monthly ranking and its votes cleared, so those members can vote again. This can't be undone.")
+                 : AresL10n.tr("It will be deleted permanently. This can't be undone."))
+        }
+    }
+}
+
+private struct ReviewControls {
+    let isBusy: Bool
+    let approve: () -> Void
+    let reject: () -> Void
 }
 
 private struct MonthlyAchievementCard: View {
     let entry: MonthlyAchievementEntry
     let rank: Int?
     let voteCount: Int
+    /// Sprint 2: combined score shown in the ranking.
+    var aresScore: Int? = nil
     let currentUserID: String?
     let votedEntryID: String?
-    let canModerate: Bool
+    /// Shows the review status in full (used for the member's own entries).
+    let showsStatusDetail: Bool
     let onVote: () -> Void
-    let onReview: ((Bool) -> Void)?
+    var onWithdraw: (() -> Void)? = nil
+    var review: ReviewControls? = nil
 
     private var hasVoted: Bool { votedEntryID != nil }
     private var canVote: Bool {
         entry.status == "approved" && !hasVoted && entry.userID != currentUserID
+            && entry.monthKey == MonthlyAchievementStore.currentMonthKey
     }
 
     var body: some View {
@@ -500,23 +968,34 @@ private struct MonthlyAchievementCard: View {
                         .padding(.vertical, 6)
                         .background(rank == 1 ? Color.yellow.opacity(0.22) : Color(uiColor: .tertiarySystemFill), in: Capsule())
                 }
+                // Tap the member to open their achievements profile.
+                NavigationLink {
+                    AchievementProfileView(userID: entry.userID, name: entry.username)
+                } label: {
+                    AresMemberAvatar(name: entry.username, size: 38)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: entry.username))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(entry.username)
-                        .font(.headline)
-                    Text(entry.challengeTitle)
+                    NavigationLink {
+                        AchievementProfileView(userID: entry.userID, name: entry.username)
+                    } label: {
+                        Text(verbatim: entry.username)
+                            .font(.headline)
+                            .foregroundStyle(AresPalette.label)
+                    }
+                    .buttonStyle(.plain)
+                    Text(AresL10n.tr(entry.challengeTitle))
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.secondaryLabel)
+                    if showsStatusDetail || review != nil {
+                        Text(entry.createdAt.formatted(date: .abbreviated, time: .shortened))
+                            .font(.caption)
+                            .foregroundStyle(AresPalette.tertiaryLabel)
+                    }
                 }
                 Spacer(minLength: 6)
-                if entry.status == "pending" {
-                    Text("Pending review")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(AresPalette.label)
-                } else if entry.status == "rejected" {
-                    Text("Not approved")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(AresPalette.accent)
-                }
+                statusBadge
             }
 
             Text("\(entry.metricValue.formatted(.number.precision(.fractionLength(0...2)))) \(AresL10n.tr(entry.metricUnit))")
@@ -529,49 +1008,133 @@ private struct MonthlyAchievementCard: View {
 
             AchievementProofImage(value: entry.proofImageBase64)
                 .frame(maxWidth: .infinity)
-                .frame(height: 170)
+                .frame(height: review == nil ? 170 : 260)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
-            HStack {
-                Label("\(voteCount) votes", systemImage: "hand.thumbsup")
-                    .font(.caption)
-                    .foregroundStyle(AresPalette.secondaryLabel)
-                Spacer()
-                if canVote {
-                    Button(action: onVote) {
-                        Label("Vote for this", systemImage: "hand.thumbsup.fill")
-                            .font(.subheadline.weight(.semibold))
-                    }
-                    .buttonStyle(.borderedProminent)
-                } else if votedEntryID == entry.id {
-                    Label("Your vote", systemImage: "checkmark.circle.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(AresPalette.label)
-                } else if hasVoted && entry.status == "approved" {
-                    Text("You voted this month")
+            if showsStatusDetail {
+                statusDetail
+            }
+
+            // Sprint 2: AI proof check, shown to staff and to the entry's author.
+            if review != nil || showsStatusDetail {
+                AIProofCheckBadge(entry: entry)
+            }
+
+            if let aresScore {
+                HStack(spacing: 8) {
+                    Label("Ares score \(aresScore)", systemImage: "chart.bar.fill")
+                    Text("•")
+                    Label("AI \(entry.effectiveAIScore)/100", systemImage: "sparkles")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AresPalette.secondaryLabel)
+            }
+
+            NavigationLink {
+                AchievementDetailsView(entry: entry, voteCount: voteCount, aresScore: aresScore)
+            } label: {
+                Label("View details", systemImage: "info.circle")
+                    .font(.subheadline)
+            }
+
+            if entry.status == "approved", review == nil {
+                HStack {
+                    Label("\(voteCount) votes", systemImage: "hand.thumbsup")
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
+                    Spacer()
+                    if canVote {
+                        Button(action: onVote) {
+                            Label("Vote for this", systemImage: "hand.thumbsup.fill")
+                                .font(.subheadline.weight(.semibold))
+                        }
+                        .buttonStyle(.borderedProminent)
+                    } else if votedEntryID == entry.id {
+                        Label("Your vote", systemImage: "checkmark.circle.fill")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AresPalette.label)
+                    } else if hasVoted, !showsStatusDetail {
+                        Text("You voted this month")
+                            .font(.caption)
+                            .foregroundStyle(AresPalette.secondaryLabel)
+                    }
                 }
             }
 
-            if canModerate, entry.status == "pending", let onReview {
+            if let onWithdraw {
+                Button(entry.status == "pending" && entry.userID == currentUserID ? "Withdraw submission" : "Remove submission",
+                       role: .destructive, action: onWithdraw)
+                    .font(.subheadline)
+            }
+
+            if let review, entry.status == "pending" {
                 HStack {
-                    Button("Reject", role: .destructive) { onReview(false) }
+                    Button("Reject", role: .destructive, action: review.reject)
                         .buttonStyle(.bordered)
                     Spacer()
-                    Button("Approve proof") { onReview(true) }
+                    if review.isBusy { ProgressView() }
+                    Button("Approve proof", action: review.approve)
                         .buttonStyle(.borderedProminent)
                 }
+                .disabled(review.isBusy)
             }
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(AresPalette.label)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 17))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var statusBadge: some View {
+        switch entry.status {
+        case "pending":
+            Label("Pending review", systemImage: "hourglass")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(AresPalette.warning)
+        case "rejected":
+            Label("Not approved", systemImage: "xmark.circle.fill")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(AresPalette.destructive)
+        case "approved" where showsStatusDetail:
+            Label("Approved", systemImage: "checkmark.seal.fill")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(AresPalette.success)
+        default:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var statusDetail: some View {
+        switch entry.status {
+        case "pending":
+            Text("Waiting for review.")
+                .font(.caption)
+                .foregroundStyle(AresPalette.secondaryLabel)
+        case "approved":
+            Text(entry.monthKey == MonthlyAchievementStore.currentMonthKey
+                 ? "Approved — it's in this month's ranking."
+                 : "Approved.")
+                .font(.caption)
+                .foregroundStyle(AresPalette.secondaryLabel)
+        case "rejected":
+            VStack(alignment: .leading, spacing: 4) {
+                Text("The Ares team couldn't verify this result.")
+                if !entry.reviewNote.isEmpty {
+                    Text(verbatim: "“\(entry.reviewNote)”")
+                        .italic()
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(AresPalette.secondaryLabel)
+        default:
+            EmptyView()
+        }
     }
 }
 
-private struct AchievementProofImage: View {
+struct AchievementProofImage: View {
     let value: String
 
     var body: some View {
@@ -596,7 +1159,7 @@ private struct AchievementProofImage: View {
     }
 }
 
-private struct AchievementSubmissionView: View {
+struct AchievementSubmissionView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var store: MonthlyAchievementStore
 
@@ -607,6 +1170,24 @@ private struct AchievementSubmissionView: View {
     @State private var proofImage: UIImage?
     @State private var isSubmitting = false
     @State private var localError: String?
+    // Sprint 2: on-device screenshot reading and AI proof check.
+    @State private var screenshotText = ""
+    @State private var screenshotValue: Double?
+    @State private var isReadingScreenshot = false
+    @State private var submitStep = ""
+
+    /// Sprint 2: Challenge Progress opens this form with its challenge and progress filled in.
+    init(store: MonthlyAchievementStore, initialChallenge: MonthlyChallengeOption = .walk30, initialResult: Double? = nil) {
+        _store = ObservedObject(wrappedValue: store)
+        _challenge = State(initialValue: initialChallenge)
+        _resultValue = State(initialValue: initialResult.map { plainNumber($0) } ?? initialChallenge.suggestedAmount)
+    }
+
+    /// True when the typed result is more than 10% away from the number read from the screenshot.
+    private var resultMismatch: Bool {
+        guard let screenshotValue, screenshotValue > 0, let typed = Double(resultValue) else { return false }
+        return abs(typed - screenshotValue) / screenshotValue > 0.10
+    }
 
     var body: some View {
         NavigationStack {
@@ -619,6 +1200,7 @@ private struct AchievementSubmissionView: View {
                     }
                     .onChange(of: challenge) { _, newValue in
                         resultValue = newValue.suggestedAmount
+                        detectValueFromScreenshot()
                     }
 
                     HStack {
@@ -643,8 +1225,11 @@ private struct AchievementSubmissionView: View {
                             .scaledToFit()
                             .frame(maxHeight: 220)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                        // Sprint 2: number read from the screenshot on the device.
+                        screenshotReadingRow
                     } else {
-                        Text("Attach a screenshot from your fitness app, watch, or a photo that supports your result. The entry stays pending until a moderator reviews it.")
+                        Text("Add a screenshot or photo of your result.")
                             .font(.footnote)
                             .foregroundStyle(AresPalette.secondaryLabel)
                     }
@@ -663,7 +1248,7 @@ private struct AchievementSubmissionView: View {
                         HStack {
                             Spacer()
                             if isSubmitting { ProgressView() }
-                            Text(isSubmitting ? "Submitting…" : "Submit for review")
+                            Text(isSubmitting ? LocalizedStringKey(submitStep.isEmpty ? "Submitting…" : submitStep) : "Submit for review")
                             Spacer()
                         }
                     }
@@ -684,6 +1269,7 @@ private struct AchievementSubmissionView: View {
                        let image = UIImage(data: data) {
                         proofImage = image
                         localError = nil
+                        await readScreenshot(image)
                     }
                 } catch {
                     localError = "Could not load the selected proof image."
@@ -707,35 +1293,132 @@ private struct AchievementSubmissionView: View {
         }
 
         isSubmitting = true
-        store.submit(
-            challenge: challenge,
-            value: value,
-            description: description,
-            proofData: proofData
-        ) { success in
-            isSubmitting = false
-            if success { dismiss() }
-            else { localError = store.message ?? "Submission failed." }
+        Task {
+            // Sprint 2: the AI checks the proof before it reaches the moderators.
+            submitStep = "AI is checking your proof…"
+            let check = await runAIProofCheck(value: value)
+            submitStep = "Submitting…"
+            store.submit(
+                challenge: challenge,
+                value: value,
+                description: description,
+                proofData: proofData,
+                aiCheck: check,
+                screenshotValue: screenshotValue
+            ) { success in
+                isSubmitting = false
+                submitStep = ""
+                if success { dismiss() }
+                else { localError = store.message ?? "Submission failed." }
+            }
         }
     }
 
+    // MARK: Sprint 2 — screenshot reading and AI proof check
+
+    @ViewBuilder
+    private var screenshotReadingRow: some View {
+        if isReadingScreenshot {
+            HStack(spacing: 8) {
+                ProgressView()
+                Text("Reading the screenshot on your iPhone…")
+                    .font(.footnote)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+            }
+        } else if let screenshotValue {
+            VStack(alignment: .leading, spacing: 6) {
+                Label {
+                    Text(verbatim: AresL10n.tr("Read from screenshot:") + " \(screenshotValue.formatted(.number.precision(.fractionLength(0...2)))) \(AresL10n.tr(challenge.unit))")
+                } icon: {
+                    Image(systemName: "text.viewfinder")
+                }
+                .font(.footnote.weight(.semibold))
+                if resultMismatch {
+                    Text("Doesn't match the screenshot.")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.warning)
+                    Button("Use the screenshot value") {
+                        resultValue = plainNumber(screenshotValue)
+                    }
+                    .font(.caption.weight(.semibold))
+                }
+            }
+        } else if !screenshotText.isEmpty {
+            Label("No value found. Enter it manually.", systemImage: "text.viewfinder")
+                .font(.caption)
+                .foregroundStyle(AresPalette.secondaryLabel)
+        }
+    }
+
+    /// Reads the text in the proof on the device with Apple Vision, then fills in the result.
+    private func readScreenshot(_ image: UIImage) async {
+        isReadingScreenshot = true
+        screenshotText = await AresProofReader.recognizeText(in: image)
+        isReadingScreenshot = false
+        detectValueFromScreenshot(autofill: true)
+    }
+
+    private func detectValueFromScreenshot(autofill: Bool = false) {
+        screenshotValue = AresProofReader.detectValue(in: screenshotText, unit: challenge.unit)
+        if autofill, let screenshotValue,
+           resultValue.isEmpty || resultValue == challenge.suggestedAmount {
+            resultValue = plainNumber(screenshotValue)
+        }
+    }
+
+    /// Asks the AI to check the proof. If there is no AI key or the AI is unavailable,
+    /// the entry is still submitted and marked "not checked" for the moderators.
+    private func runAIProofCheck(value: Double) async -> AresProofCheckResult {
+        do {
+            return try await AresAchievementAI.checkProof(
+                challenge: challenge.rawValue,
+                target: challenge.target,
+                claimedValue: value,
+                unit: challenge.unit,
+                description: description,
+                screenshotText: screenshotText,
+                detectedValue: screenshotValue
+            )
+        } catch {
+            return AresProofCheckResult(
+                verdict: "unchecked",
+                reason: error.localizedDescription,
+                score: AresAchievementAI.localScore(value: value, target: challenge.target),
+                scoreReason: "Estimated from the result and the challenge target."
+            )
+        }
+    }
+
+    /// JPEG under 300 KB. Renders at 1x (the default renderer scale is the
+    /// screen's 2–3x, which produced 3000–4500 px images that could never get
+    /// under the limit, so valid proofs failed with "could not be prepared").
     private func compressedProof(from image: UIImage) -> Data? {
-        let maxDimension: CGFloat = 1500
-        let longestSide = max(image.size.width, image.size.height)
-        let scale = min(1, maxDimension / max(longestSide, 1))
-        let targetSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
-
-        let renderer = UIGraphicsImageRenderer(size: targetSize)
-        let resized = renderer.image { _ in
-            image.draw(in: CGRect(origin: .zero, size: targetSize))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        for maxDimension in [1500.0, 1200.0, 900.0] as [CGFloat] {
+            let longestSide = max(image.size.width, image.size.height)
+            let scale = min(1, maxDimension / max(longestSide, 1))
+            let targetSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            let resized = UIGraphicsImageRenderer(size: targetSize, format: format).image { _ in
+                image.draw(in: CGRect(origin: .zero, size: targetSize))
+            }
+            var quality: CGFloat = 0.78
+            while quality > 0.28 {
+                if let data = resized.jpegData(compressionQuality: quality), data.count <= 300_000 {
+                    return data
+                }
+                quality -= 0.1
+            }
         }
-
-        var quality: CGFloat = 0.78
-        var data = resized.jpegData(compressionQuality: quality)
-        while let current = data, current.count > 300_000, quality > 0.28 {
-            quality -= 0.1
-            data = resized.jpegData(compressionQuality: quality)
-        }
-        return data.flatMap { $0.count <= 300_000 ? $0 : nil }
+        return nil
     }
+}
+
+/// A number typed the way the result field expects it ("10.2", "12345"), whatever the phone's region.
+private func plainNumber(_ value: Double) -> String {
+    if value.rounded() == value { return String(Int(value)) }
+    var text = String(format: "%.2f", value)
+    while text.hasSuffix("0") { text.removeLast() }
+    if text.hasSuffix(".") { text.removeLast() }
+    return text
 }

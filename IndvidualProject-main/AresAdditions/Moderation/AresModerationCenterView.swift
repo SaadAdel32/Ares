@@ -36,16 +36,18 @@ struct AresModerationCenterView: View {
                 }
             } header: {
                 Text("Community")
-            } footer: {
-                Text("Moderators and admins can also delete any post or comment, and suspend its author, from the post's menu in Community.")
             }
 
             Section {
-                Label("Review proof photos in the Achievements tab. Staff see the proof review queue there.", systemImage: "checkmark.seal")
-                    .font(.subheadline)
-                    .foregroundStyle(AresPalette.secondaryLabel)
+                NavigationLink {
+                    AchievementReviewQueueView()
+                } label: {
+                    Label("Achievement proof review", systemImage: "checkmark.seal")
+                }
             } header: {
                 Text("Monthly achievements")
+            } footer: {
+                Text("Members see the result and your reason.")
             }
 
             if staff.isAdmin {
@@ -151,7 +153,7 @@ private struct ModerationReportsView: View {
             }
             Button("Cancel", role: .cancel) { }
         } message: { _ in
-            Text("The post, its comments and likes are deleted for everyone. This can't be undone.")
+            Text("It will be deleted for everyone. This can't be undone.")
         }
         .sheet(item: $suspendTarget) { target in
             SuspendMemberSheet(target: target) { Task { await load() } }
@@ -214,7 +216,7 @@ struct SuspendMemberSheet: View {
             Form {
                 Section {
                     Text(target.name).font(.headline)
-                    Text("Suspended members can still use the app and read Community, but can't post or comment until a moderator lifts the suspension.")
+                    Text("They can't post or comment until the suspension is lifted.")
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.secondaryLabel)
                 }
@@ -371,18 +373,18 @@ private struct StaffTeamView: View {
                     }
                 }
             } footer: {
-                Text("Touch and hold a person to change their role, or swipe to remove it. You can't change your own role.")
+                Text("Touch and hold to change a role. Swipe to remove.")
             }
 
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Moderator", systemImage: AresRole.moderator.systemImage).font(.subheadline.bold())
-                    Text("Reviews reports, removes posts and comments, suspends members and approves achievement proofs.")
+                    Text("Reviews reports and proofs, removes content, suspends members.")
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
                     Label("Admin", systemImage: AresRole.admin.systemImage).font(.subheadline.bold())
                         .padding(.top, 4)
-                    Text("Everything a moderator can do, plus managing the team and fitness groups.")
+                    Text("Moderator tools, plus team and group management.")
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
                 }
@@ -466,7 +468,7 @@ private struct AddStaffSheet: View {
                     Button("Find member", systemImage: "magnifyingglass", action: search)
                         .disabled(isWorking || query.trimmingCharacters(in: .whitespaces).isEmpty)
                 } footer: {
-                    Text("The person needs an Ares account that has connected to the cloud at least once.")
+                    Text("They must have signed in to Ares at least once.")
                 }
 
                 if let found {
@@ -587,7 +589,7 @@ private struct ManageGroupsView: View {
             Button("Delete group", role: .destructive) { delete(group) }
             Button("Cancel", role: .cancel) { }
         } message: { _ in
-            Text("Members are removed from the group and its posts stop appearing in the app. This can't be undone.")
+            Text("Members are removed and its posts are hidden. This can't be undone.")
         }
         .task { await load() }
         .refreshable { await load() }
@@ -654,7 +656,7 @@ private struct GroupEditorSheet: View {
                 Section {
                     Toggle("Visible in Community", isOn: $draft.isPublic)
                 } footer: {
-                    Text("Hidden groups don't appear in the group list, so new members can't join them.")
+                    Text("Hidden groups can't be joined.")
                 }
                 if let errorMessage {
                     Text(errorMessage).foregroundStyle(AresPalette.destructive)

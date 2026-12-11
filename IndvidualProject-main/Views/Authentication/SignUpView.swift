@@ -1,119 +1,112 @@
 import SwiftUI
-import SwiftData
 
 struct SignUpView: View {
 
-    @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var session: AppSession
-
-    @Query private var users: [User]
 
     @State private var name = ""
     @State private var email = ""
     @State private var password = ""
     @State private var confirmPassword = ""
     @State private var errorMessage = ""
+    @State private var isWorking = false
 
     var body: some View {
 
-        NavigationStack {
+        ScrollView {
 
             VStack(spacing: 16) {
 
-                Text("Create Account")
-                    .font(.largeTitle)
-                    .bold()
+                AresBrandHeader(title: AresL10n.tr("Create Account"), subtitle: "Join Ares with an email address you can access.", logoSize: 84)
+                    .padding(.top, 12)
 
                 TextField("Name", text: $name)
+                    .textContentType(.name)
                     .textFieldStyle(.roundedBorder)
 
                 TextField("Email", text: $email)
                     .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                     .keyboardType(.emailAddress)
+                    .textContentType(.username)
                     .textFieldStyle(.roundedBorder)
 
                 SecureField("Password", text: $password)
+                    .textContentType(.newPassword)
                     .textFieldStyle(.roundedBorder)
 
                 SecureField("Confirm Password", text: $confirmPassword)
+                    .textContentType(.newPassword)
                     .textFieldStyle(.roundedBorder)
 
-                if !errorMessage.isEmpty {
+                Text("At least 8 characters, with letters and numbers.")
+                    .font(.caption)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Text(AresL10n.tr(errorMessage))
+                if !errorMessage.isEmpty {
+                    Text(errorMessage)
                         .foregroundStyle(AresPalette.destructive)
                         .font(.caption)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                Button("Create Account") {
-                    createAccount()
+                Button(action: createAccount) {
+                    HStack {
+                        if isWorking { ProgressView().tint(AresPalette.onAccent) }
+                        Text("Create Account").font(.headline)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .frame(maxWidth: .infinity)
-
-                Spacer()
+                .disabled(isWorking)
             }
             .padding()
-            .navigationTitle("Sign Up")
         }
+        .background(AresPalette.systemBackground.ignoresSafeArea())
+        .navigationTitle("Sign Up")
+        .navigationBarTitleDisplayMode(.inline)
+        .tint(AresPalette.accent)
     }
 
     private func createAccount() {
+        errorMessage = ""
 
-        let cleanName = name
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-
-        let cleanEmail = email
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanEmail = AresEmailPolicy.normalize(email)
 
         guard !cleanName.isEmpty else {
-            errorMessage = "Please enter your name."
+            errorMessage = AresL10n.tr("Please enter your name.")
             return
         }
-
-        guard !cleanEmail.isEmpty else {
-            errorMessage = "Please enter your email."
+        guard cleanName.count <= 50 else {
+            errorMessage = AresL10n.tr("Names can be up to 50 characters.")
             return
         }
-
-        guard !password.isEmpty else {
-            errorMessage = "Please enter a password."
+        if let problem = AresEmailPolicy.problem(with: cleanEmail) {
+            errorMessage = problem.message
             return
         }
-
+        if let problem = AresPasswordPolicy.problem(with: password, email: cleanEmail) {
+            errorMessage = problem
+            return
+        }
         guard password == confirmPassword else {
-            errorMessage = "Passwords do not match."
+            errorMessage = AresL10n.tr("Passwords do not match.")
             return
         }
 
-        let emailAlreadyExists = users.contains {
-            $0.email.lowercased() == cleanEmail
-        }
-
-        guard !emailAlreadyExists else {
-            errorMessage = "An account with this email already exists."
-            return
-        }
-
-        let newUser = User(
-            name: cleanName,
-            email: cleanEmail,
-            password: password
-        )
-
-        modelContext.insert(newUser)
-
-        do {
-
-            try modelContext.save()
-
-            // Store the exact user we just created.
-            session.startProfileSetup(for: newUser)
-
-        } catch {
-
-            errorMessage = "Could not create the account."
+        isWorking = true
+        Task {
+            defer { isWorking = false }
+            do {
+                let user = try await AresAuth.register(name: cleanName, email: cleanEmail, password: password)
+                password = ""
+                confirmPassword = ""
+                session.didAuthenticate(user)
+            } catch {
+                errorMessage = AresAuth.message(for: error)
+            }
         }
     }
 }
