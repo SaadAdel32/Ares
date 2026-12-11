@@ -5,6 +5,9 @@ struct AresMoreView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showingProfile = false
     @ObservedObject private var staff = AresStaffSession.shared
+    @ObservedObject private var health = AresHealthManager.shared
+
+    private var healthState: AresHealthManager.ConnectionState { health.state }
 
     var body: some View {
         NavigationStack {
@@ -25,13 +28,6 @@ struct AresMoreView: View {
                     }
 
                     NavigationLink {
-                        ActivityHistoryView()
-                            .environmentObject(session)
-                    } label: {
-                        Label("Nutrition History", systemImage: "clock.arrow.circlepath")
-                    }
-
-                    NavigationLink {
                         CoachRecordsView()
                     } label: {
                         Label("Workout History & Records", systemImage: "chart.bar")
@@ -41,6 +37,20 @@ struct AresMoreView: View {
                         CoachSettingsView()
                     } label: {
                         Label("AI Settings", systemImage: "sparkles")
+                    }
+
+                    NavigationLink {
+                        AresAppleHealthView()
+                    } label: {
+                        HStack {
+                            Label("Apple Health", systemImage: "heart.fill")
+                            Spacer()
+                            if healthState == .connected {
+                                Text("Connected")
+                                    .font(.caption)
+                                    .foregroundStyle(AresPalette.secondaryLabel)
+                            }
+                        }
                     }
                 }
 

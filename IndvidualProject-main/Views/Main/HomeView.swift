@@ -143,6 +143,10 @@ struct HomeView: View {
 
                     macrosSection
 
+                    // Sprint 2 (Tariq): today's activity from Apple Health,
+                    // next to the calories eaten from Meals.
+                    AresHealthHomeCard(caloriesEaten: calories)
+
                     weightProgressCard
 
                     coachHomeCard
@@ -498,22 +502,8 @@ struct HomeView: View {
             spacing: 12
         ) {
 
-            HStack {
-
-                Text("Today's Meals")
-                    .font(.headline)
-
-                Spacer()
-
-                // Sprint 2: browse past days.
-                NavigationLink {
-                    ActivityHistoryView()
-                        .environmentObject(session)
-                } label: {
-                    Label("History", systemImage: "calendar")
-                        .font(.subheadline)
-                }
-            }
+            Text("Today's Meals")
+                .font(.headline)
 
             if todayMeals.isEmpty {
 

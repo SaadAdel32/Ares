@@ -1,0 +1,557 @@
+
+import SwiftUI
+import SwiftData
+
+struct HomeView: View {
+
+    @EnvironmentObject var session: AppSession
+
+    @Query(
+        sort: \MealEntry.date,
+        order: .reverse
+    )
+    private var allMeals: [MealEntry]
+
+    private var todayMeals: [MealEntry] {
+
+        guard let user = session.currentUser else {
+            return []
+        }
+
+        return allMeals.filter { meal in
+            meal.userID == user.id &&
+            Calendar.current.isDate(
+                meal.date,
+                inSameDayAs: Date()
+            )
+        }
+    }
+
+    private var calories: Double {
+        todayMeals.reduce(0) {
+            $0 + $1.calories
+        }
+    }
+
+    private var protein: Double {
+        todayMeals.reduce(0) {
+            $0 + $1.protein
+        }
+    }
+
+    private var carbs: Double {
+        todayMeals.reduce(0) {
+            $0 + $1.carbs
+        }
+    }
+
+    private var fat: Double {
+        todayMeals.reduce(0) {
+            $0 + $1.fat
+        }
+    }
+
+    // MARK: - WEIGHT ESTIMATION
+
+    private var currentWeight: Double {
+        session.currentUser?.weight ?? 0
+    }
+
+    private var userGoal: String {
+        session.currentUser?.goal ?? ""
+    }
+
+    private var estimatedMonthlyWeightChange: Double {
+
+        let goal = userGoal
+            .trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
+            .lowercased()
+
+        if goal.contains("lose") ||
+            goal.contains("loss") {
+
+            let dailyDeficit = 500.0
+
+            return -(dailyDeficit * 30 / 7700)
+        }
+
+        if goal.contains("gain") {
+
+            let dailySurplus = 300.0
+
+            return dailySurplus * 30 / 7700
+        }
+
+        return 0
+    }
+
+    private var estimatedWeightIn30Days: Double {
+        currentWeight + estimatedMonthlyWeightChange
+    }
+
+    private var currentWeightText: String {
+        String(
+            format: "%.1f kg",
+            currentWeight
+        )
+    }
+
+    private var estimatedWeightText: String {
+        String(
+            format: "%.1f kg",
+            estimatedWeightIn30Days
+        )
+    }
+
+    private var weightChangeText: String {
+
+        if estimatedMonthlyWeightChange < 0 {
+            return String(
+                format: "↓ %.1f kg",
+                abs(estimatedMonthlyWeightChange)
+            )
+        }
+
+        if estimatedMonthlyWeightChange > 0 {
+            return String(
+                format: "↑ %.1f kg",
+                estimatedMonthlyWeightChange
+            )
+        }
+
+        return "No estimated change"
+    }
+
+    // MARK: - BODY
+
+    var body: some View {
+
+        NavigationStack {
+
+            ScrollView {
+
+                VStack(
+                    alignment: .leading,
+                    spacing: 20
+                ) {
+
+                    welcomeSection
+
+                    caloriesCard
+
+                    macrosSection
+
+                    // Sprint 2 (Tariq): today's activity from Apple Health,
+                    // next to the calories eaten from Meals.
+                    AresHealthHomeCard(caloriesEaten: calories)
+
+                    weightProgressCard
+
+                    coachHomeCard
+
+                    mealsSection
+                }
+                .padding()
+            }
+            .navigationTitle("Home")
+            .aresGlobalNavigationControls()
+        }
+        .background(AresPalette.background.ignoresSafeArea())
+        .foregroundStyle(AresPalette.label)
+        .tint(AresPalette.accent)
+    }
+
+    private var coachHomeCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Your AI Workout", systemImage: "figure.strengthtraining.traditional")
+                .font(.headline)
+            if let plan = CoachStore.shared.active {
+                Text(plan.title).font(.title3.bold())
+                Text("\(plan.days.count) training days").foregroundStyle(AresPalette.secondaryLabel)
+                NavigationLink("View active plan") {
+                    CoachPlanView(plan: plan)
+                }
+            } else {
+                Text("Create a workout in the AI Coach tab.")
+                    .foregroundStyle(AresPalette.secondaryLabel)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(RoundedRectangle(cornerRadius: 20).fill(AresPalette.card))
+    }
+
+    // MARK: - WELCOME
+
+    private var welcomeSection: some View {
+
+        VStack(
+            alignment: .leading,
+            spacing: 6
+        ) {
+
+            Text("Welcome back")
+                .font(.subheadline)
+                .foregroundStyle(AresPalette.secondaryLabel)
+
+            Text(
+                session.currentUser?.name ?? "User"
+            )
+            .font(.largeTitle)
+            .fontWeight(.bold)
+        }
+    }
+
+    // MARK: - CALORIES
+
+    private var caloriesCard: some View {
+
+        let target =
+            session.currentUser?.dailyCalories ?? 0
+
+        let progress =
+            target > 0
+            ? min(calories / target, 1)
+            : 0
+
+        let remaining =
+            max(target - calories, 0)
+
+        return VStack(
+            alignment: .leading,
+            spacing: 14
+        ) {
+
+            HStack {
+
+                VStack(
+                    alignment: .leading,
+                    spacing: 4
+                ) {
+
+                    Text("Calories")
+                        .font(.headline)
+
+                    Text(
+                        "\(Int(calories)) / \(Int(target)) kcal"
+                    )
+                    .font(.title)
+                    .fontWeight(.bold)
+                }
+
+                Spacer()
+
+                Image(
+                    systemName: "flame.fill"
+                )
+                .font(.title)
+            }
+
+            ProgressView(
+                value: progress
+            )
+
+            Text(
+                "\(Int(remaining)) kcal remaining"
+            )
+            .font(.caption)
+            .foregroundStyle(AresPalette.secondaryLabel)
+        }
+        .padding()
+        .background(
+            RoundedRectangle(
+                cornerRadius: 20
+            )
+            .fill(
+                Color(
+                    .secondarySystemBackground
+                )
+            )
+        )
+    }
+
+    // MARK: - MACROS
+
+    private var macrosSection: some View {
+
+        VStack(
+            alignment: .leading,
+            spacing: 12
+        ) {
+
+            Text("Today's Macros")
+                .font(.headline)
+
+            HStack(spacing: 12) {
+
+                macroCard(
+                    title: "Protein",
+                    current: protein,
+                    target:
+                        session.currentUser?.proteinTarget ?? 0
+                )
+
+                macroCard(
+                    title: "Carbs",
+                    current: carbs,
+                    target:
+                        session.currentUser?.carbsTarget ?? 0
+                )
+
+                macroCard(
+                    title: "Fat",
+                    current: fat,
+                    target:
+                        session.currentUser?.fatTarget ?? 0
+                )
+            }
+        }
+    }
+
+    private func macroCard(
+        title: String,
+        current: Double,
+        target: Double
+    ) -> some View {
+
+        let progress =
+            target > 0
+            ? min(current / target, 1)
+            : 0
+
+        return VStack(
+            alignment: .leading,
+            spacing: 7
+        ) {
+
+            Text(AresL10n.tr(title))
+                .font(.caption)
+                .foregroundStyle(AresPalette.secondaryLabel)
+
+            Text(
+                "\(Int(current))g"
+            )
+            .font(.title3)
+            .fontWeight(.bold)
+
+            Text(
+                "/ \(Int(target))g"
+            )
+            .font(.caption2)
+            .foregroundStyle(AresPalette.secondaryLabel)
+
+            ProgressView(
+                value: progress
+            )
+        }
+        .frame(
+            maxWidth: .infinity,
+            alignment: .leading
+        )
+        .padding()
+        .background(
+            RoundedRectangle(
+                cornerRadius: 14
+            )
+            .fill(
+                Color(
+                    .secondarySystemBackground
+                )
+            )
+        )
+    }
+
+    // MARK: - WEIGHT PROGRESS
+
+    private var weightProgressCard: some View {
+
+        VStack(
+            alignment: .leading,
+            spacing: 16
+        ) {
+
+            HStack {
+
+                VStack(
+                    alignment: .leading,
+                    spacing: 5
+                ) {
+
+                    Text("Weight Progress")
+                        .font(.headline)
+
+                    Text(
+                        "Estimated weight over the next 30 days"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+                }
+
+                Spacer()
+
+                Image(
+                    systemName: "figure.stand"
+                )
+                .font(.title2)
+            }
+
+            HStack {
+
+                VStack(
+                    alignment: .leading,
+                    spacing: 5
+                ) {
+
+                    Text("Current Weight")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+
+                    Text(currentWeightText)
+                        .font(.title3)
+                        .fontWeight(.bold)
+                }
+
+                Spacer()
+
+                Image(
+                    systemName: "arrow.right"
+                )
+                .foregroundStyle(AresPalette.secondaryLabel)
+
+                Spacer()
+
+                VStack(
+                    alignment: .trailing,
+                    spacing: 5
+                ) {
+
+                    Text("In 30 Days")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+
+                    Text(estimatedWeightText)
+                        .font(.title3)
+                        .fontWeight(.bold)
+                }
+            }
+
+            Divider()
+
+            HStack {
+
+                Text("30-Day Change")
+                    .font(.subheadline)
+
+                Spacer()
+
+                Text(weightChangeText)
+                    .fontWeight(.bold)
+                    .foregroundStyle(
+                        estimatedMonthlyWeightChange < 0
+                        ? AresPalette.accent
+                        : estimatedMonthlyWeightChange > 0
+                        ? AresPalette.success
+                        : AresPalette.secondaryLabel
+                    )
+            }
+
+            HStack {
+
+                Text(
+                    userGoal.isEmpty
+                    ? "Goal: Maintain"
+                    : "Goal: \(userGoal)"
+                )
+                .font(.caption2)
+                .foregroundStyle(AresPalette.secondaryLabel)
+
+                Spacer()
+
+                Text("30 days")
+                    .font(.caption2)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+            }
+
+            Text(
+                "This is an estimate based on your nutrition goal. Actual weight changes can vary."
+            )
+            .font(.caption2)
+            .foregroundStyle(AresPalette.secondaryLabel)
+        }
+        .padding()
+        .background(
+            RoundedRectangle(
+                cornerRadius: 20
+            )
+            .fill(
+                Color(
+                    .secondarySystemBackground
+                )
+            )
+        )
+    }
+
+    // MARK: - TODAY'S MEALS
+
+    private var mealsSection: some View {
+
+        VStack(
+            alignment: .leading,
+            spacing: 12
+        ) {
+
+            Text("Today's Meals")
+                .font(.headline)
+
+            if todayMeals.isEmpty {
+
+                Text("No food added yet.")
+                    .foregroundStyle(AresPalette.secondaryLabel)
+
+            } else {
+
+                ForEach(todayMeals) { meal in
+
+                    HStack {
+
+                        VStack(
+                            alignment: .leading,
+                            spacing: 4
+                        ) {
+
+                            Text(meal.foodName)
+                                .fontWeight(.medium)
+
+                            Text(AresL10n.tr(meal.mealType))
+                                .font(.caption)
+                                .foregroundStyle(
+                                    .secondary
+                                )
+                        }
+
+                        Spacer()
+
+                        Text(
+                            "\(Int(meal.calories)) kcal"
+                        )
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                    }
+                    .padding()
+                    .background(
+                        RoundedRectangle(
+                            cornerRadius: 12
+                        )
+                        .fill(
+                            Color(
+                                .secondarySystemBackground
+                            )
+                        )
+                    )
+                }
+            }
+        }
+    }
+}

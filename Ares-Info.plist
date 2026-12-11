@@ -7,5 +7,7 @@
 		<key>UIColorName</key>
 		<string>LaunchBackground</string>
 	</dict>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Ares reads your steps, active energy, exercise minutes, distance and workouts so it can show your daily activity on the Home dashboard. Your Health data stays on your iPhone.</string>
 </dict>
 </plist>
