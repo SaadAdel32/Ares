@@ -40,16 +40,20 @@ nonisolated final class AresMediaPipePipeline {
     }
 
     // Called on AVCaptureVideoDataOutput's serial queue. Never on main.
-    func process(_ sampleBuffer: CMSampleBuffer) -> AresExercisePrediction? {
+    /// `framesAreUpright`: the capture connection already rotates frames to
+    /// portrait and mirrors them like the preview (set by CameraCoachEngine).
+    /// Otherwise frames arrive in the sensor's landscape orientation.
+    func process(_ sampleBuffer: CMSampleBuffer, framesAreUpright: Bool) -> AresExercisePrediction? {
         do {
             let seconds = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer))
             guard seconds.isFinite else { return nil }
             let timestamp = Int(seconds * 1000)
             guard timestamp > lastTimestamp else { return nil }
             lastTimestamp = timestamp
-            // Front camera portrait image. Verify orientation against a real
-            // device; training-image orientation and live capture must agree.
-            let image = try MPImage(sampleBuffer: sampleBuffer, orientation: .leftMirrored)
+            // Either way MediaPipe sees the same upright, mirrored portrait
+            // image the member sees in the preview.
+            let image = try MPImage(sampleBuffer: sampleBuffer,
+                                    orientation: framesAreUpright ? .up : .leftMirrored)
             let result = try landmarker.detect(videoFrame: image, timestampInMilliseconds: timestamp)
             guard let landmarks = result.landmarks.first, landmarks.count == 33 else {
                 invalidFrames += 1

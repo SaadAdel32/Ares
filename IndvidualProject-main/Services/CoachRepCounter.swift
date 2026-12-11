@@ -152,3 +152,127 @@ nonisolated struct CoachRepCounter {
         }
     }
 }
+
+/// How a one-limb exercise is performed.
+nonisolated enum CoachHandMode: String, CaseIterable, Identifiable {
+    /// One arm at a time or alternating: every arm's rep counts on its own.
+    case single
+    /// Both arms together: one rep only when both arms complete it together.
+    case both
+    var id: String { rawValue }
+}
+
+/// Counts the two sides (arms or legs) of a one-limb exercise.
+///
+/// Each side has its own `CoachRepCounter` (its own start/far/return cycle,
+/// timing checks and cooldown), so one side's tracking never corrupts the
+/// other's. Then, by mode:
+/// - `.single`: every completed side rep is a rep (alternating sets give
+///   separate left/right counts).
+/// - `.both`: a rep counts once, when both sides complete a rep within
+///   `pairWindow` of each other. A side that completes alone is reported as
+///   unpaired (incomplete) instead of being counted.
+nonisolated struct CoachSideBySideCounter {
+    /// One frame of measurements for one side. `nil` input = side not tracked.
+    struct Input {
+        let formProblem: String?
+        let atStart: Bool
+        let atFar: Bool
+        let progress: Double
+    }
+
+    struct Outcome {
+        /// The side's own state-machine result.
+        let result: CoachRepCounter.Result
+        /// True when this update added a rep to `total`.
+        let countedRep: Bool
+    }
+
+    var mode: CoachHandMode = .single
+    /// How close together (seconds) both arms must finish in `.both` mode.
+    static let pairWindow: TimeInterval = 1.0
+
+    /// Index 0 and 1 are the two body sides (the caller decides which is which).
+    private(set) var counters = [CoachRepCounter(), CoachRepCounter()]
+    /// Completed reps per side (in `.both` mode, includes unpaired ones).
+    private(set) var reps = [0, 0]
+    private(set) var partialReps = [0, 0]
+    /// Reps where both sides finished together (`.both` mode).
+    private(set) var pairedReps = 0
+    /// One side finished but the other didn't follow within the window.
+    private(set) var unpairedReps = 0
+    private var waitingSince: [TimeInterval?] = [nil, nil]
+
+    var total: Int { mode == .both ? pairedReps : reps[0] + reps[1] }
+    var incomplete: Int { partialReps[0] + partialReps[1] + unpairedReps }
+
+    mutating func resetCycle() {
+        for index in counters.indices { counters[index].reset() }
+        waitingSince = [nil, nil]
+    }
+
+    mutating func resetCounts() {
+        resetCycle()
+        reps = [0, 0]
+        partialReps = [0, 0]
+        pairedReps = 0
+        unpairedReps = 0
+    }
+
+    func phase(_ side: Int) -> CoachRepCounter.Phase { counters[side].phase }
+
+    /// The side that finished and is waiting for the other one (`.both` mode).
+    var sideWaitingForPartner: Int? { waitingSince.firstIndex { $0 != nil } }
+
+    mutating func update(side: Int, input: Input?, now: TimeInterval) -> Outcome {
+        guard counters.indices.contains(side) else { return Outcome(result: .init(feedback: ""), countedRep: false) }
+        let result: CoachRepCounter.Result
+        if let input {
+            result = counters[side].update(tracked: true,
+                                           formProblem: input.formProblem,
+                                           atStart: input.atStart,
+                                           atFar: input.atFar,
+                                           progress: input.progress,
+                                           recognized: true,
+                                           requiresRecognition: false,
+                                           now: now)
+        } else {
+            result = counters[side].update(tracked: false, formProblem: nil,
+                                           atStart: false, atFar: false,
+                                           recognized: false, requiresRecognition: false,
+                                           now: now)
+        }
+        if result.rejectedIncomplete { partialReps[side] += 1 }
+        guard result.counted else { return Outcome(result: result, countedRep: false) }
+        reps[side] += 1
+
+        switch mode {
+        case .single:
+            return Outcome(result: result, countedRep: true)
+        case .both:
+            let other = 1 - side
+            if let otherDone = waitingSince[other], now - otherDone <= Self.pairWindow {
+                waitingSince = [nil, nil]
+                pairedReps += 1
+                return Outcome(result: result, countedRep: true)
+            }
+            waitingSince[side] = now
+            return Outcome(result: result, countedRep: false)
+        }
+    }
+
+    /// In `.both` mode, call once per frame after updating both sides.
+    /// Returns the side whose rep went unpaired (the other arm didn't finish
+    /// in time); that rep is recorded as incomplete, not counted.
+    mutating func expireUnpaired(now: TimeInterval) -> Int? {
+        guard mode == .both else { return nil }
+        for side in 0...1 {
+            if let done = waitingSince[side], now - done > Self.pairWindow {
+                waitingSince[side] = nil
+                unpairedReps += 1
+                return side
+            }
+        }
+        return nil
+    }
+}

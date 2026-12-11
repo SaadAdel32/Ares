@@ -1245,7 +1245,7 @@ struct CameraCoachView: View {
                         .foregroundStyle(AresPalette.accent)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Camera processing stays on this iPhone.")
+                Text("For loose clothing, keep the working joints in view and use even lighting. Briefly hidden joints are tolerated, but fully obscured joints cannot be measured reliably. Camera processing stays on this device.")
                     .font(.footnote)
                     .foregroundStyle(AresPalette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1495,7 +1495,7 @@ struct CameraCoachView: View {
         }
         .padding(17)
         .frame(maxWidth: .infinity)
-        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: engine.repetitions)
     }
 
@@ -1532,7 +1532,7 @@ struct CameraCoachView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }
@@ -1581,11 +1581,15 @@ struct CameraCoachView: View {
                     .foregroundStyle(AresPalette.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // Side options only apply to single-side exercises.
-            if !exercise.supportsIndependentSides {
             Divider()
             DisclosureGroup(isExpanded: $showTrackingOptions) {
                 VStack(alignment: .leading, spacing: 9) {
+                    if exercise.supportsIndependentSides {
+                        Text("Both sides are tracked for this exercise. Choose Single or Both above to set how reps are counted.")
+                            .font(.caption)
+                            .foregroundStyle(AresPalette.secondaryLabel)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
                     Text("CHOOSE BODY SIDE")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AresPalette.secondaryLabel)
@@ -1597,10 +1601,11 @@ struct CameraCoachView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Side used for repetition counting")
                     .onChange(of: sidePreference) { _, selected in engine.selectSide(selected) }
-                    Text("Auto follows the side that's moving.")
+                    Text("Auto can follow the moving side instead of a resting one. For active reps it only changes sides when the transfer appears safe. Manual Left/Right restarts the current rep, not your totals.")
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .padding(.top, 9)
             } label: {
@@ -1611,10 +1616,9 @@ struct CameraCoachView: View {
             }
             .tint(AresPalette.accent)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showTrackingOptions)
-            }
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var movementDetailsPanel: some View {
@@ -1651,7 +1655,7 @@ struct CameraCoachView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showMovementDetails)
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var aiPanel: some View {
@@ -1664,9 +1668,13 @@ struct CameraCoachView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(engine.aiAvailable
                          ? "Recognized: \(engine.recognizedExercise) · \(Int(engine.recognitionConfidence * 100))% model confidence"
-                         : "Recognition is off. Rep counting still works.")
+                         : "Recognition inactive. Pose-based counting remains available for the selected exercise.")
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.label)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("The AI classifier is supplemental. Counts use the selected exercise's pose, motion and timing checks; tracking confidence is not a form score.")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 10)
@@ -1686,7 +1694,7 @@ struct CameraCoachView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showAIInfo)
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func angleTile(_ name: String, _ value: Double?, selected: Bool) -> some View {
