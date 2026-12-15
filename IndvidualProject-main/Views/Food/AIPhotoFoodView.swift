@@ -1,13 +1,15 @@
 import SwiftUI
+import SwiftData
 import PhotosUI
 import UIKit
 
-/// Sprint 2 – Saad: AI photo food recognition. The member takes or chooses a
+/// Sprint 2/3 – Saad: AI photo food recognition. The member takes or chooses a
 /// photo of their meal, the AI names each food and estimates its portion and
-/// nutrition, and the member corrects it on the review screen before saving.
+/// nutrition, and the member corrects it on this same screen before saving.
 struct AIPhotoFoodView: View {
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var session: AppSession
 
     @State private var mealType = AIFoodEntryView.suggestedMealType()
@@ -19,11 +21,10 @@ struct AIPhotoFoodView: View {
     @State private var note = ""
 
     @State private var isAnalyzing = false
+    @State private var isSaving = false
     @State private var errorMessage = ""
 
     @State private var items: [AIFoodItem] = []
-    @State private var showingReview = false
-    @State private var didSave = false
 
     private var cameraAvailable: Bool {
         UIImagePickerController.isSourceTypeAvailable(.camera)
@@ -42,7 +43,7 @@ struct AIPhotoFoodView: View {
                         Image(uiImage: photo)
                             .resizable()
                             .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: 280)
+                            .frame(maxWidth: .infinity, maxHeight: 260)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
                             .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                     } else {
@@ -100,13 +101,6 @@ struct AIPhotoFoodView: View {
                     DatePicker("Date", selection: $date, displayedComponents: .date)
                 }
 
-                if !errorMessage.isEmpty {
-                    Section {
-                        Text(errorMessage)
-                            .foregroundStyle(AresPalette.destructive)
-                    }
-                }
-
                 // MARK: Analyze
 
                 Section {
@@ -120,13 +114,43 @@ struct AIPhotoFoodView: View {
                                 Text("Recognising food…")
                                     .padding(.leading, 6)
                             } else {
-                                Label("Recognise Food with AI", systemImage: "sparkles")
+                                Label(items.isEmpty ? "Recognise Food with AI" : "Recognise Again",
+                                      systemImage: "sparkles")
                                     .fontWeight(.semibold)
                             }
                             Spacer()
                         }
                     }
                     .disabled(photo == nil || isAnalyzing)
+                }
+
+                // MARK: Review (appears after recognition)
+
+                if !items.isEmpty {
+                    AIFoodItemsEditor(items: $items)
+                }
+
+                if !errorMessage.isEmpty {
+                    Section {
+                        Text(errorMessage)
+                            .foregroundStyle(AresPalette.destructive)
+                    }
+                }
+
+                if !items.isEmpty {
+                    Section {
+                        Button {
+                            save()
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Label("Save Meal", systemImage: "checkmark.circle.fill")
+                                    .fontWeight(.semibold)
+                                Spacer()
+                            }
+                        }
+                        .disabled(isSaving)
+                    }
                 }
             }
             .navigationTitle("Scan Your Meal")
@@ -135,6 +159,19 @@ struct AIPhotoFoodView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+
+                if !items.isEmpty {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") { save() }
+                            .fontWeight(.semibold)
+                            .disabled(isSaving)
+                    }
+                }
+
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { aresHideKeyboard() }
+                }
             }
             .onChange(of: pickerItem) { _, item in
                 loadPickedPhoto(item)
@@ -142,18 +179,6 @@ struct AIPhotoFoodView: View {
             .fullScreenCover(isPresented: $showingCamera) {
                 AresFoodCameraPicker(image: $photo)
                     .ignoresSafeArea()
-            }
-            .onChange(of: didSave) { _, saved in
-                if saved { dismiss() }
-            }
-            .navigationDestination(isPresented: $showingReview) {
-                AIFoodReviewView(
-                    items: $items,
-                    mealType: $mealType,
-                    date: $date,
-                    didSave: $didSave
-                )
-                .environmentObject(session)
             }
         }
         .tint(AresPalette.accent)
@@ -168,6 +193,7 @@ struct AIPhotoFoodView: View {
                 if let data = try await item.loadTransferable(type: Data.self),
                    let image = UIImage(data: data) {
                     photo = image
+                    items = []
                     errorMessage = ""
                 } else {
                     errorMessage = AresL10n.tr("That photo couldn't be used. Choose another one.")
@@ -184,6 +210,7 @@ struct AIPhotoFoodView: View {
     private func analyze() {
         guard let photo else { return }
 
+        aresHideKeyboard()
         errorMessage = ""
         isAnalyzing = true
 
@@ -197,9 +224,36 @@ struct AIPhotoFoodView: View {
                     return
                 }
                 items = result
-                showingReview = true
             } catch {
                 isAnalyzing = false
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Save
+
+    private func save() {
+        aresHideKeyboard()
+        isSaving = true
+        errorMessage = ""
+
+        Task {
+            // Give the number fields a moment to commit the last edit.
+            try? await Task.sleep(for: .milliseconds(200))
+
+            do {
+                try AIFoodSaver.save(
+                    items,
+                    mealType: mealType,
+                    date: date,
+                    user: session.currentUser,
+                    in: modelContext
+                )
+                isSaving = false
+                dismiss()
+            } catch {
+                isSaving = false
                 errorMessage = error.localizedDescription
             }
         }

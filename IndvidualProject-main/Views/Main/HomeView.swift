@@ -12,6 +12,28 @@ struct HomeView: View {
     )
     private var allMeals: [MealEntry]
 
+    // Sprint 3: real weigh-ins.
+    @Query(
+        sort: \WeightEntry.date,
+        order: .forward
+    )
+    private var allWeights: [WeightEntry]
+
+    /// Real change over the last 30 days from logged weigh-ins
+    /// (nil until there are two weigh-ins in that period).
+    private var loggedMonthlyChange: Double? {
+        guard let userID = session.currentUser?.id,
+              let start = Calendar.current.date(byAdding: .day, value: -30, to: Date())
+        else { return nil }
+
+        let recent = allWeights.filter { $0.userID == userID && $0.date >= start }
+        guard recent.count >= 2,
+              let first = recent.first,
+              let last = recent.last
+        else { return nil }
+        return last.weight - first.weight
+    }
+
     private var todayMeals: [MealEntry] {
 
         guard let user = session.currentUser else {
@@ -180,7 +202,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(RoundedRectangle(cornerRadius: 20).fill(AresPalette.card))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AresPalette.card))
     }
 
     // MARK: - WELCOME
@@ -479,6 +501,41 @@ struct HomeView: View {
             )
             .font(.caption2)
             .foregroundStyle(AresPalette.secondaryLabel)
+
+            // MARK: Sprint 3 – real logged progress
+
+            if let loggedMonthlyChange {
+
+                Divider()
+
+                HStack {
+
+                    Text("Logged (last 30 days)")
+                        .font(.subheadline)
+
+                    Spacer()
+
+                    Text(String(format: "%+.1f kg", loggedMonthlyChange))
+                        .fontWeight(.bold)
+                }
+            }
+
+            NavigationLink {
+                WeightProgressView()
+                    .environmentObject(session)
+            } label: {
+                HStack {
+                    Label("Log Weight & See Progress", systemImage: "chart.xyaxis.line")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                }
+                .padding(.top, 4)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(AresPalette.accent)
         }
         .padding()
         .background(
@@ -502,8 +559,22 @@ struct HomeView: View {
             spacing: 12
         ) {
 
-            Text("Today's Meals")
-                .font(.headline)
+            HStack {
+
+                Text("Today's Meals")
+                    .font(.headline)
+
+                Spacer()
+
+                // Sprint 2: browse past days.
+                NavigationLink {
+                    ActivityHistoryView()
+                        .environmentObject(session)
+                } label: {
+                    Label("History", systemImage: "calendar")
+                        .font(.subheadline)
+                }
+            }
 
             if todayMeals.isEmpty {
 

@@ -185,6 +185,8 @@ final class AppSession: ObservableObject {
             // (adds meals logged on other devices, uploads offline ones).
             if current.isEmailVerified, !Task.isCancelled {
                 try? await AresMealSync.syncAll(for: user, in: modelContext)
+                // Sprint 3: weigh-ins too.
+                try? await AresWeightSync.syncAll(for: user, in: modelContext)
             }
         }
     }

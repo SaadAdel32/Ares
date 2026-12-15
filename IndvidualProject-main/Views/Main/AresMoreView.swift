@@ -28,6 +28,20 @@ struct AresMoreView: View {
                     }
 
                     NavigationLink {
+                        ActivityHistoryView()
+                            .environmentObject(session)
+                    } label: {
+                        Label("Nutrition History", systemImage: "clock.arrow.circlepath")
+                    }
+
+                    NavigationLink {
+                        WeightProgressView()
+                            .environmentObject(session)
+                    } label: {
+                        Label("Weight Progress", systemImage: "scalemass")
+                    }
+
+                    NavigationLink {
                         CoachRecordsView()
                     } label: {
                         Label("Workout History & Records", systemImage: "chart.bar")
@@ -77,6 +91,16 @@ struct AresMoreView: View {
                         Label("Community Profile & Groups", systemImage: "person.3")
                     }
                 }
+
+                #if DEBUG
+                Section("Developer") {
+                    NavigationLink {
+                        AresDatabaseTestView()
+                    } label: {
+                        Label("Database Test", systemImage: "externaldrive.badge.checkmark")
+                    }
+                }
+                #endif
 
                 Section {
                     Button(role: .cancel) {

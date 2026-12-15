@@ -15,6 +15,11 @@ struct MealsView: View {
     @State private var showingAIText = false
     @State private var showingAIPhoto = false
 
+    // Sprint 3 – today's meals read straight from the database, reloaded
+    // whenever a food screen closes, so a newly saved meal always shows.
+    @State private var loadedMeals: [MealEntry] = []
+    @State private var savedBanner = ""
+
     private let mealTypes = [
         "Breakfast",
         "Lunch",
@@ -30,7 +35,7 @@ struct MealsView: View {
             return []
         }
 
-        return meals
+        return loadedMeals
             .filter { $0.userID == userID }
             .filter {
                 Calendar.current.isDateInToday($0.date)
@@ -38,6 +43,27 @@ struct MealsView: View {
             .sorted {
                 $0.date < $1.date
             }
+    }
+
+    /// Sprint 3: fetches today's meals of the signed-in member from SwiftData.
+    private func reloadMeals() {
+
+        guard let userID = session.currentUser?.id else {
+            loadedMeals = []
+            return
+        }
+
+        let start = Calendar.current.startOfDay(for: Date())
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? Date()
+
+        let descriptor = FetchDescriptor<MealEntry>(
+            predicate: #Predicate {
+                $0.userID == userID && $0.date >= start && $0.date < end
+            },
+            sortBy: [SortDescriptor(\.date)]
+        )
+
+        loadedMeals = (try? modelContext.fetch(descriptor)) ?? []
     }
 
     // MARK: - Nutrition Totals
@@ -105,7 +131,8 @@ struct MealsView: View {
             // MARK: - Add Food
 
             .sheet(
-                isPresented: $showingManualFood
+                isPresented: $showingManualFood,
+                onDismiss: reloadMeals
             ) {
 
                 ManualFoodView()
@@ -115,7 +142,8 @@ struct MealsView: View {
             // MARK: - Calorie Finder
 
             .sheet(
-                isPresented: $showingCalorieFinder
+                isPresented: $showingCalorieFinder,
+                onDismiss: reloadMeals
             ) {
 
                 CalorieFoodRecommendationView()
@@ -125,7 +153,8 @@ struct MealsView: View {
             // MARK: - AI Food Entry (Sprint 2)
 
             .sheet(
-                isPresented: $showingAIText
+                isPresented: $showingAIText,
+                onDismiss: reloadMeals
             ) {
 
                 AIFoodEntryView()
@@ -133,7 +162,8 @@ struct MealsView: View {
             }
 
             .sheet(
-                isPresented: $showingAIPhoto
+                isPresented: $showingAIPhoto,
+                onDismiss: reloadMeals
             ) {
 
                 AIPhotoFoodView()
@@ -151,6 +181,37 @@ struct MealsView: View {
                 }
             }
             .aresGlobalNavigationControls()
+
+            // MARK: - Sprint 3: keep the list in step with the database
+
+            .onAppear { reloadMeals() }
+            .onChange(of: meals.count) { _, _ in reloadMeals() }
+            .onReceive(NotificationCenter.default.publisher(for: .aresMealsSaved)) { note in
+                reloadMeals()
+                let count = note.userInfo?["count"] as? Int ?? 0
+                let type = note.userInfo?["mealType"] as? String ?? ""
+                savedBanner = String(
+                    format: AresL10n.tr("Saved %d food(s) to %@ · %d logged today"),
+                    count, AresL10n.tr(type), currentUserMeals.count
+                )
+                Task {
+                    try? await Task.sleep(for: .seconds(4))
+                    savedBanner = ""
+                }
+            }
+            .overlay(alignment: .top) {
+                if !savedBanner.isEmpty {
+                    Label(savedBanner, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(AresPalette.card))
+                        .shadow(radius: 6)
+                        .padding(.top, 8)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
+            .animation(.default, value: savedBanner)
         }
         .background(AresPalette.background.ignoresSafeArea())
         .foregroundStyle(AresPalette.label)
@@ -720,6 +781,7 @@ struct MealsView: View {
         do {
 
             try modelContext.save()
+            reloadMeals()
 
         } catch {
 

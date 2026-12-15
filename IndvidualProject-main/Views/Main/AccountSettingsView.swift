@@ -56,7 +56,7 @@ struct AccountSettingsView: View {
             Section {
                 Button("Delete Account…", role: .destructive) { sheet = .secure(.deleteAccount) }
             } footer: {
-                Text("Permanently deletes your Ares login, your cloud profile and the data stored on this iPhone. This can't be undone.")
+                Text("Deletes your account and data permanently. This can't be undone.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -136,7 +136,7 @@ struct AccountSettingsView: View {
         } header: {
             Text("Profile")
         } footer: {
-            Text("Your username is unique: 3–20 lowercase letters, numbers, dots or underscores. Your name appears on new Community posts and achievements.")
+            Text("3–20 lowercase letters, numbers, dots or underscores.")
         }
     }
 
@@ -176,7 +176,7 @@ struct AccountSettingsView: View {
         } header: {
             Text("Sign-In")
         } footer: {
-            Text("You'll confirm your current password first. A new email address must be confirmed from its inbox before it takes effect.")
+            Text("Changes need your current password.")
         }
     }
 
@@ -345,10 +345,13 @@ struct AccountSettingsView: View {
                 guard let user, let uid = firebaseUser?.uid else { return AresAuthError.notSignedIn.errorDescription }
                 // Sprint 2: the member's food log is in Firestore too.
                 try? await AresMealSync.deleteAllCloudMeals(uid: uid)
+                // Sprint 3: and the weigh-ins.
+                try? await AresWeightSync.deleteAllCloudEntries(uid: uid)
                 try await AresProfileSync.deleteCloudProfile(uid: uid)
                 try await AresAuth.deleteAccount()
                 let localID = user.id
                 try? modelContext.delete(model: MealEntry.self, where: #Predicate { $0.userID == localID })
+                try? modelContext.delete(model: WeightEntry.self, where: #Predicate { $0.userID == localID })
                 modelContext.delete(user)
                 try? modelContext.save()
                 session.logout()
@@ -611,7 +614,7 @@ private struct ChangeEmailForm: View {
                     .autocorrectionDisabled()
                     .textContentType(.username)
             } footer: {
-                Text("We'll send a confirmation link to the new address. Your email changes only after you open it, and you'll then sign in again with the new address.")
+                Text("We'll email a link to the new address. The change applies after you open it.")
             }
             if !errorMessage.isEmpty {
                 Section { Text(errorMessage).foregroundStyle(AresPalette.destructive) }

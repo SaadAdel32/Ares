@@ -2,32 +2,16 @@ import SwiftUI
 import SwiftData
 import UIKit
 
-/// Sprint 2 – Saad: the review screen shared by AI text entry and AI photo
-/// recognition. The AI's estimate is only a starting point: the member can
-/// rename a food, change its amount (nutrients scale with it), fix any value,
-/// remove a wrong food or add a missing one, and only then save.
-struct AIFoodReviewView: View {
-
-    @Environment(\.modelContext) private var modelContext
-    @EnvironmentObject var session: AppSession
+/// Sprint 3 – Saad: the AI review part, shown on the SAME screen as the meal
+/// description or photo (no second screen is pushed any more).
+///
+/// In Sprint 2 the review was a separate screen pushed inside the sheet, and
+/// tapping Save there did not add the meal. Now the entry screen keeps the
+/// foods itself, shows these sections under its own form, and saves with the
+/// same steps as the Choose Food screen.
+struct AIFoodItemsEditor: View {
 
     @Binding var items: [AIFoodItem]
-    @Binding var mealType: String
-    @Binding var date: Date
-
-    /// Set to true after saving; the screen that opened the sheet sees it and
-    /// closes the whole Add-with-AI sheet.
-    @Binding var didSave: Bool
-
-    @State private var errorMessage = ""
-    @State private var showingError = false
-
-    /// What happened on the last Save tap, shown at the top of the screen.
-    @State private var saveStatus = ""
-    @State private var showingSaved = false
-    @State private var savedSummary = ""
-
-    private let mealTypes = ["Breakfast", "Lunch", "Dinner", "Snack"]
 
     private var totalCalories: Double { items.reduce(0) { $0 + $1.calories } }
     private var totalProtein: Double { items.reduce(0) { $0 + $1.protein } }
@@ -36,116 +20,41 @@ struct AIFoodReviewView: View {
 
     var body: some View {
 
-        Form {
+        // MARK: Totals
 
-            // MARK: Save status
-
-            if !saveStatus.isEmpty {
-                Section {
-                    Label(saveStatus, systemImage: "info.circle")
-                        .font(.subheadline)
-                }
+        Section {
+            HStack(spacing: 8) {
+                totalTile("Calories", value: totalCalories, unit: "kcal")
+                totalTile("Protein", value: totalProtein, unit: "g")
+                totalTile("Carbs", value: totalCarbs, unit: "g")
+                totalTile("Fat", value: totalFat, unit: "g")
             }
-
-            // MARK: Totals
-
-            Section {
-                HStack(spacing: 8) {
-                    totalTile("Calories", value: totalCalories, unit: "kcal")
-                    totalTile("Protein", value: totalProtein, unit: "g")
-                    totalTile("Carbs", value: totalCarbs, unit: "g")
-                    totalTile("Fat", value: totalFat, unit: "g")
-                }
-                .padding(.vertical, 4)
-            } header: {
-                Text("Estimated Total")
-            } footer: {
-                Text("AI estimates can be wrong. Check each food and fix the name or amount before saving.")
-            }
-
-            // MARK: Meal Details
-
-            Section("Meal Details") {
-                Picker("Meal", selection: $mealType) {
-                    ForEach(mealTypes, id: \.self) { meal in
-                        Text(AresL10n.tr(meal)).tag(meal)
-                    }
-                }
-
-                DatePicker("Date", selection: $date, displayedComponents: .date)
-            }
-
-            // MARK: Foods
-
-            Section {
-                ForEach($items) { $item in
-                    itemEditor($item)
-                }
-                .onDelete { offsets in
-                    items.remove(atOffsets: offsets)
-                }
-
-                Button {
-                    items.append(.empty())
-                } label: {
-                    Label("Add a Missing Food", systemImage: "plus.circle")
-                }
-            } header: {
-                Text("Foods")
-            } footer: {
-                Text("Swipe left on a food to remove it. Changing the amount updates its calories and macros.")
-            }
-
-            // MARK: Error
-
-            if !errorMessage.isEmpty {
-                Section {
-                    Text(AresL10n.tr(errorMessage))
-                        .foregroundStyle(AresPalette.destructive)
-                }
-            }
-
-            // MARK: Save
-
-            Section {
-                Button {
-                    save()
-                } label: {
-                    HStack {
-                        Spacer()
-                        Label("Save Meal", systemImage: "checkmark.circle.fill")
-                            .fontWeight(.semibold)
-                        Spacer()
-                    }
-                }
-                .disabled(items.isEmpty)
-            }
+            .padding(.vertical, 4)
+        } header: {
+            Text("Check Your Meal")
+        } footer: {
+            Text("AI estimates can be wrong. Check each food and fix the name or amount before saving.")
         }
-        .navigationTitle("Check Your Meal")
-        .navigationBarTitleDisplayMode(.inline)
-        .alert("Couldn't Save", isPresented: $showingError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(AresL10n.tr(errorMessage))
-        }
-        // Confirms the save; tapping Done closes the whole sheet.
-        .alert("Meal Saved", isPresented: $showingSaved) {
-            Button("Done") { didSave = true }
-        } message: {
-            Text(savedSummary)
-        }
-        .toolbar {
-            // Always-visible Save at the top right, as well as the one in the form.
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { save() }
-                    .fontWeight(.semibold)
-                    .disabled(items.isEmpty)
+
+        // MARK: Foods
+
+        Section {
+            ForEach($items) { $item in
+                itemEditor($item)
+            }
+            .onDelete { offsets in
+                items.remove(atOffsets: offsets)
             }
 
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { hideKeyboard() }
+            Button {
+                items.append(.empty())
+            } label: {
+                Label("Add a Missing Food", systemImage: "plus.circle")
             }
+        } header: {
+            Text("Foods")
+        } footer: {
+            Text("Swipe left on a food to remove it. Changing the amount updates its calories and macros.")
         }
     }
 
@@ -212,31 +121,43 @@ struct AIFoodReviewView: View {
         }
         .frame(maxWidth: .infinity)
     }
+}
 
-    // MARK: - Save
+// MARK: - Saving
 
-    private func save() {
-        hideKeyboard()
-        print("AI FOOD SAVE tapped – \(items.count) item(s)")
-        saveStatus = "Save tapped – saving \(items.count) food(s)…"
+enum AIFoodSaveError: LocalizedError {
+    case notLoggedIn
+    case noFoods
 
-        guard let user = session.currentUser else {
-            print("AI FOOD SAVE stopped: no current user")
-            showError("No user is currently logged in.")
-            return
+    var errorDescription: String? {
+        switch self {
+        case .notLoggedIn: return AresL10n.tr("No user is currently logged in.")
+        case .noFoods: return AresL10n.tr("Add at least one food with a name.")
         }
+    }
+}
 
-        // A food only needs a name; an amount of 0 g is kept as it is.
+/// Saves the reviewed foods as meal entries, exactly like Choose Food does:
+/// insert into SwiftData, save, then upload to Firestore.
+enum AIFoodSaver {
+
+    @discardableResult
+    static func save(
+        _ items: [AIFoodItem],
+        mealType: String,
+        date: Date,
+        user: User?,
+        in context: ModelContext
+    ) throws -> [MealEntry] {
+
+        guard let user else { throw AIFoodSaveError.notLoggedIn }
+
         let foods = items.filter {
             !$0.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
-        guard !foods.isEmpty else {
-            print("AI FOOD SAVE stopped: every food has an empty name")
-            showError("Add at least one food with a name.")
-            return
-        }
+        guard !foods.isEmpty else { throw AIFoodSaveError.noFoods }
 
-        var savedMeals: [MealEntry] = []
+        var saved: [MealEntry] = []
         for food in foods {
             let meal = MealEntry(
                 userID: user.id,
@@ -249,46 +170,34 @@ struct AIFoodReviewView: View {
                 carbs: max(food.carbs, 0),
                 fat: max(food.fat, 0)
             )
-            modelContext.insert(meal)
-            savedMeals.append(meal)
+            context.insert(meal)
+            saved.append(meal)
         }
 
-        do {
-            try modelContext.save()
+        try context.save()
+        print("AI FOOD SAVE done – \(saved.count) food(s) for \(mealType)")
 
-            // Read the meals back from storage to prove they were really saved.
-            let userID = user.id
-            let check = FetchDescriptor<MealEntry>(predicate: #Predicate { $0.userID == userID })
-            let stored = (try? modelContext.fetch(check)) ?? []
-            let savedIDs = Set(savedMeals.map(\.id))
-            let found = stored.filter { savedIDs.contains($0.id) }.count
-            let today = stored.filter { Calendar.current.isDateInToday($0.date) }.count
+        AresMealSync.upload(saved)
 
-            print("AI FOOD SAVE done – \(found)/\(savedMeals.count) stored for \(mealType) on \(date); \(today) food(s) logged today")
-            saveStatus = "Saved \(found) of \(savedMeals.count) – you now have \(today) food(s) logged today."
-
-            AresMealSync.upload(savedMeals)
-
-            savedSummary = AresL10n.tr("Added to") + " " + AresL10n.tr(mealType) + ": "
-                + savedMeals.map(\.foodName).joined(separator: ", ")
-            showingSaved = true
-        } catch {
-            print("AI FOOD SAVE failed:", error)
-            showError("Could not save the food: \(error.localizedDescription)")
-        }
-    }
-
-    /// Shows the message at the top and as an alert, so it can't be missed.
-    private func showError(_ message: String) {
-        saveStatus = "Not saved: " + AresL10n.tr(message)
-        errorMessage = message
-        showingError = true
-    }
-
-    private func hideKeyboard() {
-        UIApplication.shared.sendAction(
-            #selector(UIResponder.resignFirstResponder),
-            to: nil, from: nil, for: nil
+        // Sprint 3: tells the Meals screen to reload and show a confirmation.
+        NotificationCenter.default.post(
+            name: .aresMealsSaved,
+            object: nil,
+            userInfo: ["count": saved.count, "mealType": mealType]
         )
+        return saved
     }
+}
+
+extension Notification.Name {
+    /// Posted after AI-estimated foods are saved to the food log.
+    static let aresMealsSaved = Notification.Name("ares.mealsSaved")
+}
+
+/// Closes the keyboard so number fields commit their value before saving.
+func aresHideKeyboard() {
+    UIApplication.shared.sendAction(
+        #selector(UIResponder.resignFirstResponder),
+        to: nil, from: nil, for: nil
+    )
 }

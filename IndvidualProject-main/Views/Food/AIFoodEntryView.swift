@@ -1,11 +1,13 @@
 import SwiftUI
+import SwiftData
 
-/// Sprint 2 – Saad: AI text food entry. The member describes a meal in their
+/// Sprint 2/3 – Saad: AI text food entry. The member describes a meal in their
 /// own words, the AI estimates the calories and macros of each food, and the
-/// member checks the result on the review screen before it is saved.
+/// member checks the result on this same screen before saving it.
 struct AIFoodEntryView: View {
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @EnvironmentObject var session: AppSession
 
     @State private var mealType = AIFoodEntryView.suggestedMealType()
@@ -13,11 +15,10 @@ struct AIFoodEntryView: View {
     @State private var mealDescription = ""
 
     @State private var isEstimating = false
+    @State private var isSaving = false
     @State private var errorMessage = ""
 
     @State private var items: [AIFoodItem] = []
-    @State private var showingReview = false
-    @State private var didSave = false
 
     static let mealTypes = ["Breakfast", "Lunch", "Dinner", "Snack"]
 
@@ -63,20 +64,13 @@ struct AIFoodEntryView: View {
                         }
 
                         TextEditor(text: $mealDescription)
-                            .frame(minHeight: 130)
+                            .frame(minHeight: 110)
                             .scrollContentBackground(.hidden)
                     }
                 } header: {
                     Text("Describe Your Meal")
                 } footer: {
                     Text("Add amounts when you know them (grams, cups, pieces). The more detail you give, the better the estimate.")
-                }
-
-                if !errorMessage.isEmpty {
-                    Section {
-                        Text(errorMessage)
-                            .foregroundStyle(AresPalette.destructive)
-                    }
                 }
 
                 Section {
@@ -90,13 +84,43 @@ struct AIFoodEntryView: View {
                                 Text("Estimating…")
                                     .padding(.leading, 6)
                             } else {
-                                Label("Estimate with AI", systemImage: "sparkles")
+                                Label(items.isEmpty ? "Estimate with AI" : "Estimate Again",
+                                      systemImage: "sparkles")
                                     .fontWeight(.semibold)
                             }
                             Spacer()
                         }
                     }
                     .disabled(!canEstimate)
+                }
+
+                // MARK: Review (appears after the estimate)
+
+                if !items.isEmpty {
+                    AIFoodItemsEditor(items: $items)
+                }
+
+                if !errorMessage.isEmpty {
+                    Section {
+                        Text(errorMessage)
+                            .foregroundStyle(AresPalette.destructive)
+                    }
+                }
+
+                if !items.isEmpty {
+                    Section {
+                        Button {
+                            save()
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Label("Save Meal", systemImage: "checkmark.circle.fill")
+                                    .fontWeight(.semibold)
+                                Spacer()
+                            }
+                        }
+                        .disabled(isSaving)
+                    }
                 }
             }
             .navigationTitle("Describe Your Meal")
@@ -105,22 +129,25 @@ struct AIFoodEntryView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
-            }
-            .onChange(of: didSave) { _, saved in
-                if saved { dismiss() }
-            }
-            .navigationDestination(isPresented: $showingReview) {
-                AIFoodReviewView(
-                    items: $items,
-                    mealType: $mealType,
-                    date: $date,
-                    didSave: $didSave
-                )
-                .environmentObject(session)
+
+                if !items.isEmpty {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") { save() }
+                            .fontWeight(.semibold)
+                            .disabled(isSaving)
+                    }
+                }
+
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { aresHideKeyboard() }
+                }
             }
         }
         .tint(AresPalette.accent)
     }
+
+    // MARK: - AI
 
     private func estimate() {
         let text = mealDescription.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -129,6 +156,7 @@ struct AIFoodEntryView: View {
             return
         }
 
+        aresHideKeyboard()
         errorMessage = ""
         isEstimating = true
 
@@ -142,9 +170,36 @@ struct AIFoodEntryView: View {
                     return
                 }
                 items = result
-                showingReview = true
             } catch {
                 isEstimating = false
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    // MARK: - Save
+
+    private func save() {
+        aresHideKeyboard()
+        isSaving = true
+        errorMessage = ""
+
+        Task {
+            // Give the number fields a moment to commit the last edit.
+            try? await Task.sleep(for: .milliseconds(200))
+
+            do {
+                try AIFoodSaver.save(
+                    items,
+                    mealType: mealType,
+                    date: date,
+                    user: session.currentUser,
+                    in: modelContext
+                )
+                isSaving = false
+                dismiss()
+            } catch {
+                isSaving = false
                 errorMessage = error.localizedDescription
             }
         }
