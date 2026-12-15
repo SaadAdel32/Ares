@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CloudinaryCloudName</key>
+	<string>zmu9kq5z</string>
+	<key>CloudinaryUploadPreset</key>
+	<string>ares_unsigned</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Ares reads your steps, active energy, exercise minutes, distance and workouts so it can show your daily activity on the Home dashboard. Your Health data stays on your iPhone.</string>
+</dict>
+</plist>
