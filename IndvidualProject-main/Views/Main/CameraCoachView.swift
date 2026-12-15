@@ -1162,10 +1162,24 @@ private struct CoachCameraPreview: UIViewRepresentable {
     }
 }
 
+/// Sprint 3: lets the Camera Coach write finished sets into the workout that
+/// opened it (Camera Coach auto-logging).
+struct CameraCoachLogContext {
+    let exerciseName: String
+    let totalSets: Int
+    /// Fills the next open set with the result; returns that set's number
+    /// (1-based), or nil when every set is already done.
+    let logSet: (CoachCameraSetResult) -> Int?
+    /// Number (1-based) of the next set still to do, or nil.
+    let nextOpenSet: () -> Int?
+}
+
 struct CameraCoachView: View {
     let exerciseName: String
-    init(exerciseName: String = "Squat") {
+    private let logContext: CameraCoachLogContext?
+    init(exerciseName: String = "Squat", logContext: CameraCoachLogContext? = nil) {
         self.exerciseName = exerciseName
+        self.logContext = logContext
         let exercise = CameraCoachExercise.match(exerciseName) ?? .squat
         self._selectedExercise = State(initialValue: exercise)
         // One-arm/one-leg exercises count each side on its own by default.
@@ -1180,6 +1194,10 @@ struct CameraCoachView: View {
     @State private var showMovementDetails = false
     @State private var showAIInfo = false
     @State private var showingResetConfirmation = false
+    // Sprint 3: auto-logging into the open workout.
+    @State private var openSetNumber: Int?
+    @State private var adjustedReps: Int?
+    @State private var logMessage: String?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -1223,6 +1241,7 @@ struct CameraCoachView: View {
                 primaryCameraButton
                 cameraPanel
                 repetitionPanel
+                workoutLogPanel
                 liveCoachPanel
                 trackingPanel
                 movementDetailsPanel
@@ -1245,7 +1264,7 @@ struct CameraCoachView: View {
                         .foregroundStyle(AresPalette.accent)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text("For loose clothing, keep the working joints in view and use even lighting. Briefly hidden joints are tolerated, but fully obscured joints cannot be measured reliably. Camera processing stays on this device.")
+                Text("Camera processing stays on this iPhone.")
                     .font(.footnote)
                     .foregroundStyle(AresPalette.secondaryLabel)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1258,6 +1277,8 @@ struct CameraCoachView: View {
             .frame(maxWidth: .infinity)
         }
         .background(AresPalette.background.ignoresSafeArea())
+        .onAppear { openSetNumber = logContext?.nextOpenSet() }
+        .onChange(of: engine.repetitions) { _, _ in adjustedReps = nil }
         .tint(AresPalette.accent)
         .navigationTitle("Camera Coach")
         .navigationBarTitleDisplayMode(.inline)
@@ -1446,6 +1467,80 @@ struct CameraCoachView: View {
         .accessibilityHint("Starts or stops the on-device camera session")
     }
 
+    // MARK: Sprint 3 – auto-logging
+
+    /// Shown only when the Camera Coach was opened from a workout: writes the
+    /// counted reps into that workout's next open set.
+    @ViewBuilder
+    private var workoutLogPanel: some View {
+        if let context = logContext {
+            let suggestion = CoachCameraAutoLog.suggestedReps(
+                total: engine.repetitions, left: engine.leftReps, right: engine.rightReps,
+                countsSidesIndependently: engine.countsSidesIndependently, handMode: engine.handMode)
+            let reps = adjustedReps ?? suggestion.reps
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Workout log", systemImage: "list.bullet.clipboard")
+                    .font(.headline)
+                if let set = openSetNumber {
+                    Text("Set \(set) of \(context.totalSets) · \(context.exerciseName)")
+                        .font(.subheadline)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                    Stepper(value: Binding(get: { reps }, set: { adjustedReps = max(0, $0) }), in: 0...200) {
+                        Text(suggestion.perArm ? "\(reps) reps per arm" : "\(reps) reps")
+                            .font(.title3.weight(.semibold))
+                            .monospacedDigit()
+                    }
+                    .accessibilityHint("Adjust if the camera missed or added a rep")
+                    if engine.partialReps > 0 {
+                        Text("\(engine.partialReps) incomplete reps aren't included.")
+                            .font(.caption)
+                            .foregroundStyle(AresPalette.secondaryLabel)
+                    }
+                    Button {
+                        logCurrentSet(context, reps: reps, perArm: suggestion.perArm)
+                    } label: {
+                        Label("Log set \(set)", systemImage: "checkmark.circle.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(reps == 0)
+                } else {
+                    Label("All \(context.totalSets) sets of \(context.exerciseName) are logged.",
+                          systemImage: "checkmark.seal.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AresPalette.success)
+                }
+                if let logMessage {
+                    Text(logMessage)
+                        .font(.footnote)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+    }
+
+    private func logCurrentSet(_ context: CameraCoachLogContext, reps: Int, perArm: Bool) {
+        let result = CoachCameraSetResult(reps: reps, incompleteReps: engine.partialReps, perArm: perArm)
+        guard let filled = context.logSet(result) else {
+            openSetNumber = nil
+            return
+        }
+        engine.resetReps()
+        adjustedReps = nil
+        openSetNumber = context.nextOpenSet()
+        if let next = openSetNumber {
+            logMessage = "Set \(filled) logged with \(reps) reps. Rest, then start set \(next) — the counter is back at 0."
+        } else {
+            logMessage = "Set \(filled) logged. That was the last set: go back to finish the workout."
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
     private var repetitionPanel: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
@@ -1495,7 +1590,7 @@ struct CameraCoachView: View {
         }
         .padding(17)
         .frame(maxWidth: .infinity)
-        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.prominent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: engine.repetitions)
     }
 
@@ -1532,7 +1627,7 @@ struct CameraCoachView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }
@@ -1581,15 +1676,11 @@ struct CameraCoachView: View {
                     .foregroundStyle(AresPalette.label)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Side options only apply to single-side exercises.
+            if !exercise.supportsIndependentSides {
             Divider()
             DisclosureGroup(isExpanded: $showTrackingOptions) {
                 VStack(alignment: .leading, spacing: 9) {
-                    if exercise.supportsIndependentSides {
-                        Text("Both sides are tracked for this exercise. Choose Single or Both above to set how reps are counted.")
-                            .font(.caption)
-                            .foregroundStyle(AresPalette.secondaryLabel)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
                     Text("CHOOSE BODY SIDE")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AresPalette.secondaryLabel)
@@ -1601,11 +1692,10 @@ struct CameraCoachView: View {
                     .pickerStyle(.segmented)
                     .accessibilityLabel("Side used for repetition counting")
                     .onChange(of: sidePreference) { _, selected in engine.selectSide(selected) }
-                    Text("Auto can follow the moving side instead of a resting one. For active reps it only changes sides when the transfer appears safe. Manual Left/Right restarts the current rep, not your totals.")
+                    Text("Auto follows the side that's moving.")
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
                 .padding(.top, 9)
             } label: {
@@ -1616,9 +1706,10 @@ struct CameraCoachView: View {
             }
             .tint(AresPalette.accent)
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showTrackingOptions)
+            }
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var movementDetailsPanel: some View {
@@ -1655,7 +1746,7 @@ struct CameraCoachView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showMovementDetails)
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var aiPanel: some View {
@@ -1668,13 +1759,9 @@ struct CameraCoachView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Text(engine.aiAvailable
                          ? "Recognized: \(engine.recognizedExercise) · \(Int(engine.recognitionConfidence * 100))% model confidence"
-                         : "Recognition inactive. Pose-based counting remains available for the selected exercise.")
+                         : "Recognition is off. Rep counting still works.")
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.label)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("The AI classifier is supplemental. Counts use the selected exercise's pose, motion and timing checks; tracking confidence is not a form score.")
-                        .font(.caption)
-                        .foregroundStyle(AresPalette.secondaryLabel)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, 10)
@@ -1694,7 +1781,7 @@ struct CameraCoachView: View {
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.20), value: showAIInfo)
         }
         .padding(16)
-        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func angleTile(_ name: String, _ value: Double?, selected: Bool) -> some View {

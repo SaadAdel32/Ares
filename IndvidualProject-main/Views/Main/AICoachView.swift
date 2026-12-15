@@ -70,6 +70,9 @@ struct CoachSetLog: Codable, Identifiable {
     var setNumber: Int
     var weight: Double
     var reps: Int
+    /// Sprint 3: true when the reps were counted by the Camera Coach (nil for
+    /// typed sets and for sessions saved before Sprint 3).
+    var cameraVerified: Bool? = nil
 }
 struct CoachSession: Codable, Identifiable {
     var id=UUID()
@@ -160,9 +163,10 @@ enum AresOpenRouter {
         userPrompt: String,
         maxTokens: Int,
         temperature: Double,
-        timeout: TimeInterval = 80
+        timeout: TimeInterval = 80,
+        apiKey overrideKey: String? = nil
     ) async throws -> String {
-        let apiKey = OPENROUTER_API_KEY
+        let apiKey = overrideKey ?? OPENROUTER_API_KEY
         guard !apiKey.isEmpty else {
             throw CoachError.message("Add your OpenRouter API key once in More → AI Settings.")
         }
@@ -363,8 +367,6 @@ struct AICoachView: View {
                             .font(.caption.bold()).foregroundStyle(AresPalette.label)
                         Text("Build a plan that fits you")
                             .font(.title2.bold())
-                        Text("Generate a workout, preview every day, swap exercises you don't like, and save only when you're ready.")
-                            .font(.subheadline).foregroundStyle(AresPalette.secondaryLabel)
                         HStack(spacing:12) {
                             Label("Customizable",systemImage:"slider.horizontal.3")
                             Label("Track PRs",systemImage:"trophy")
@@ -379,9 +381,6 @@ struct AICoachView: View {
                             .font(.headline)
                             .foregroundStyle(AresPalette.label)
                     }
-                    Text("Choose from 12 pose-tracked exercises, then start the camera. No saved workout is required.")
-                        .font(.footnote)
-                        .foregroundStyle(AresPalette.secondaryLabel)
                 }
                 Section("Build your workout") {
                     Picker("Goal",selection:$goal) {ForEach(goals,id:\.self){Text(AresL10n.tr($0))}}
@@ -393,7 +392,7 @@ struct AICoachView: View {
                     }
                     Text(activeRecovery
                          ? "\(days-1) training day(s) + 1 guided active-recovery day."
-                         : "\(days) scheduled training days. Consider rest between intense sessions.")
+                         : "\(days) training days.")
                         .font(.caption).foregroundStyle(AresPalette.secondaryLabel)
                     Button {
                         Task {
@@ -425,8 +424,6 @@ struct AICoachView: View {
                 }
                 if draft != nil {
                     Section("Generated plan — review before saving") {
-                        Text("Preview every day, edit exercises, or replace anything you don't like.")
-                            .font(.footnote).foregroundStyle(AresPalette.secondaryLabel)
                         NavigationLink {
 
                             CoachDraftEditor(plan: Binding(
@@ -483,6 +480,9 @@ struct AICoachView: View {
                     NavigationLink { WeeklyPerformanceReviewView() } label: {
                         Label("Weekly AI performance review", systemImage: "doc.text.magnifyingglass")
                     }
+                    NavigationLink { CoachProgressChartsView() } label: {
+                        Label("Progress charts", systemImage: "chart.xyaxis.line")
+                    }
                 } header: {
                     Text("Smart coaching")
                 } footer: {
@@ -531,7 +531,7 @@ struct CoachSettingsView: View {
                 if saved {Text("Settings saved on this device.").foregroundStyle(AresPalette.secondaryLabel)}
             }
             Section {
-                Text("One OPENROUTER_API_KEY is shared by workout generation and exercise alternatives, and is stored in Apple Keychain on this device. For a public production release, move the key to a secure backend rather than shipping a shared secret in the app.")
+                Text("Your key is stored securely in Keychain on this iPhone.")
                     .font(.footnote).foregroundStyle(AresPalette.secondaryLabel)
             }
         }
@@ -592,6 +592,8 @@ struct CoachWorkoutView: View {
     @State private var checked: Set<String> = []
     @State private var enteredWeights: [String: String] = [:]
     @State private var enteredReps: [String: String] = [:]
+    /// Sprint 3: sets whose reps came from the Camera Coach.
+    @State private var cameraSets: Set<String> = []
     @State private var rest=0
     @State private var paused=false
     @State private var started=Date()
@@ -622,8 +624,11 @@ struct CoachWorkoutView: View {
                         Label("Watch technique", systemImage: "play.rectangle.fill")
                     }
                     if CameraCoachExercise.match(exercise.name) != nil {
-                        NavigationLink { CameraCoachView(exerciseName: exercise.name) } label: {
-                            Label("Analyze form with camera", systemImage: "camera.viewfinder")
+                        NavigationLink {
+                            CameraCoachView(exerciseName: exercise.name,
+                                            logContext: cameraLogContext(index: index, exercise: exercise))
+                        } label: {
+                            Label("Count and log sets with camera", systemImage: "camera.viewfinder")
                         }
                         .tint(AresPalette.accent)
                     }
@@ -638,13 +643,19 @@ struct CoachWorkoutView: View {
                         let identifier="\(index)-\(set)"
                         HStack(spacing: 8) {
                             Button {
-                                if checked.contains(identifier) {checked.remove(identifier)}
+                                if checked.contains(identifier) {checked.remove(identifier);cameraSets.remove(identifier)}
                                 else {checked.insert(identifier);rest=exercise.restSeconds;paused=false}
                             } label: {
                                 Image(systemName: checked.contains(identifier) ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(checked.contains(identifier) ? AresPalette.accent : AresPalette.label)
                             }.buttonStyle(.plain)
                             Text("Set \(set+1)").font(.subheadline)
+                            if cameraSets.contains(identifier) {
+                                Image(systemName: "camera.viewfinder")
+                                    .font(.caption)
+                                    .foregroundStyle(AresPalette.accent)
+                                    .accessibilityLabel("Reps counted by the camera")
+                            }
                             Spacer(minLength: 4)
                             TextField("kg", text: Binding(
                                 get: {enteredWeights[identifier] ?? ""},
@@ -655,7 +666,11 @@ struct CoachWorkoutView: View {
                             Text("kg").font(.caption).foregroundStyle(AresPalette.secondaryLabel)
                             TextField("reps", text: Binding(
                                 get: {enteredReps[identifier] ?? ""},
-                                set: {enteredReps[identifier]=$0}
+                                set: {
+                                    // A typed change means the camera count no longer applies.
+                                    if enteredReps[identifier] != $0 { cameraSets.remove(identifier) }
+                                    enteredReps[identifier]=$0
+                                }
                             ))
                             .keyboardType(.numberPad).multilineTextAlignment(.trailing)
                             .frame(width: 48)
@@ -690,15 +705,57 @@ struct CoachWorkoutView: View {
                         let weight=Double((enteredWeights[identifier] ?? "0").replacingOccurrences(of:",",with:".")) ?? 0
                         let reps=Int(enteredReps[identifier] ?? "") ?? 0
                         return CoachSetLog(exerciseName:exercise.name,setNumber:set+1,
-                                           weight:max(0,weight),reps:max(0,reps))
+                                           weight:max(0,weight),reps:max(0,reps),
+                                           cameraVerified:cameraSets.contains(identifier) ? true : nil)
                     }
                 }
                 store.complete(day:day,logs:logs,duration:Int(Date().timeIntervalSince(started)))
                 dismiss()
             }
         } message: {
-            Text("\(checked.count) completed sets will be added to your history.")
+            let cameraCount = cameraSets.intersection(checked).count
+            Text(cameraCount > 0
+                 ? "\(checked.count) completed sets will be added to your history (\(cameraCount) counted by the camera)."
+                 : "\(checked.count) completed sets will be added to your history.")
         }
+    }
+
+    // MARK: Sprint 3 – Camera Coach auto-logging
+
+    private func cameraLogContext(index: Int, exercise: CoachExercise) -> CameraCoachLogContext {
+        CameraCoachLogContext(
+            exerciseName: exercise.name,
+            totalSets: exercise.sets,
+            logSet: { result in logFromCamera(index: index, exercise: exercise, result: result) },
+            nextOpenSet: { openSet(index: index, exercise: exercise).map { $0 + 1 } }
+        )
+    }
+
+    /// First set (0-based) of this exercise that isn't ticked off yet.
+    private func openSet(index: Int, exercise: CoachExercise) -> Int? {
+        let done = Set((0..<exercise.sets).filter { checked.contains("\(index)-\($0)") })
+        return CoachCameraAutoLog.nextOpenSet(totalSets: exercise.sets, completed: done)
+    }
+
+    /// Writes the camera's count into the next open set, ticks it off and starts
+    /// the rest timer, exactly as if the member had typed it. Returns the set
+    /// number filled (1-based), or nil if every set is already done.
+    private func logFromCamera(index: Int, exercise: CoachExercise, result: CoachCameraSetResult) -> Int? {
+        guard result.reps > 0, let set = openSet(index: index, exercise: exercise) else { return nil }
+        let identifier = "\(index)-\(set)"
+        var typed: [Int: String] = [:]
+        for other in 0..<exercise.sets {
+            if let weight = enteredWeights["\(index)-\(other)"] { typed[other] = weight }
+        }
+        if let weight = CoachCameraAutoLog.carriedWeight(forSet: set, typed: typed) {
+            enteredWeights[identifier] = weight
+        }
+        enteredReps[identifier] = "\(result.reps)"
+        checked.insert(identifier)
+        cameraSets.insert(identifier)
+        rest = exercise.restSeconds
+        paused = false
+        return set + 1
     }
 
     /// Pre-fills empty weight/reps fields with approved progressive-overload targets.
@@ -802,9 +859,6 @@ struct CoachDraftEditor: View {
         Form {
             Section {
                 TextField("Plan name",text:$plan.title)
-                Label("Changes are saved to this draft. Save the plan from AI Coach when you're happy with it.",
-                      systemImage:"info.circle")
-                    .font(.caption).foregroundStyle(AresPalette.secondaryLabel)
             }
             ForEach(plan.days.indices,id:\.self) { dayIndex in
                 Section {
@@ -836,7 +890,7 @@ struct CoachDraftEditor: View {
                 } header: {
                     Label("Day \(dayIndex+1) · \(plan.days[dayIndex].focus)",systemImage:"calendar")
                 } footer: {
-                    Text("Tap any exercise to swap it with an alternative or adjust its sets and reps. Swipe left to remove.")
+                    Text("Tap to edit or swap. Swipe to delete.")
                 }
             }
         }
@@ -892,10 +946,6 @@ struct CoachExerciseEditor: View {
                 Stepper("Sets: \(exercise.sets)",value:$exercise.sets,in:1...12)
                 TextField("Target reps (e.g. 8–12)",text:$exercise.reps)
                 Stepper("Rest: \(exercise.restSeconds)s",value:$exercise.restSeconds,in:0...600,step:15)
-            }
-            Section {
-                Text("Replacing an exercise keeps your sets, reps, and rest settings. Personal records remain associated with the original exercise name.")
-                    .font(.footnote).foregroundStyle(AresPalette.secondaryLabel)
             }
         }
         .navigationTitle("Exercise details")
@@ -953,16 +1003,12 @@ struct CoachExercisePicker: View {
                         ForEach(equipmentOptions,id:\.self) {Text(AresL10n.tr($0)).tag($0)}
                     }
                 } footer: {
-                    Text("AI suggestions require an OpenRouter key and an internet connection. Built-in alternatives work offline.")
+                    Text("AI suggestions need internet. Built-in options work offline.")
                 }
                 Section {
                     VStack(alignment:.leading,spacing:8) {
                         Label("AI-powered replacements",systemImage:"sparkles")
                             .font(.headline)
-                        Text("Match joint actions, movement direction, muscle emphasis, and equipment—not just the muscle group.")
-                            .font(.caption).foregroundStyle(AresPalette.secondaryLabel)
-                        Text("Defaults from your generated plan. You can change them for this replacement.")
-                            .font(.caption2).foregroundStyle(AresPalette.secondaryLabel)
                         Picker("Experience",selection:$experience) {
                             ForEach(["Beginner","Intermediate","Advanced"],id:\.self) {Text(AresL10n.tr($0))}
                         }
@@ -1190,8 +1236,8 @@ struct CoachExerciseGuideView: View {
                 if let videoURL {
                     VideoPlayer(player: video.player)
                         .aspectRatio(16/9, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .overlay(RoundedRectangle(cornerRadius: 16).stroke(AresPalette.separator, lineWidth: 1))
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AresPalette.separator, lineWidth: 1))
                         .accessibilityLabel("Animated demonstration of \(match?.title ?? exerciseName)")
                         .onAppear {
                             video.play(videoURL)
@@ -1214,11 +1260,11 @@ struct CoachExerciseGuideView: View {
                         Image(systemName: "play.rectangle.on.rectangle")
                             .font(.system(size: 42)).foregroundStyle(AresPalette.secondaryLabel)
                         Text("No demonstration for this exercise yet").font(.headline)
-                        Text("Follow the technique guidance below, or swap it for a similar exercise that has a demonstration.")
+                        Text("Follow the technique tips below.")
                             .font(.subheadline).foregroundStyle(AresPalette.secondaryLabel).multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, minHeight: 190)
-                    .padding().background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16))
+                    .padding().background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Technique guidance")
@@ -1231,8 +1277,8 @@ struct CoachExerciseGuideView: View {
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(16)
-                .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16))
-                Text("Exercise demonstrations are educational, not medical advice. Seek qualified guidance for injuries or health concerns.")
+                .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                Text("For guidance only. Not medical advice.")
                     .font(.footnote).foregroundStyle(AresPalette.secondaryLabel)
             }.padding()
         }

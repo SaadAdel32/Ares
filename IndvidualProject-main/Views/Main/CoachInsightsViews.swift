@@ -28,7 +28,7 @@ extension CoachTrend {
     }
 }
 
-private struct TrendBadge: View {
+struct TrendBadge: View {
     let trend: CoachTrend
     var body: some View {
         Label(AresL10n.tr(trend.title), systemImage: trend.symbol)
@@ -40,7 +40,7 @@ private struct TrendBadge: View {
     }
 }
 
-private struct StatTile: View {
+struct StatTile: View {
     let title: String
     let value: String
     var detail: String?
