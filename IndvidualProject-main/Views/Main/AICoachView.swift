@@ -70,9 +70,6 @@ struct CoachSetLog: Codable, Identifiable {
     var setNumber: Int
     var weight: Double
     var reps: Int
-    /// Sprint 3: true when the reps were counted by the Camera Coach (nil for
-    /// typed sets and for sessions saved before Sprint 3).
-    var cameraVerified: Bool? = nil
 }
 struct CoachSession: Codable, Identifiable {
     var id=UUID()
@@ -166,40 +163,17 @@ enum AresOpenRouter {
         timeout: TimeInterval = 80,
         apiKey overrideKey: String? = nil
     ) async throws -> String {
-        let apiKey = overrideKey ?? OPENROUTER_API_KEY
-        guard !apiKey.isEmpty else {
-            throw CoachError.message("Add your OpenRouter API key once in More → AI Settings.")
-        }
-
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.timeoutInterval = timeout
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Ares Fitness", forHTTPHeaderField: "X-OpenRouter-Title")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "model": model,
-            "messages": [
-                ["role": "system", "content": systemPrompt],
-                ["role": "user", "content": userPrompt]
-            ],
+        // Goes through the Ares backend first (see Services/AresAIBackend.swift).
+        let messages: [[String: Any]] = [
+            ["role": "system", "content": systemPrompt],
+            ["role": "user", "content": userPrompt]
+        ]
+        let body: [String: Any] = [
+            "messages": messages,
             "max_tokens": maxTokens,
             "temperature": temperature
-        ])
-
-        let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse else {
-            throw CoachError.message("OpenRouter did not return an HTTP response.")
-        }
-        guard (200...299).contains(http.statusCode) else {
-            let details = String(decoding: data.prefix(260), as: UTF8.self)
-            switch http.statusCode {
-            case 401: throw CoachError.message("OpenRouter rejected the API key. Check the single key in AI Settings.")
-            case 402: throw CoachError.message("The OpenRouter account needs available credits or a different model.")
-            case 429: throw CoachError.message("OpenRouter is rate-limiting requests. Wait briefly and try again.")
-            default: throw CoachError.message("OpenRouter HTTP \(http.statusCode): \(details)")
-            }
-        }
+        ]
+        let data = try await send(body: body, timeout: timeout, apiKey: overrideKey)
 
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let choices = root["choices"] as? [[String: Any]],
@@ -412,6 +386,7 @@ struct AICoachView: View {
                     .tint(AresPalette.accent)
                     .foregroundStyle(AresPalette.onAccent)
                     .disabled(generating)
+                    .aresProLocked("AI workout plans")
                     if generating { ProgressView().tint(AresPalette.accent) }
                     if !errorMessage.isEmpty {
                         Text(AresL10n.tr(errorMessage))
@@ -479,9 +454,6 @@ struct AICoachView: View {
                     }
                     NavigationLink { WeeklyPerformanceReviewView() } label: {
                         Label("Weekly AI performance review", systemImage: "doc.text.magnifyingglass")
-                    }
-                    NavigationLink { CoachProgressChartsView() } label: {
-                        Label("Progress charts", systemImage: "chart.xyaxis.line")
                     }
                 } header: {
                     Text("Smart coaching")
@@ -592,8 +564,6 @@ struct CoachWorkoutView: View {
     @State private var checked: Set<String> = []
     @State private var enteredWeights: [String: String] = [:]
     @State private var enteredReps: [String: String] = [:]
-    /// Sprint 3: sets whose reps came from the Camera Coach.
-    @State private var cameraSets: Set<String> = []
     @State private var rest=0
     @State private var paused=false
     @State private var started=Date()
@@ -624,11 +594,8 @@ struct CoachWorkoutView: View {
                         Label("Watch technique", systemImage: "play.rectangle.fill")
                     }
                     if CameraCoachExercise.match(exercise.name) != nil {
-                        NavigationLink {
-                            CameraCoachView(exerciseName: exercise.name,
-                                            logContext: cameraLogContext(index: index, exercise: exercise))
-                        } label: {
-                            Label("Count and log sets with camera", systemImage: "camera.viewfinder")
+                        NavigationLink { CameraCoachView(exerciseName: exercise.name) } label: {
+                            Label("Analyze form with camera", systemImage: "camera.viewfinder")
                         }
                         .tint(AresPalette.accent)
                     }
@@ -643,19 +610,13 @@ struct CoachWorkoutView: View {
                         let identifier="\(index)-\(set)"
                         HStack(spacing: 8) {
                             Button {
-                                if checked.contains(identifier) {checked.remove(identifier);cameraSets.remove(identifier)}
+                                if checked.contains(identifier) {checked.remove(identifier)}
                                 else {checked.insert(identifier);rest=exercise.restSeconds;paused=false}
                             } label: {
                                 Image(systemName: checked.contains(identifier) ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(checked.contains(identifier) ? AresPalette.accent : AresPalette.label)
                             }.buttonStyle(.plain)
                             Text("Set \(set+1)").font(.subheadline)
-                            if cameraSets.contains(identifier) {
-                                Image(systemName: "camera.viewfinder")
-                                    .font(.caption)
-                                    .foregroundStyle(AresPalette.accent)
-                                    .accessibilityLabel("Reps counted by the camera")
-                            }
                             Spacer(minLength: 4)
                             TextField("kg", text: Binding(
                                 get: {enteredWeights[identifier] ?? ""},
@@ -666,11 +627,7 @@ struct CoachWorkoutView: View {
                             Text("kg").font(.caption).foregroundStyle(AresPalette.secondaryLabel)
                             TextField("reps", text: Binding(
                                 get: {enteredReps[identifier] ?? ""},
-                                set: {
-                                    // A typed change means the camera count no longer applies.
-                                    if enteredReps[identifier] != $0 { cameraSets.remove(identifier) }
-                                    enteredReps[identifier]=$0
-                                }
+                                set: {enteredReps[identifier]=$0}
                             ))
                             .keyboardType(.numberPad).multilineTextAlignment(.trailing)
                             .frame(width: 48)
@@ -705,57 +662,15 @@ struct CoachWorkoutView: View {
                         let weight=Double((enteredWeights[identifier] ?? "0").replacingOccurrences(of:",",with:".")) ?? 0
                         let reps=Int(enteredReps[identifier] ?? "") ?? 0
                         return CoachSetLog(exerciseName:exercise.name,setNumber:set+1,
-                                           weight:max(0,weight),reps:max(0,reps),
-                                           cameraVerified:cameraSets.contains(identifier) ? true : nil)
+                                           weight:max(0,weight),reps:max(0,reps))
                     }
                 }
                 store.complete(day:day,logs:logs,duration:Int(Date().timeIntervalSince(started)))
                 dismiss()
             }
         } message: {
-            let cameraCount = cameraSets.intersection(checked).count
-            Text(cameraCount > 0
-                 ? "\(checked.count) completed sets will be added to your history (\(cameraCount) counted by the camera)."
-                 : "\(checked.count) completed sets will be added to your history.")
+            Text("\(checked.count) completed sets will be added to your history.")
         }
-    }
-
-    // MARK: Sprint 3 – Camera Coach auto-logging
-
-    private func cameraLogContext(index: Int, exercise: CoachExercise) -> CameraCoachLogContext {
-        CameraCoachLogContext(
-            exerciseName: exercise.name,
-            totalSets: exercise.sets,
-            logSet: { result in logFromCamera(index: index, exercise: exercise, result: result) },
-            nextOpenSet: { openSet(index: index, exercise: exercise).map { $0 + 1 } }
-        )
-    }
-
-    /// First set (0-based) of this exercise that isn't ticked off yet.
-    private func openSet(index: Int, exercise: CoachExercise) -> Int? {
-        let done = Set((0..<exercise.sets).filter { checked.contains("\(index)-\($0)") })
-        return CoachCameraAutoLog.nextOpenSet(totalSets: exercise.sets, completed: done)
-    }
-
-    /// Writes the camera's count into the next open set, ticks it off and starts
-    /// the rest timer, exactly as if the member had typed it. Returns the set
-    /// number filled (1-based), or nil if every set is already done.
-    private func logFromCamera(index: Int, exercise: CoachExercise, result: CoachCameraSetResult) -> Int? {
-        guard result.reps > 0, let set = openSet(index: index, exercise: exercise) else { return nil }
-        let identifier = "\(index)-\(set)"
-        var typed: [Int: String] = [:]
-        for other in 0..<exercise.sets {
-            if let weight = enteredWeights["\(index)-\(other)"] { typed[other] = weight }
-        }
-        if let weight = CoachCameraAutoLog.carriedWeight(forSet: set, typed: typed) {
-            enteredWeights[identifier] = weight
-        }
-        enteredReps[identifier] = "\(result.reps)"
-        checked.insert(identifier)
-        cameraSets.insert(identifier)
-        rest = exercise.restSeconds
-        paused = false
-        return set + 1
     }
 
     /// Pre-fills empty weight/reps fields with approved progressive-overload targets.
@@ -1036,6 +951,7 @@ struct CoachExercisePicker: View {
                         }
                         .disabled(aiLoading)
                         .buttonStyle(.borderedProminent)
+                        .aresProLocked("AI exercise swaps")
                         if !aiError.isEmpty {
                             Text(AresL10n.tr(aiError))
                                 .font(.caption)
@@ -1104,7 +1020,7 @@ struct CoachExercisePicker: View {
                 experience=initialExperience
                 goal=initialGoal
                 equipment=initialEquipment
-                guard !aiLoading && aiOptions.isEmpty else {return}
+                guard AresSubscriptionStore.shared.isPro, !aiLoading && aiOptions.isEmpty else {return}
                 aiLoading=true
                 defer {aiLoading=false}
                 do {

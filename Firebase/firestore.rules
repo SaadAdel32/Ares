@@ -203,13 +203,6 @@ service cloud.firestore {
       allow update: if ownsUpdatedDocument();
     }
 
-    // Sprint 3 – Saad: weigh-ins for weight progress tracking.
-    match /weightLogs/{documentId} {
-      allow create: if ownsNewDocument();
-      allow read, delete: if ownsExistingDocument();
-      allow update: if ownsUpdatedDocument();
-    }
-
     match /mealPlans/{documentId} {
       allow create: if ownsNewDocument();
       allow read, delete: if ownsExistingDocument();
@@ -527,6 +520,58 @@ service cloud.firestore {
       allow delete: if isAresModerator()
         || (exists(/databases/$(database)/documents/monthlyAchievementEntries/$(resource.data.entryId))
           && get(/databases/$(database)/documents/monthlyAchievementEntries/$(resource.data.entryId)).data.userId == request.auth.uid);
+    }
+
+    // Sprint 3: each member's joined challenges and progress log for a month.
+    // Document ID: <uid>_<monthKey>. Only the owner can read or write it.
+    match /challengeProgress/{docId} {
+      allow read, delete: if ownsExistingDocument();
+      allow create, update: if ownsNewDocument()
+        && request.resource.data.monthKey is string
+        && docId == request.auth.uid + '_' + request.resource.data.monthKey
+        && request.resource.data.joined is list
+        && request.resource.data.joined.size() <= 10
+        && request.resource.data.logs is map
+        && request.resource.data.keys().hasOnly(['userId', 'monthKey', 'joined', 'logs', 'updatedAt']);
+    }
+
+    // --------------------------------------------------
+    // SPRINT 3: PUBLIC PROFILES (search) AND FOLLOWS
+    // --------------------------------------------------
+    // Name, @username, bio and a small photo that other members can find and
+    // view. The username must be the one already on the member's own profile.
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.userId == uid
+        && request.resource.data.keys().hasOnly(['userId', 'name', 'nameLower', 'username',
+             'usernameLower', 'bio', 'photoBase64', 'updatedAt'])
+        && request.resource.data.get('name', '') is string
+        && request.resource.data.get('name', '').size() <= 100
+        && request.resource.data.get('bio', '') is string
+        && request.resource.data.get('bio', '').size() <= 300
+        && request.resource.data.get('photoBase64', '') is string
+        && request.resource.data.get('photoBase64', '').size() <= 60000
+        && (request.resource.data.get('username', '') == ''
+          || request.resource.data.get('username', '')
+             == get(/databases/$(database)/documents/users/$(uid)).data.get('username', ''));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // One document per follow: follows/{followerId}_{followingId}.
+    match /follows/{followId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && !isSuspended()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.followerId == request.auth.uid
+        && request.resource.data.followingId is string
+        && request.resource.data.followingId != request.auth.uid
+        && followId == request.auth.uid + '_' + request.resource.data.followingId
+        && request.resource.data.keys().hasOnly(['userId', 'followerId', 'followingId', 'createdAt']);
+      allow delete: if ownsExistingDocument();
+      allow update: if false;
     }
 
     // No other collection is accessible unless an explicit match above allows it.
