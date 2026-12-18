@@ -97,14 +97,12 @@ enum AresProfileSync {
             try await reference.setData(fields(for: user, creating: true))
         }
         try? context.save()
-        await AresSocialService.publish(from: user)
     }
 
     /// Writes the full profile to Firestore.
     static func save(_ user: User) async throws {
         guard !user.firebaseUID.isEmpty else { throw AresAuthError.notSignedIn }
         try await document(for: user.firebaseUID).setData(fields(for: user, creating: false), merge: true)
-        await AresSocialService.publish(from: user)
     }
 
     static func fields(for user: User, creating: Bool) -> [String: Any] {
@@ -231,13 +229,53 @@ enum AresProfileSync {
             throw error
         }
         user.username = new
-        await AresSocialService.publish(from: user)
+    }
+
+    // MARK: - Username chosen on Create Account
+
+    private static let pendingUsernameKey = "ares.pendingUsername"
+
+    /// True when nobody holds `name` yet. Works before the account exists
+    /// (Create Account), because the rules allow reading a single
+    /// `usernames/{name}` document without signing in.
+    static func isUsernameAvailable(_ raw: String) async throws -> Bool {
+        let name = normalizedUsername(raw)
+        guard isValidUsername(name) else { throw UsernameError.invalid }
+        return !(try await db.collection("usernames").document(name).getDocument().exists)
+    }
+
+    /// Remembers the username picked on Create Account. A new account can't
+    /// write to Firestore until its email is verified, so the name is claimed
+    /// right after verification by `claimPendingUsernameIfNeeded`.
+    static func setPendingUsername(_ raw: String, uid: String) {
+        UserDefaults.standard.set([uid: normalizedUsername(raw)], forKey: pendingUsernameKey)
+    }
+
+    /// Claims the username picked on Create Account, once the email is verified.
+    /// Kept for a later retry if the network fails; dropped if someone took the
+    /// name in the meantime (the member can pick another in Account Settings).
+    static func claimPendingUsernameIfNeeded(for user: User) async {
+        guard let pending = UserDefaults.standard.dictionary(forKey: pendingUsernameKey) as? [String: String],
+              let name = pending[user.firebaseUID] else { return }
+        guard user.username.isEmpty else {
+            UserDefaults.standard.removeObject(forKey: pendingUsernameKey)
+            return
+        }
+        do {
+            try await claimUsername(name, for: user)
+            UserDefaults.standard.removeObject(forKey: pendingUsernameKey)
+        } catch UsernameError.taken {
+            UserDefaults.standard.removeObject(forKey: pendingUsernameKey)
+        } catch UsernameError.invalid {
+            UserDefaults.standard.removeObject(forKey: pendingUsernameKey)
+        } catch {
+            print("Ares: username will be claimed on the next launch: \(error.localizedDescription)")
+        }
     }
 
     /// Removes the member's Firestore profile and saved posts (used when the
     /// member deletes their account).
     static func deleteCloudProfile(uid: String) async throws {
-        await AresSocialService.deleteMyData(uid: uid)
         let reference = document(for: uid)
         let saved = try await reference.collection("savedPosts").getDocuments()
         let username = (try? await reference.getDocument())?.data()?["username"] as? String ?? ""

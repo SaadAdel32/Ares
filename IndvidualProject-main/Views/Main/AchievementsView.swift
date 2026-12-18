@@ -568,10 +568,9 @@ final class MonthlyAchievementStore: ObservableObject {
 /// - Challenges: join challenges and track progress.
 /// - Members: leaderboard of every member, each with an Instagram-style profile.
 enum AchievementsSection: String, CaseIterable, Identifiable {
-    case month = "Month"
+    case month = "This Month"
     case challenges = "Challenges"
     case members = "Members"
-    case fame = "Hall of Fame"
     var id: String { rawValue }
 }
 
@@ -579,14 +578,11 @@ struct AchievementsView: View {
     @EnvironmentObject private var bridge: FirebaseAccountBridge
     @ObservedObject private var staff = AresStaffSession.shared
     @StateObject private var store = MonthlyAchievementStore()
-    @ObservedObject private var community = AchievementCommunityStore.shared
+    @StateObject private var community = AchievementCommunityStore()
     @State private var section: AchievementsSection = .month
     @State private var showingSubmission = false
     @State private var authUID = Auth.auth().currentUser?.uid
     @State private var removeTarget: MonthlyAchievementEntry?
-    /// Sprint 3: yesterday's ranks (for ▲/▼) and newly unlocked badges.
-    @State private var previousRanks: [String: Int] = [:]
-    @State private var unlockedBadges: [AchievementBadgeKind] = []
 
     /// Ranked by the Ares score (60% votes + 40% AI score), not votes alone.
     private var rankedEntries: [MonthlyAchievementEntry] {
@@ -633,8 +629,6 @@ struct AchievementsView: View {
                                     myUserID: store.currentUserID,
                                     myName: store.displayName
                                 )
-                            case .fame:
-                                HallOfFameContent(community: community)
                             }
                         }
                         .padding()
@@ -651,7 +645,6 @@ struct AchievementsView: View {
                     }
                 }
             }
-            .aresPeopleSearch()
             .navigationTitle("Achievements")
             .toolbar {
                 if authUID != nil {
@@ -673,19 +666,6 @@ struct AchievementsView: View {
             }
             .task(id: authUID) {
                 await community.load()
-                checkForNewBadges()
-            }
-            .onChange(of: rankedEntries.map(\.id)) { _, ids in
-                updateRankHistory(ids)
-            }
-            .onAppear { updateRankHistory(rankedEntries.map(\.id)) }
-            .overlay {
-                if !unlockedBadges.isEmpty {
-                    BadgeUnlockOverlay(badges: unlockedBadges) {
-                        withAnimation { unlockedBadges = [] }
-                    }
-                    .transition(.opacity)
-                }
             }
             .onChange(of: bridge.status) { _, _ in
                 authUID = Auth.auth().currentUser?.uid
@@ -735,6 +715,9 @@ struct AchievementsView: View {
             .buttonStyle(.plain)
         }
 
+        // Sprint 3 (Tariq, with Humood): personal step badges from Apple Health.
+        AresStepBadgesSection()
+
         if rankedEntries.isEmpty {
             ContentUnavailableView(
                 "No verified achievements yet",
@@ -762,7 +745,6 @@ struct AchievementsView: View {
                         rank: index + 1,
                         voteCount: store.votes(for: entry),
                         aresScore: store.aresScore(for: entry),
-                        rankChange: previousRanks[entry.id].map { $0 - (index + 1) },
                         currentUserID: store.currentUserID,
                         votedEntryID: store.votedEntryID,
                         showsStatusDetail: false,
@@ -790,23 +772,6 @@ struct AchievementsView: View {
                     )
                 }
             }
-        }
-    }
-
-    // MARK: Sprint 3 helpers
-
-    private func updateRankHistory(_ ids: [String]) {
-        guard !ids.isEmpty else { return }
-        let ranks = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($0.element, $0.offset + 1) })
-        previousRanks = RankHistory.update(ranks: ranks)
-    }
-
-    /// Shows the celebration for badges earned since the member last looked.
-    private func checkForNewBadges() {
-        guard let uid = store.currentUserID else { return }
-        let fresh = BadgeUnlockTracker.newBadges(community.progress(for: uid).badges, uid: uid)
-        if !fresh.isEmpty {
-            withAnimation { unlockedBadges = fresh }
         }
     }
 
@@ -849,7 +814,6 @@ struct AchievementsView: View {
             }
             .buttonStyle(.bordered)
             .disabled(store.isPickingWinner)
-            .aresProLocked("AI Achievement of the Month")
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -983,8 +947,6 @@ private struct MonthlyAchievementCard: View {
     let voteCount: Int
     /// Sprint 2: combined score shown in the ranking.
     var aresScore: Int? = nil
-    /// Sprint 3: places moved since yesterday (positive = up).
-    var rankChange: Int? = nil
     let currentUserID: String?
     let votedEntryID: String?
     /// Shows the review status in full (used for the member's own entries).
@@ -1003,14 +965,11 @@ private struct MonthlyAchievementCard: View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(alignment: .top) {
                 if let rank {
-                    VStack(spacing: 2) {
-                        Text("#\(rank)")
-                            .font(.headline.monospacedDigit())
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(rank == 1 ? Color.yellow.opacity(0.22) : Color(uiColor: .tertiarySystemFill), in: Capsule())
-                        RankChangeIndicator(change: rankChange)
-                    }
+                    Text("#\(rank)")
+                        .font(.headline.monospacedDigit())
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(rank == 1 ? Color.yellow.opacity(0.22) : Color(uiColor: .tertiarySystemFill), in: Capsule())
                 }
                 // Tap the member to open their achievements profile.
                 NavigationLink {
@@ -1219,6 +1178,15 @@ struct AchievementSubmissionView: View {
     @State private var screenshotValue: Double?
     @State private var isReadingScreenshot = false
     @State private var submitStep = ""
+    // Sprint 3 (Tariq): fill the result in from Apple Health.
+    @ObservedObject private var health = AresHealthManager.shared
+    @State private var isFillingFromHealth = false
+    @State private var healthNote: String?
+
+    /// Challenges Apple Health can measure: steps, distance and workouts.
+    private var canFillFromHealth: Bool {
+        health.state == .connected && [.walk30, .steps100k, .workouts12].contains(challenge)
+    }
 
     /// Sprint 2: Challenge Progress opens this form with its challenge and progress filled in.
     init(store: MonthlyAchievementStore, initialChallenge: MonthlyChallengeOption = .walk30, initialResult: Double? = nil) {
@@ -1256,6 +1224,27 @@ struct AchievementSubmissionView: View {
 
                     TextField("Describe what you achieved", text: $description, axis: .vertical)
                         .lineLimit(3...6)
+                }
+
+                if canFillFromHealth {
+                    Section {
+                        Button {
+                            Task { await fillFromHealth() }
+                        } label: {
+                            HStack {
+                                Label("Fill in from Apple Health", systemImage: "heart.fill")
+                                Spacer()
+                                if isFillingFromHealth { ProgressView() }
+                            }
+                        }
+                        .disabled(isFillingFromHealth)
+                        if let healthNote {
+                            Text(healthNote)
+                                .font(.footnote)
+                        }
+                    } footer: {
+                        Text("This month's total. A proof photo is still required.")
+                    }
                 }
 
                 Section("Proof required") {
@@ -1320,6 +1309,27 @@ struct AchievementSubmissionView: View {
                 }
             }
         }
+    }
+
+    /// Sprint 3: puts this month's Apple Health total into the result field.
+    private func fillFromHealth() async {
+        isFillingFromHealth = true
+        defer { isFillingFromHealth = false }
+        guard let totals = await health.monthToDateTotals() else {
+            healthNote = AresL10n.tr("Apple Health isn't connected, so there's nothing to fill in.")
+            return
+        }
+        switch challenge {
+        case .steps100k:
+            resultValue = String(totals.steps)
+        case .walk30:
+            resultValue = String(format: "%.1f", totals.distanceKm)
+        case .workouts12:
+            resultValue = String(totals.workouts)
+        default:
+            return
+        }
+        healthNote = AresL10n.tr("Filled in. Check it before submitting.")
     }
 
     private func submit() {

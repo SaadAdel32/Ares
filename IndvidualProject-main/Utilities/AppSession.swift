@@ -60,12 +60,8 @@ final class AppSession: ObservableObject {
 
     /// Called once the SwiftData container is available. Reads the session
     /// Firebase restored from the Keychain and starts following sign-in changes.
-    /// The running session, for screens that sit outside the environment (Sprint 3 social profile).
-    static private(set) weak var active: AppSession?
-
     func start(with context: ModelContext) {
         guard modelContext == nil else { return }
-        AppSession.active = self
         modelContext = context
         AresProfileSync.scrubLegacyPasswords(in: context)
         // Session keys written by older builds (sign-in is now Firebase's job).
@@ -181,6 +177,8 @@ final class AppSession: ObservableObject {
                   let current = Auth.auth().currentUser, current.uid == user.firebaseUID else { return }
             if current.isEmailVerified {
                 try? await AresProfileSync.sync(user, firebaseUser: current, in: modelContext)
+                // Sprint 3 (Tariq): claim the @username chosen on Create Account.
+                await AresProfileSync.claimPendingUsernameIfNeeded(for: user)
             }
             guard !Task.isCancelled else { return }
             self.recomputePhase()
