@@ -86,6 +86,38 @@ service cloud.firestore {
 
     // Joining a group is a batch that creates the caller's member document
     // and increases memberCount. The default handles older group records.
+    // A member creates a group and joins it in the same batch.
+    function validMemberGroupCreate(groupId) {
+      let data = request.resource.data;
+      let memberPath = /databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid);
+      return signedIn() && !isSuspended()
+        && data.keys().hasOnly(['name', 'description', 'isPublic', 'memberCount', 'ownerId', 'ownerName', 'createdAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+        && data.description is string && data.description.size() <= 300
+        && data.isPublic is bool
+        && data.ownerId == request.auth.uid
+        && data.ownerName is string && data.ownerName.size() <= 100
+        && data.memberCount == 1
+        && existsAfter(memberPath)
+        && getAfter(memberPath).data.userId == request.auth.uid;
+    }
+
+    // Leaving is a batch that deletes the caller's member document and lowers
+    // memberCount by one.
+    function validGroupLeave(groupId) {
+      let memberPath = /databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid);
+      let oldCount = resource.data.get('memberCount', 0);
+      let newCount = request.resource.data.get('memberCount', 0);
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+        && oldCount is int
+        && newCount is int
+        && newCount == oldCount - 1
+        && newCount >= 0
+        && exists(memberPath)
+        && !existsAfter(memberPath);
+    }
+
     function validGroupJoin(groupId) {
       let memberPath = /databases/$(database)/documents/groups/$(groupId)/members/$(request.auth.uid);
       let oldCount = resource.data.get('memberCount', 0);
@@ -132,6 +164,67 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/suspendedUsers/$(request.auth.uid));
     }
 
+    // --------------------------------------------------
+    // FITNESS GROUP MANAGEMENT
+    // A group's owner (the member who created it) and staff manage it: they
+    // can remove posts shared to it, remove or ban members, and delete it.
+    // --------------------------------------------------
+    function groupPath(groupId) {
+      return /databases/$(database)/documents/groups/$(groupId);
+    }
+
+    function isGroupBanned(groupId, uid) {
+      return exists(/databases/$(database)/documents/groups/$(groupId)/bans/$(uid));
+    }
+
+    function isGroupMember(groupId, uid) {
+      return exists(/databases/$(database)/documents/groups/$(groupId)/members/$(uid));
+    }
+
+    function canManageGroup(groupId) {
+      return signedIn()
+        && (isStaff() || get(groupPath(groupId)).data.get('ownerId', '') == request.auth.uid);
+    }
+
+    // True when `post` (a post's data) was shared to a group the caller manages.
+    function managesPostGroup(post) {
+      return post.get('groupId', null) is string && canManageGroup(post.groupId);
+    }
+
+    // A post shared to a group needs a member who isn't banned from it.
+    function validGroupPostTarget(data) {
+      return !('groupId' in data)
+        || (data.groupId is string
+          && isGroupMember(data.groupId, request.auth.uid)
+          && !isGroupBanned(data.groupId, request.auth.uid));
+    }
+
+    // A video post (Sprint 3) names how many pieces its video has (1-12),
+    // and the app saves every piece before the post, so the last one must exist.
+    function validVideoPost(postId, data) {
+      return !('videoChunkCount' in data)
+        || (data.videoChunkCount is int
+          && data.videoChunkCount > 0
+          && data.videoChunkCount <= 12
+          && data.get('videoDuration', 0) is number
+          && data.get('videoDuration', 0) <= 61
+          && exists(/databases/$(database)/documents/communityPosts/$(postId)/videoChunks/$(string(data.videoChunkCount - 1))));
+    }
+
+    // The owner or staff removes (or bans) one member and lowers memberCount
+    // by one in the same batch.
+    function validManagerMemberRemoval() {
+      let oldCount = resource.data.get('memberCount', 0);
+      let newCount = request.resource.data.get('memberCount', 0);
+      return signedIn()
+        && (isStaff() || resource.data.get('ownerId', '') == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberCount'])
+        && oldCount is int
+        && newCount is int
+        && newCount == oldCount - 1
+        && newCount >= 0;
+    }
+
     // Staff may lower a post's comment counter after deleting comments.
     function validStaffCommentCountDecrease() {
       let oldCount = resource.data.get('commentsCount', 0);
@@ -161,17 +254,39 @@ service cloud.firestore {
           && (!data.diff(resource.data).affectedKeys().hasAny(['username']) || ownsUsername(data.username)));
     }
 
+    // Sprint 3: media links must point at the Ares Cloudinary uploads (https only).
+    function isCloudinaryLink(value, kind) {
+      return value is string
+        && value.size() <= 500
+        && value.matches('https://res[.]cloudinary[.]com/[^/]+/' + kind + '/upload/.+');
+    }
+
+    // True when this write sets or changes `key` (always true on create if present).
+    function profileFieldChanged(key) {
+      return resource == null
+        ? key in request.resource.data
+        : request.resource.data.diff(resource.data).affectedKeys().hasAny([key]);
+    }
+
+    // Each field is only checked when this write changes it, so a profile saved
+    // by an older version (for example with a differently-cased email) can still
+    // be edited, including its @username.
     function validProfile() {
       let data = request.resource.data;
-      return (!('email' in data) || data.email == request.auth.token.email.lower())
-        && (!('name' in data) || (data.name is string && data.name.size() <= 100))
-        && (!('photoBase64' in data) || (data.photoBase64 is string && data.photoBase64.size() <= 170000))
+      return (!profileFieldChanged('email') || data.email == request.auth.token.email.lower())
+        && (!profileFieldChanged('name') || (data.name is string && data.name.size() <= 100))
+        && (!profileFieldChanged('photoBase64') || (data.photoBase64 is string && data.photoBase64.size() <= 170000))
+        && (!profileFieldChanged('photoURL') || data.photoURL == '' || isCloudinaryLink(data.photoURL, 'image'))
         && validUsernameChange();
     }
 
     // One document per taken username (lowercase), so names are unique.
     match /usernames/{name} {
-      allow read: if signedIn();
+      // Anyone may look up one name (Create Account checks availability before
+      // the account exists). The document only holds the owner's uid. Listing
+      // all usernames is not allowed.
+      allow get: if true;
+      allow list: if false;
       allow create: if signedIn()
         && name.matches('^[a-z0-9][a-z0-9._]{2,19}$')
         && request.resource.data.uid == request.auth.uid;
@@ -321,7 +436,12 @@ service cloud.firestore {
         && request.resource.data.content.size() > 0
         && request.resource.data.content.size() <= 500
         && request.resource.data.likesCount == 0
-        && request.resource.data.commentsCount == 0;
+        && request.resource.data.commentsCount == 0
+        && validGroupPostTarget(request.resource.data)
+        && validVideoPost(postId, request.resource.data)
+        // Sprint 3: an optional video link, uploaded to Cloudinary.
+        && (!('videoURL' in request.resource.data)
+            || isCloudinaryLink(request.resource.data.videoURL, 'video'));
 
       // Authors can edit their own post. Other signed-in members can change
       // only counters, using the specific validation helpers above.
@@ -329,14 +449,16 @@ service cloud.firestore {
         || validLikeCountUpdate(postId)
         || validCommentCountUpdate(postId)
         || validStaffCommentCountDecrease();
-      allow delete: if ownsExistingDocument() || isStaff();
+      // Authors, staff, and the owner of the group the post was shared to.
+      allow delete: if ownsExistingDocument() || isStaff() || managesPostGroup(resource.data);
 
       match /likes/{likerId} {
         allow read: if signedIn();
         allow create: if signedIn()
           && request.auth.uid == likerId
           && request.resource.data.userId == request.auth.uid;
-        allow delete: if (signedIn() && request.auth.uid == likerId) || isStaff();
+        allow delete: if (signedIn() && request.auth.uid == likerId) || isStaff()
+          || managesPostGroup(get(/databases/$(database)/documents/communityPosts/$(postId)).data);
         allow update: if false;
       }
 
@@ -348,7 +470,28 @@ service cloud.firestore {
           && request.resource.data.body is string
           && request.resource.data.body.size() > 0
           && request.resource.data.body.size() <= 300;
-        allow delete: if ownsExistingDocument() || isStaff();
+        allow delete: if ownsExistingDocument() || isStaff()
+          || managesPostGroup(get(/databases/$(database)/documents/communityPosts/$(postId)).data);
+        allow update: if false;
+      }
+
+      // Video pieces (Sprint 3): up to 12 pieces of at most 900 KB each,
+      // saved by the author before the post itself is created.
+      match /videoChunks/{chunkId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && !isSuspended()
+          && request.resource.data.keys().hasOnly(['userId', 'index', 'data'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.index is int
+          && request.resource.data.index >= 0
+          && request.resource.data.index < 12
+          && chunkId == string(request.resource.data.index)
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() <= 900000
+          && (!exists(/databases/$(database)/documents/communityPosts/$(postId))
+            || get(/databases/$(database)/documents/communityPosts/$(postId)).data.userId == request.auth.uid);
+        allow delete: if ownsExistingDocument() || isStaff()
+          || managesPostGroup(get(/databases/$(database)/documents/communityPosts/$(postId)).data);
         allow update: if false;
       }
     }
@@ -387,15 +530,17 @@ service cloud.firestore {
     // --------------------------------------------------
     match /groups/{groupId} {
       allow read: if signedIn();
-      allow create: if isAdmin()
+      allow create: if validMemberGroupCreate(groupId) || (isAdmin()
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 60
         && request.resource.data.description is string
         && request.resource.data.description.size() <= 300
         && request.resource.data.isPublic is bool
-        && request.resource.data.memberCount == 0;
+        && request.resource.data.memberCount == 0);
       allow update: if validGroupJoin(groupId)
+        || validGroupLeave(groupId)
+        || validManagerMemberRemoval()
         || (isAdmin()
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['name', 'description', 'isPublic'])
@@ -405,16 +550,74 @@ service cloud.firestore {
           && request.resource.data.description is string
           && request.resource.data.description.size() <= 300
           && request.resource.data.isPublic is bool);
-      allow delete: if isAdmin();
+      // The owner, moderators and admins can delete a group.
+      allow delete: if signedIn()
+        && (isStaff() || resource.data.get('ownerId', '') == request.auth.uid);
 
       match /members/{memberId} {
         allow read: if signedIn();
+        // Public groups are open to everyone; private groups need an invite
+        // (or the caller is creating the group in the same batch).
         allow create: if signedIn()
           && request.auth.uid == memberId
-          && request.resource.data.userId == request.auth.uid;
-        allow delete: if (signedIn() && request.auth.uid == memberId) || isAdmin();
+          && request.resource.data.userId == request.auth.uid
+          && !isGroupBanned(groupId, request.auth.uid)
+          && (getAfter(/databases/$(database)/documents/groups/$(groupId)).data.isPublic == true
+            || getAfter(/databases/$(database)/documents/groups/$(groupId)).data.get('ownerId', '') == request.auth.uid
+            || exists(/databases/$(database)/documents/groupInvites/$(groupId + '_' + request.auth.uid)));
+        // Members leave; the owner and staff remove members.
+        allow delete: if (signedIn() && request.auth.uid == memberId) || canManageGroup(groupId);
         allow update: if false;
       }
+
+      // Bans: one document per banned person. A banned person can't join,
+      // post to or be invited to the group. They can check their own ban.
+      match /bans/{bannedId} {
+        allow get: if signedIn() && (request.auth.uid == bannedId || canManageGroup(groupId));
+        allow list: if canManageGroup(groupId);
+        allow create: if canManageGroup(groupId)
+          && bannedId != request.auth.uid
+          && bannedId != get(groupPath(groupId)).data.get('ownerId', '')
+          && request.resource.data.keys().hasOnly(['userId', 'displayName', 'bannedBy', 'createdAt'])
+          && request.resource.data.userId == bannedId
+          && request.resource.data.bannedBy == request.auth.uid
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 100;
+        allow delete: if canManageGroup(groupId);
+        allow update: if false;
+      }
+    }
+
+    // One invite per group and person: the document ID is "{groupId}_{toUid}".
+    // Only members can invite; the invited member accepts (joins and deletes
+    // the invite in one batch) or declines (deletes it).
+    match /groupInvites/{inviteId} {
+      // get: also allowed when the invite doesn't exist, so the app can
+      // check for an earlier invite before sending a new one.
+      allow get: if signedIn()
+        && (resource == null
+          || resource.data.toUid == request.auth.uid
+          || resource.data.fromUid == request.auth.uid);
+      // list: only "invites sent to me" (or by me) queries.
+      allow list: if signedIn()
+        && (resource.data.toUid == request.auth.uid
+          || resource.data.fromUid == request.auth.uid);
+      allow create: if signedIn() && !isSuspended()
+        && inviteId == request.resource.data.groupId + '_' + request.resource.data.toUid
+        && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'fromUid', 'fromName', 'toUid', 'toUsername', 'status', 'createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.groupName is string && request.resource.data.groupName.size() <= 60
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 100
+        && request.resource.data.toUsername is string && request.resource.data.toUsername.size() <= 20
+        && exists(/databases/$(database)/documents/groups/$(request.resource.data.groupId)/members/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/groups/$(request.resource.data.groupId)/members/$(request.resource.data.toUid))
+        && !isGroupBanned(request.resource.data.groupId, request.resource.data.toUid);
+      allow delete: if signedIn()
+        && (resource.data.toUid == request.auth.uid || resource.data.fromUid == request.auth.uid);
+      allow update: if false;
     }
 
     // --------------------------------------------------

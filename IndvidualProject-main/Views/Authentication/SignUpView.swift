@@ -84,6 +84,8 @@ struct SignUpView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(isWorking)
+
+                AresGoogleSignInSection()
             }
             .padding()
         }

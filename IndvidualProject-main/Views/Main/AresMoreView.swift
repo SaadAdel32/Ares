@@ -30,6 +30,12 @@ struct AresMoreView: View {
                     }
 
                     NavigationLink {
+                        AresStepsHistoryView()
+                    } label: {
+                        Label(AresTrackingL10n.tr("Steps History"), systemImage: "figure.walk")
+                    }
+
+                    NavigationLink {
                         CoachRecordsView()
                     } label: {
                         Label("Workout History & Records", systemImage: "chart.bar")
