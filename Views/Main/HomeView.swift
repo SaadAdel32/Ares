@@ -6,11 +6,39 @@ struct HomeView: View {
 
     @EnvironmentObject var session: AppSession
 
+    // Sprint 4: weigh-in reminder, read straight from the database every
+    // time Home appears (a live query didn't always notice changes made on
+    // the Weight Progress screen).
+    @Environment(\.modelContext) private var modelContext
+    @State private var weighInReminderText: String?
+
     @Query(
         sort: \MealEntry.date,
         order: .reverse
     )
     private var allMeals: [MealEntry]
+
+    // Sprint 3: real weigh-ins.
+    @Query(
+        sort: \WeightEntry.date,
+        order: .forward
+    )
+    private var allWeights: [WeightEntry]
+
+    /// Real change over the last 30 days from logged weigh-ins
+    /// (nil until there are two weigh-ins in that period).
+    private var loggedMonthlyChange: Double? {
+        guard let userID = session.currentUser?.id,
+              let start = Calendar.current.date(byAdding: .day, value: -30, to: Date())
+        else { return nil }
+
+        let recent = allWeights.filter { $0.userID == userID && $0.date >= start }
+        guard recent.count >= 2,
+              let first = recent.first,
+              let last = recent.last
+        else { return nil }
+        return last.weight - first.weight
+    }
 
     private var todayMeals: [MealEntry] {
 
@@ -147,6 +175,11 @@ struct HomeView: View {
                     // next to the calories eaten from Meals.
                     AresHealthHomeCard(caloriesEaten: calories)
 
+                    // Sprint 4: shown when the last weigh-in is a week old.
+                    if let weighInReminderText {
+                        weighInReminderCard(weighInReminderText)
+                    }
+
                     weightProgressCard
 
                     coachHomeCard
@@ -157,10 +190,73 @@ struct HomeView: View {
             }
             .navigationTitle("Home")
             .aresGlobalNavigationControls()
+            .onAppear { refreshWeighInReminder() }
+            .onReceive(NotificationCenter.default.publisher(for: .aresWeightsChanged)) { _ in
+                refreshWeighInReminder()
+            }
         }
         .background(AresPalette.background.ignoresSafeArea())
         .foregroundStyle(AresPalette.label)
         .tint(AresPalette.accent)
+    }
+
+    // MARK: - Sprint 4: weigh-in reminder
+
+    /// Works out the reminder text (nil = no reminder needed).
+    private func refreshWeighInReminder() {
+        guard let userID = session.currentUser?.id else {
+            weighInReminderText = nil
+            return
+        }
+
+        let descriptor = FetchDescriptor<WeightEntry>(
+            predicate: #Predicate { $0.userID == userID }
+        )
+        let mine = (try? modelContext.fetch(descriptor)) ?? []
+
+        guard let days = AresWeighInReminder.daysSinceLastWeighIn(mine) else {
+            weighInReminderText = AresL10n.tr("Log your first weigh-in to start tracking your progress.")
+            return
+        }
+        weighInReminderText = days >= AresWeighInReminder.reminderAfterDays
+            ? String(format: AresL10n.tr("Your last weigh-in was %d days ago."), days)
+            : nil
+    }
+
+    private func weighInReminderCard(_ text: String) -> some View {
+        HStack(spacing: 14) {
+
+            Image(systemName: "scalemass.fill")
+                .font(.title2)
+                .foregroundStyle(AresPalette.accent)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(AresPalette.accent.opacity(0.15)))
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Time to weigh in")
+                    .font(.headline)
+                Text(text)
+                    .font(.caption)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+            }
+
+            Spacer()
+
+            NavigationLink {
+                WeightProgressView(openLogSheetOnAppear: true)
+                    .environmentObject(session)
+            } label: {
+                Text("Log")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(AresPalette.accent))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.plain)
+        }
+        .padding()
+        .background(RoundedRectangle(cornerRadius: 20).fill(AresPalette.card))
     }
 
     private var coachHomeCard: some View {
@@ -180,7 +276,7 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
-        .background(RoundedRectangle(cornerRadius: 20).fill(AresPalette.card))
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AresPalette.card))
     }
 
     // MARK: - WELCOME
@@ -479,6 +575,41 @@ struct HomeView: View {
             )
             .font(.caption2)
             .foregroundStyle(AresPalette.secondaryLabel)
+
+            // MARK: Sprint 3 – real logged progress
+
+            if let loggedMonthlyChange {
+
+                Divider()
+
+                HStack {
+
+                    Text("Logged (last 30 days)")
+                        .font(.subheadline)
+
+                    Spacer()
+
+                    Text(String(format: "%+.1f kg", loggedMonthlyChange))
+                        .fontWeight(.bold)
+                }
+            }
+
+            NavigationLink {
+                WeightProgressView()
+                    .environmentObject(session)
+            } label: {
+                HStack {
+                    Label("Log Weight & See Progress", systemImage: "chart.xyaxis.line")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                }
+                .padding(.top, 4)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(AresPalette.accent)
         }
         .padding()
         .background(
@@ -502,8 +633,22 @@ struct HomeView: View {
             spacing: 12
         ) {
 
-            Text("Today's Meals")
-                .font(.headline)
+            HStack {
+
+                Text("Today's Meals")
+                    .font(.headline)
+
+                Spacer()
+
+                // Sprint 2: browse past days.
+                NavigationLink {
+                    ActivityHistoryView()
+                        .environmentObject(session)
+                } label: {
+                    Label("History", systemImage: "calendar")
+                        .font(.subheadline)
+                }
+            }
 
             if todayMeals.isEmpty {
 
