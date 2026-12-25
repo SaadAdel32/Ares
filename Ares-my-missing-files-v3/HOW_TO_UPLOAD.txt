@@ -1,0 +1,26 @@
+How to upload your missing files
+
+Use this version instead of the earlier Ares-my-missing-files zips.
+
+1. Open https://github.com/SaadAdel32/Ares on the main page of the repo, on the main branch.
+2. Click Add file, then Upload files.
+3. Open the "upload-these" folder, select the 4 items inside it
+   (IndvidualProject-main, Tests, scripts, ARES_AUTH_SETUP.md) and drag them onto the page.
+   Drag the items, not the "upload-these" folder itself.
+4. Check that GitHub lists 9 files.
+5. Commit message: Add my missing login, Firebase and database files
+6. Click Commit changes.
+
+The 9 files
+- ARES_AUTH_SETUP.md
+- IndvidualProject-main/AresAdditions/Firebase/Services/FirebaseService.swift
+- IndvidualProject-main/AresAdditions/Integration/AresFirebase.swift
+- IndvidualProject-main/Services/Auth/AresAuthService.swift
+- IndvidualProject-main/Services/Auth/AresEmailPolicy.swift
+- IndvidualProject-main/Views/Authentication/WelcomeView.swift
+- Tests/AccountPolicySmokeTests.swift
+- scripts/enable-totp.mjs
+- scripts/grant-admin.mjs
+
+None of them is in the GitHub copy you sent or in your Sprint 4 upload, so nothing
+should get replaced. Leave this text file out of the upload.
