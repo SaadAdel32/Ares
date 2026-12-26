@@ -273,6 +273,20 @@ enum AresProfileSync {
         }
     }
 
+    /// Accounts made before usernames were reserved have one on their profile
+    /// that mentions and invites can't find. This reserves it if it is free.
+    static func reserveUsernameIfNeeded(for user: User) async {
+        let name = normalizedUsername(user.username)
+        guard isValidUsername(name), !user.firebaseUID.isEmpty else { return }
+        guard name == user.username else {
+            try? await claimUsername(name, for: user)
+            return
+        }
+        let reference = db.collection("usernames").document(name)
+        guard let snapshot = try? await reference.getDocument(), !snapshot.exists else { return }
+        try? await reference.setData(["uid": user.firebaseUID, "createdAt": FieldValue.serverTimestamp()])
+    }
+
     /// Removes the member's Firestore profile and saved posts (used when the
     /// member deletes their account).
     static func deleteCloudProfile(uid: String) async throws {
@@ -289,6 +303,12 @@ enum AresProfileSync {
             }
         }
         saved.documents.prefix(450).forEach { batch.deleteDocument($0.reference) }
+        try? await db.collection("weeklySteps").document(uid).delete()
+        // Sprint 4: the member's Community activity list and blocked members.
+        for name in ["activity", "blockedUsers"] {
+            guard let documents = try? await reference.collection(name).getDocuments().documents else { continue }
+            for document in documents { try? await document.reference.delete() }
+        }
         batch.deleteDocument(reference)
         try await batch.commit()
     }

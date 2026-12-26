@@ -1,5 +1,6 @@
 import SwiftUI
 import Charts
+import UIKit
 
 // MARK: - Apple Health screens (Sprint 2 – Feature 11)
 //
@@ -230,7 +231,7 @@ struct ConnectAppleHealthView: View {
                     HealthInfoRow(symbol: "eye", color: AresPalette.secondaryLabel,
                                   title: "Read only", detail: "Ares never changes your Health data.")
                     HealthInfoRow(symbol: "iphone", color: AresPalette.secondaryLabel,
-                                  title: "Stays on this iPhone", detail: "Only shared if you post it.")
+                                  title: "Stays on this iPhone unless you share it", detail: "Only shared if you post it.")
                     HealthInfoRow(symbol: "checklist", color: AresPalette.secondaryLabel,
                                   title: "You choose", detail: "Change access any time.")
                 }
@@ -311,6 +312,9 @@ struct HealthActivitySummaryView: View {
     @State private var periodActivity: [AresSharePeriod: AresPeriodActivity] = [:]
     @State private var confirmingDisconnect = false
     @State private var showingHomeCardEditor = false
+    /// Sprint 4: the last 7 days compared with the 7 days before.
+    @State private var weekly: AresWeeklySummary?
+    @ObservedObject private var reminder = AresGoalReminder.shared
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -330,6 +334,7 @@ struct HealthActivitySummaryView: View {
                     weekCard(summary)
                     workoutsCard(summary.workouts)
                     goalCard
+                    reminderCard
                     homeCardSettings
                     historyCard
                     dataSourcesCard
@@ -348,16 +353,29 @@ struct HealthActivitySummaryView: View {
         // History window changed: "All" may no longer be allowed, and cached days are stale.
         .onChange(of: health.historyAccess) { _, _ in
             periodActivity = [:]
+            weekly = nil
             if !health.availableSharePeriods.contains(sharePeriod) { sharePeriod = .month }
         }
         // New Health data: reload the chosen sharing period so the preview stays current.
         .onChange(of: health.summary?.updatedAt) { _, _ in
             periodActivity = [:]
-            Task { await loadSharePeriodIfNeeded() }
+            Task {
+                await loadSharePeriodIfNeeded()
+                weekly = await health.loadWeeklySummary()
+            }
         }
-        .task { await health.refresh() }
+        .task {
+            await reminder.refreshPermission()
+            await health.refresh()
+            if weekly == nil { weekly = await health.loadWeeklySummary() }
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await health.refresh() } }
+            if phase == .active {
+                Task {
+                    await reminder.refreshPermission()
+                    await health.refresh()
+                }
+            }
         }
         .sheet(item: $shareDraft) { draft in
             AresShareToCommunityView(draft: draft.text)
@@ -603,7 +621,32 @@ struct HealthActivitySummaryView: View {
                     }
                 }
             }
+
+            // Sprint 4: weekly summary. Shared with "7 Days" under Share to Community.
+            if let weekly {
+                Divider()
+                if let change = weekly.stepChangePercent, let text = AresActivityMath.weeklyChangeText(weekly) {
+                    Label(text, systemImage: change > 0 ? "arrow.up.right" : change < 0 ? "arrow.down.right" : "equal")
+                        .font(.subheadline.weight(.semibold))
+                }
+                HStack(alignment: .top) {
+                    weekTotal("Goal days", value: aresFormat("%@ / %@", weekly.goalDays(goal: goal).formatted(),
+                                                             weekly.days.count.formatted()))
+                    weekTotal("Exercise", value: aresFormat("%@ min", weekly.exerciseMinutes.formatted()))
+                    weekTotal("Distance", value: aresFormat("%@ km", weekly.distanceKm.formatted(.number.precision(.fractionLength(1)))))
+                }
+            }
         }
+    }
+
+    private func weekTotal(_ title: LocalizedStringKey, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.caption)
+            Text(value).font(.headline).monospacedDigit()
+        }
+        .foregroundStyle(AresPalette.label)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func workoutsCard(_ workouts: [AresWorkoutSummary]) -> some View {
@@ -659,6 +702,43 @@ struct HealthActivitySummaryView: View {
                         .foregroundStyle(AresPalette.label)
                         .monospacedDigit()
                 }
+            }
+        }
+    }
+
+    // MARK: Sprint 4 – step goal reminder
+
+    private var reminderCard: some View {
+        HealthCard {
+            Toggle(isOn: Binding(
+                get: { reminder.isEnabled },
+                set: { newValue in Task { await reminder.setEnabled(newValue) } }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Step goal reminder").font(.headline)
+                    Text(aresFormat("A notification when you reach %@%% of your goal, once a day between 8 AM and 10 PM.",
+                                    AresGoalReminderMath.thresholdPercent.formatted()))
+                        .font(.caption)
+                        .foregroundStyle(AresPalette.label)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(AresPalette.accent)
+            .disabled(reminder.isAskingPermission)
+
+            if reminder.isBlockedInSettings {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("Notifications for Ares are off in Settings.", systemImage: "bell.slash.fill")
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                    } label: {
+                        Label("Open Settings", systemImage: "gear")
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .foregroundStyle(AresPalette.label)
             }
         }
     }
@@ -744,13 +824,17 @@ struct HealthActivitySummaryView: View {
         if sharePeriod == .today {
             return AresActivityMath.shareDraft(for: summary.today, goal: health.stepGoal, streak: streak)
         }
+        // Sprint 4: 7 days shares the weekly summary, with the change from the week before.
+        if sharePeriod == .week {
+            return weekly.map { AresActivityMath.weeklyShareDraft($0, goal: health.stepGoal) }
+        }
         guard let activity = periodActivity[sharePeriod] else { return nil }
         return AresActivityMath.periodShareDraft(activity, goal: health.stepGoal, streak: streak)
     }
 
     private func loadSharePeriodIfNeeded() async {
         let period = sharePeriod
-        guard period != .today, periodActivity[period] == nil else { return }
+        guard period != .today, period != .week, periodActivity[period] == nil else { return }
         if let activity = await health.loadActivity(for: period) {
             periodActivity[period] = activity
         }
@@ -758,7 +842,7 @@ struct HealthActivitySummaryView: View {
 
     private var privacyFooter: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Health data stays on this iPhone.")
+            Text("Health data stays on this iPhone unless you share it.")
                 .font(.caption)
                 .foregroundStyle(AresPalette.label)
             Button(role: .destructive) {

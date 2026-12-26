@@ -13,6 +13,8 @@ nonisolated struct GroupModel: Identifiable {
     var createdAt: Date
     /// Member who created the group (Sprint 3). Nil for groups made by admins.
     var ownerId: String? = nil
+    /// Sprint 4: the post its owner pinned to the top of the group.
+    var pinnedPostId: String? = nil
 }
 
 // Firestore decodes these value models from nonisolated SDK callbacks.

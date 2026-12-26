@@ -140,4 +140,39 @@ expect(AresHomeMetric.toggled(.steps, in: [.steps]) == [.steps], "the last metri
 expect(AresHomeMetric.toggled(.distance, in: [.steps]) == [.steps, .distance], "turning a metric on adds it in order")
 expect(AresHomeMetric.encode([.netCalories, .steps]) == "steps,netCalories", "choice is saved in display order")
 
+// Sprint 4: weekly summary
+let fortnight = (0..<14).map { day(-$0, steps: $0 < 7 ? 11_000 : 10_000) }
+let weekly = AresActivityMath.weeklySummary(days: fortnight, workouts: 3, now: Date(), comparisonAvailable: true)
+expect(weekly.days.count == 7 && weekly.totalSteps == 77_000, "weekly summary covers the last 7 days")
+expect(weekly.previousSteps == 70_000, "weekly summary totals the 7 days before")
+expect(weekly.stepChangePercent == 10, "weekly change is 10% more steps")
+expect(AresActivityMath.weeklyChangeText(weekly) == "10% more steps than the week before", "weekly change text")
+expect(weekly.goalDays(goal: 10_500) == 7 && weekly.goalDays(goal: 12_000) == 0, "weekly goal days")
+let noComparison = AresActivityMath.weeklySummary(days: fortnight, workouts: 0, now: Date(), comparisonAvailable: false)
+expect(noComparison.previousSteps == nil && noComparison.stepChangePercent == nil, "no comparison outside the history window")
+let quietWeek = AresActivityMath.weeklySummary(days: [day(-8, steps: 5_000)], workouts: 0, now: Date(), comparisonAvailable: true)
+expect(quietWeek.stepChangePercent == -100, "a week with no steps is 100% fewer")
+expect(AresActivityMath.weeklySummary(days: [], workouts: 0, now: Date(), comparisonAvailable: true).stepChangePercent == nil,
+       "no change when the week before had no steps")
+let weeklyDraft = AresActivityMath.weeklyShareDraft(weekly, goal: 10_500)
+expect(weeklyDraft.contains("77,000") || weeklyDraft.contains("77000") || weeklyDraft.contains("77 000"), "weekly draft has the total")
+expect(weeklyDraft.contains("3 workouts") && weeklyDraft.contains("7 of 7 days"), "weekly draft has workouts and goal days")
+expect(weeklyDraft.count <= 500, "weekly draft fits in a post")
+
+// Sprint 4: step goal reminder
+let tenAM = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: today)!
+let elevenPM = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: today)!
+let sevenAM = calendar.date(bySettingHour: 7, minute: 30, second: 0, of: today)!
+expect(AresGoalReminderMath.shouldRemind(steps: 6_400, goal: 8_000, now: tenAM, lastReminder: nil), "reminder at 80% of the goal")
+expect(!AresGoalReminderMath.shouldRemind(steps: 6_399, goal: 8_000, now: tenAM, lastReminder: nil), "no reminder below 80%")
+expect(!AresGoalReminderMath.shouldRemind(steps: 8_000, goal: 8_000, now: tenAM, lastReminder: nil), "no reminder once the goal is reached")
+expect(!AresGoalReminderMath.shouldRemind(steps: 7_000, goal: 8_000, now: elevenPM, lastReminder: nil), "no reminder at night")
+expect(!AresGoalReminderMath.shouldRemind(steps: 7_000, goal: 8_000, now: sevenAM, lastReminder: nil), "no reminder before 8 AM")
+expect(!AresGoalReminderMath.shouldRemind(steps: 7_000, goal: 8_000, now: tenAM, lastReminder: tenAM), "only one reminder a day")
+let yesterdayReminder = calendar.date(byAdding: .day, value: -1, to: tenAM)!
+expect(AresGoalReminderMath.shouldRemind(steps: 7_000, goal: 8_000, now: tenAM, lastReminder: yesterdayReminder), "a new day allows a new reminder")
+expect(!AresGoalReminderMath.shouldRemind(steps: 100, goal: 0, now: tenAM, lastReminder: nil), "no reminder without a goal")
+expect(AresGoalReminderMath.remainingSteps(steps: 6_500, goal: 8_000) == 1_500, "remaining steps")
+expect(AresGoalReminderMath.remainingSteps(steps: 9_000, goal: 8_000) == 0, "remaining steps never negative")
+
 print("All Apple Health maths tests passed.")

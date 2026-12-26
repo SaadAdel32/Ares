@@ -56,15 +56,18 @@ enum AresSocialService {
     static func publish(from user: User) async {
         guard let uid = myID else { return }
         let name = String(user.name.prefix(100))
-        let fields: [String: Any] = [
+        var fields: [String: Any] = [
             "userId": uid,
             "name": name,
             "nameLower": name.lowercased(),
-            "username": user.username,
-            "usernameLower": user.username.lowercased(),
             "photoBase64": thumbnail(from: user.profileImageData) ?? "",
             "updatedAt": FieldValue.serverTimestamp()
         ]
+        // Empty until the profile has loaded; never clear the public @username then.
+        if !user.username.isEmpty {
+            fields["username"] = user.username
+            fields["usernameLower"] = user.username.lowercased()
+        }
         do {
             try await profiles.document(uid).setData(fields, merge: true)
             await AresProfileCache.shared.reload(uid)
@@ -136,8 +139,10 @@ enum AresSocialService {
         guard !query.isEmpty,
               let snapshot = try? await db.collection("groups").limit(to: 100).getDocuments() else { return [] }
         let groups = snapshot.documents.compactMap { try? $0.data(as: GroupModel.self) }
+        // Private (invite-only) groups are only listed for their members, in Fitness Groups.
         return groups.filter {
-            $0.name.localizedCaseInsensitiveContains(query) || $0.description.localizedCaseInsensitiveContains(query)
+            $0.isPublic
+                && ($0.name.localizedCaseInsensitiveContains(query) || $0.description.localizedCaseInsensitiveContains(query))
         }
     }
 
@@ -615,7 +620,6 @@ struct AresEditPublicProfileView: View {
                 // Same photo as Profile, made smaller so it syncs quickly.
                 user.profileImageData = AresEditPublicProfileView.resized(photoData)
                 try await session.saveProfile()
-                await AresSocialService.publish(from: user)
             }
             try await AresSocialService.updateBio(bio)
             dismiss()

@@ -191,6 +191,16 @@ service cloud.firestore {
       return post.get('groupId', null) is string && canManageGroup(post.groupId);
     }
 
+    // Liking, commenting and voting on a post in a private group is only for
+    // its members (and whoever manages the group).
+    function canJoinInOnPost(postId) {
+      let post = get(/databases/$(database)/documents/communityPosts/$(postId)).data;
+      return !(post.get('groupId', null) is string)
+        || get(groupPath(post.groupId)).data.isPublic == true
+        || isGroupMember(post.groupId, request.auth.uid)
+        || canManageGroup(post.groupId);
+    }
+
     // A post shared to a group needs a member who isn't banned from it.
     function validGroupPostTarget(data) {
       return !('groupId' in data)
@@ -211,6 +221,69 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/communityPosts/$(postId)/videoChunks/$(string(data.videoChunkCount - 1))));
     }
 
+    // Public groups are open to everyone; private ones only to members (and staff).
+    function canSeeGroup(groupId) {
+      return signedIn()
+        && (get(groupPath(groupId)).data.isPublic == true
+          || isGroupMember(groupId, request.auth.uid)
+          || canManageGroup(groupId));
+    }
+
+    function ownsPost(postId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/communityPosts/$(postId)).data.userId == request.auth.uid;
+    }
+
+    // Authors edit the text and category of their own post. A poll's question
+    // can't change after people voted on it.
+    function validPostEdit() {
+      let data = request.resource.data;
+      return ownsUpdatedDocument()
+        && !isSuspended()
+        && data.diff(resource.data).affectedKeys().hasOnly(['content', 'type', 'title', 'editedAt'])
+        && !('poll' in resource.data)
+        && data.content is string && data.content.size() > 0 && data.content.size() <= 500
+        && data.type is string && data.type.size() <= 40
+        && data.title is string && data.title.size() <= 40;
+    }
+
+    // A member deletes one of their own comments and lowers the counter by one
+    // in the same batch.
+    function validOwnCommentDelete(postId) {
+      let oldCount = resource.data.get('commentsCount', 0);
+      let newCount = request.resource.data.get('commentsCount', 0);
+      let commentId = request.resource.data.get('lastDeletedCommentId', 'missing');
+      let commentPath = /databases/$(database)/documents/communityPosts/$(postId)/comments/$(commentId);
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commentsCount', 'lastDeletedCommentId'])
+        && newCount is int
+        && newCount == oldCount - 1
+        && newCount >= 0
+        && exists(commentPath)
+        && get(commentPath).data.userId == request.auth.uid
+        && !existsAfter(commentPath);
+    }
+
+    // Several photos in one post: 2 to 4 Cloudinary links.
+    function validPhotos(photos) {
+      return photos is list && photos.size() >= 2 && photos.size() <= 4
+        && isCloudinaryLink(photos[0], 'image')
+        && isCloudinaryLink(photos[1], 'image')
+        && (photos.size() < 3 || isCloudinaryLink(photos[2], 'image'))
+        && (photos.size() < 4 || isCloudinaryLink(photos[3], 'image'));
+    }
+
+    // The owner (or staff) hands the group to one of its members.
+    function validOwnershipTransfer(groupId) {
+      let data = request.resource.data;
+      return signedIn()
+        && (isStaff() || resource.data.get('ownerId', '') == request.auth.uid)
+        && data.diff(resource.data).affectedKeys().hasOnly(['ownerId', 'ownerName'])
+        && data.ownerId is string && data.ownerId.size() > 0
+        && data.ownerName is string && data.ownerName.size() <= 100
+        && isGroupMember(groupId, data.ownerId);
+    }
+
     // The owner or staff removes (or bans) one member and lowers memberCount
     // by one in the same batch.
     function validManagerMemberRemoval() {
@@ -223,6 +296,66 @@ service cloud.firestore {
         && newCount is int
         && newCount == oldCount - 1
         && newCount >= 0;
+    }
+
+    // Sprint 4: the owner or staff pins one of the group's own posts (or
+    // removes the pin).
+    function validGroupPin(groupId) {
+      let postId = request.resource.data.get('pinnedPostId', '');
+      return signedIn()
+        && (isStaff() || resource.data.get('ownerId', '') == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pinnedPostId'])
+        && postId is string
+        && (postId == ''
+          || get(/databases/$(database)/documents/communityPosts/$(postId)).data.get('groupId', '') == groupId);
+    }
+
+    // Sprint 4: a poll has 2 to 4 options of up to 40 characters.
+    function validPollOption(option) {
+      return option is string && option.size() > 0 && option.size() <= 40;
+    }
+
+    function validPoll(poll) {
+      return poll.keys().hasOnly(['options'])
+        && poll.options is list
+        && poll.options.size() >= 2
+        && poll.options.size() <= 4
+        && validPollOption(poll.options[0])
+        && validPollOption(poll.options[1])
+        && (poll.options.size() < 3 || validPollOption(poll.options[2]))
+        && (poll.options.size() < 4 || validPollOption(poll.options[3]));
+    }
+
+    // Sprint 4: a row in another member's Activity list. It must match a real
+    // like, comment or post by the sender, so nobody can send made-up activity.
+    function validActivity(userId, activityId) {
+      let data = request.resource.data;
+      let me = request.auth.uid;
+      let post = /databases/$(database)/documents/communityPosts/$(data.postId);
+      let comment = /databases/$(database)/documents/communityPosts/$(data.postId)/comments/$(data.get('commentId', 'none'));
+      return signedIn() && !isSuspended()
+        && userId != me
+        && data.keys().hasOnly(['kind', 'fromUid', 'fromName', 'postId', 'commentId', 'detail', 'createdAt'])
+        && data.fromUid == me
+        && data.fromName is string && data.fromName.size() <= 100
+        && data.detail is string && data.detail.size() <= 200
+        && data.createdAt == request.time
+        && ((data.kind == 'like'
+            && activityId == 'like_' + data.postId + '_' + me
+            && get(post).data.userId == userId
+            && exists(/databases/$(database)/documents/communityPosts/$(data.postId)/likes/$(me)))
+          || (data.kind == 'comment'
+            && activityId == 'comment_' + data.commentId
+            && get(post).data.userId == userId
+            && get(comment).data.userId == me)
+          || (data.kind in ['reply', 'mention']
+            && 'commentId' in data
+            && activityId == data.kind + '_' + data.commentId
+            && get(comment).data.userId == me)
+          || (data.kind == 'mention'
+            && !('commentId' in data)
+            && activityId == 'mention_' + data.postId
+            && get(post).data.userId == me));
     }
 
     // Staff may lower a post's comment counter after deleting comments.
@@ -306,6 +439,27 @@ service cloud.firestore {
       match /savedPosts/{postId} {
         allow read, create, update, delete:
           if signedIn() && request.auth.uid == userId;
+      }
+
+      // Sprint 4: members this person blocked. Nobody else can see the list.
+      match /blockedUsers/{blockedId} {
+        allow read, delete: if signedIn() && request.auth.uid == userId;
+        allow create, update: if signedIn()
+          && request.auth.uid == userId
+          && blockedId != userId
+          && request.resource.data.keys().hasOnly(['name', 'blockedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 100;
+      }
+
+      // Sprint 4: likes, comments, replies and mentions for this member.
+      // The sender can take a row back (for example after removing a like).
+      match /activity/{activityId} {
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow create: if validActivity(userId, activityId);
+        allow delete: if signedIn()
+          && (request.auth.uid == userId || resource == null || resource.data.fromUid == request.auth.uid);
+        allow update: if false;
       }
     }
 
@@ -441,11 +595,15 @@ service cloud.firestore {
         && validVideoPost(postId, request.resource.data)
         // Sprint 3: an optional video link, uploaded to Cloudinary.
         && (!('videoURL' in request.resource.data)
-            || isCloudinaryLink(request.resource.data.videoURL, 'video'));
+            || isCloudinaryLink(request.resource.data.videoURL, 'video'))
+        // Sprint 4: an optional poll.
+        && (!('poll' in request.resource.data) || validPoll(request.resource.data.poll))
+        && (!('imageURLs' in request.resource.data) || validPhotos(request.resource.data.imageURLs));
 
-      // Authors can edit their own post. Other signed-in members can change
-      // only counters, using the specific validation helpers above.
-      allow update: if ownsUpdatedDocument()
+      // Authors can edit their own post's text. The counters change only
+      // through the specific validation helpers above.
+      allow update: if validPostEdit()
+        || validOwnCommentDelete(postId)
         || validLikeCountUpdate(postId)
         || validCommentCountUpdate(postId)
         || validStaffCommentCountDecrease();
@@ -456,10 +614,27 @@ service cloud.firestore {
         allow read: if signedIn();
         allow create: if signedIn()
           && request.auth.uid == likerId
-          && request.resource.data.userId == request.auth.uid;
-        allow delete: if (signedIn() && request.auth.uid == likerId) || isStaff()
+          && request.resource.data.userId == request.auth.uid
+          && canJoinInOnPost(postId);
+        allow delete: if (signedIn() && request.auth.uid == likerId) || isStaff() || ownsPost(postId)
           || managesPostGroup(get(/databases/$(database)/documents/communityPosts/$(postId)).data);
         allow update: if false;
+      }
+
+      // Sprint 4: one vote per member; voting again moves the vote.
+      match /pollVotes/{voterId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn()
+          && !isSuspended()
+          && request.auth.uid == voterId
+          && canJoinInOnPost(postId)
+          && request.resource.data.keys().hasOnly(['userId', 'option', 'votedAt'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.option is int
+          && request.resource.data.option >= 0
+          && request.resource.data.option < get(/databases/$(database)/documents/communityPosts/$(postId)).data.poll.options.size();
+        allow delete: if (signedIn() && request.auth.uid == voterId) || isStaff() || ownsPost(postId)
+          || managesPostGroup(get(/databases/$(database)/documents/communityPosts/$(postId)).data);
       }
 
       match /comments/{commentId} {
@@ -469,8 +644,9 @@ service cloud.firestore {
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.body is string
           && request.resource.data.body.size() > 0
-          && request.resource.data.body.size() <= 300;
-        allow delete: if ownsExistingDocument() || isStaff()
+          && request.resource.data.body.size() <= 300
+          && canJoinInOnPost(postId);
+        allow delete: if ownsExistingDocument() || isStaff() || ownsPost(postId)
           || managesPostGroup(get(/databases/$(database)/documents/communityPosts/$(postId)).data);
         allow update: if false;
       }
@@ -541,7 +717,9 @@ service cloud.firestore {
       allow update: if validGroupJoin(groupId)
         || validGroupLeave(groupId)
         || validManagerMemberRemoval()
-        || (isAdmin()
+        || validGroupPin(groupId)
+        || validOwnershipTransfer(groupId)
+        || (signedIn() && (isAdmin() || resource.data.get('ownerId', '') == request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['name', 'description', 'isPublic'])
           && request.resource.data.name is string
@@ -564,16 +742,84 @@ service cloud.firestore {
           && !isGroupBanned(groupId, request.auth.uid)
           && (getAfter(/databases/$(database)/documents/groups/$(groupId)).data.isPublic == true
             || getAfter(/databases/$(database)/documents/groups/$(groupId)).data.get('ownerId', '') == request.auth.uid
-            || exists(/databases/$(database)/documents/groupInvites/$(groupId + '_' + request.auth.uid)));
+            || exists(/databases/$(database)/documents/groupInvites/$(groupId + '_' + request.auth.uid))
+            || exists(/databases/$(database)/documents/groupInvites/$(groupId + '_' + request.auth.uid + '_' + request.resource.data.get('invitedBy', 'none'))));
         // Members leave; the owner and staff remove members.
         allow delete: if (signedIn() && request.auth.uid == memberId) || canManageGroup(groupId);
         allow update: if false;
       }
 
+      // Step challenges: the owner or staff starts one; members join by sharing
+      // their steps for its dates.
+      match /challenges/{challengeId} {
+        allow read: if canSeeGroup(groupId);
+        allow create: if canManageGroup(groupId) && !isSuspended()
+          && request.resource.data.keys().hasOnly(['title', 'goal', 'startsAt', 'endsAt', 'createdBy', 'createdAt'])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
+          && request.resource.data.goal is int
+          && request.resource.data.goal >= 1000 && request.resource.data.goal <= 100000000
+          && request.resource.data.startsAt is timestamp
+          && request.resource.data.endsAt is timestamp
+          && request.resource.data.endsAt > request.resource.data.startsAt
+          && request.resource.data.createdBy == request.auth.uid;
+        allow update: if false;
+        allow delete: if canManageGroup(groupId);
+
+        match /progress/{memberId} {
+          allow read: if canSeeGroup(groupId);
+          // Late step data still counts for a day after the end.
+          allow create, update: if signedIn()
+            && request.auth.uid == memberId
+            && isGroupMember(groupId, memberId)
+            && request.resource.data.keys().hasOnly(['userId', 'displayName', 'steps', 'updatedAt'])
+            && request.resource.data.userId == memberId
+            && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 100
+            && request.resource.data.steps is int
+            && request.resource.data.steps >= 0 && request.resource.data.steps <= 5000000
+            && request.resource.data.updatedAt == request.time
+            && request.time < get(/databases/$(database)/documents/groups/$(groupId)/challenges/$(challengeId)).data.endsAt + duration.value(1, 'd');
+          allow delete: if (signedIn() && request.auth.uid == memberId) || canManageGroup(groupId);
+        }
+      }
+
+      // Events: any member can plan one; members say they're going.
+      match /events/{eventId} {
+        allow read: if canSeeGroup(groupId);
+        allow create: if signedIn() && !isSuspended()
+          && isGroupMember(groupId, request.auth.uid)
+          && request.resource.data.keys().hasOnly(['title', 'place', 'details', 'startsAt', 'createdBy', 'createdByName', 'createdAt'])
+          && request.resource.data.title is string
+          && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
+          && request.resource.data.place is string && request.resource.data.place.size() <= 100
+          && request.resource.data.details is string && request.resource.data.details.size() <= 300
+          && request.resource.data.startsAt is timestamp
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.createdByName is string && request.resource.data.createdByName.size() <= 100;
+        allow update: if false;
+        allow delete: if (signedIn() && resource.data.createdBy == request.auth.uid) || canManageGroup(groupId);
+
+        match /going/{memberId} {
+          allow read: if canSeeGroup(groupId);
+          allow create: if signedIn()
+            && request.auth.uid == memberId
+            && isGroupMember(groupId, memberId)
+            && request.resource.data.keys().hasOnly(['userId', 'displayName', 'createdAt'])
+            && request.resource.data.userId == memberId
+            && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 100;
+          allow update: if false;
+          allow delete: if (signedIn() && request.auth.uid == memberId)
+            || canManageGroup(groupId)
+            || (signedIn() && get(/databases/$(database)/documents/groups/$(groupId)/events/$(eventId)).data.createdBy == request.auth.uid);
+        }
+      }
+
       // Bans: one document per banned person. A banned person can't join,
-      // post to or be invited to the group. They can check their own ban.
+      // post to or be invited to the group. They can check their own ban, and
+      // members can check one person's ban before inviting them.
       match /bans/{bannedId} {
-        allow get: if signedIn() && (request.auth.uid == bannedId || canManageGroup(groupId));
+        allow get: if signedIn()
+          && (request.auth.uid == bannedId || isGroupMember(groupId, request.auth.uid) || canManageGroup(groupId));
         allow list: if canManageGroup(groupId);
         allow create: if canManageGroup(groupId)
           && bannedId != request.auth.uid
@@ -588,9 +834,11 @@ service cloud.firestore {
       }
     }
 
-    // One invite per group and person: the document ID is "{groupId}_{toUid}".
-    // Only members can invite; the invited member accepts (joins and deletes
-    // the invite in one batch) or declines (deletes it).
+    // One invite per group, invited person and sender: the document ID is
+    // "{groupId}_{toUid}_{fromUid}", so different members can invite the same
+    // person. (Older invites are "{groupId}_{toUid}".) Only members can invite;
+    // the invited member accepts (joins and deletes their invites to the group
+    // in one batch) or declines (deletes it).
     match /groupInvites/{inviteId} {
       // get: also allowed when the invite doesn't exist, so the app can
       // check for an earlier invite before sending a new one.
@@ -603,7 +851,8 @@ service cloud.firestore {
         && (resource.data.toUid == request.auth.uid
           || resource.data.fromUid == request.auth.uid);
       allow create: if signedIn() && !isSuspended()
-        && inviteId == request.resource.data.groupId + '_' + request.resource.data.toUid
+        && (inviteId == request.resource.data.groupId + '_' + request.resource.data.toUid + '_' + request.auth.uid
+          || inviteId == request.resource.data.groupId + '_' + request.resource.data.toUid)
         && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'fromUid', 'fromName', 'toUid', 'toUsername', 'status', 'createdAt'])
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.toUid is string
@@ -633,6 +882,19 @@ service cloud.firestore {
         && request.resource.data.role in ['admin', 'moderator']
         && request.resource.data.grantedBy == request.auth.uid;
       allow delete: if isAdmin() && adminId != request.auth.uid;
+    }
+
+    // Who is an admin or moderator, for the badge next to their name. It only
+    // holds the role (appAdmins also has emails, so members can't read that),
+    // and it must match the real role in appAdmins.
+    match /staffBadges/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && (request.auth.uid == uid || isAdmin())
+        && request.resource.data.keys().hasOnly(['role'])
+        && existsAfter(staffPath(uid))
+        && request.resource.data.role == getAfter(staffPath(uid)).data.get('role', 'moderator');
+      allow delete: if signedIn() && !existsAfter(staffPath(uid));
     }
 
     match /monthlyAchievementEntries/{entryId} {
@@ -775,6 +1037,24 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['userId', 'followerId', 'followingId', 'createdAt']);
       allow delete: if ownsExistingDocument();
       allow update: if false;
+    }
+
+    // Weekly steps ranking: only members who turned it on have a document, and
+    // only they and the people following them can read it.
+    match /weeklySteps/{uid} {
+      allow get: if signedIn()
+        && (request.auth.uid == uid
+          || exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid)));
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['userId', 'steps', 'weekKey', 'updatedAt'])
+        && request.resource.data.userId == uid
+        && request.resource.data.steps is int
+        && request.resource.data.steps >= 0 && request.resource.data.steps <= 2000000
+        && request.resource.data.weekKey is string && request.resource.data.weekKey.size() == 10
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // No other collection is accessible unless an explicit match above allows it.

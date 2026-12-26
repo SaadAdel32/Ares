@@ -4,14 +4,25 @@ import FirebaseAuth
 
 // MARK: - Models
 
+/// Open reports about one post, one comment or one member.
 struct ModerationReportGroup: Identifiable {
     let postID: String
     var reportIDs: [String]
     var latestReportAt: Date
     var post: CommunityPostModel?
+    /// Sprint 4: set when a comment or a member was reported.
+    var commentID: String? = nil
+    var memberID: String? = nil
+    var name = ""
+    var commentText = ""
+    var commentExists = false
 
-    var id: String { postID }
+    var id: String { Self.key(postID: postID, commentID: commentID) }
     var count: Int { reportIDs.count }
+
+    static func key(postID: String, commentID: String?) -> String {
+        commentID.map { postID + "/" + $0 } ?? postID
+    }
 }
 
 struct StaffMember: Identifiable {
@@ -123,9 +134,11 @@ enum AresModeration {
         let comments = try await postRef.collection("comments").getDocuments()
         let likes = try await postRef.collection("likes").getDocuments()
         let videoChunks = try await postRef.collection("videoChunks").getDocuments()
+        let pollVotes = (try? await postRef.collection("pollVotes").getDocuments())?.documents ?? []
         try await deleteInBatches(comments.documents.map(\.reference)
             + likes.documents.map(\.reference)
-            + videoChunks.documents.map(\.reference))
+            + videoChunks.documents.map(\.reference)
+            + pollVotes.map(\.reference))
         try await postRef.delete()
         try await closeReports(postID: postID, status: "actioned", reviewerID: uid)
     }
@@ -162,17 +175,34 @@ enum AresModeration {
             let data = document.data()
             guard let postID = data["postId"] as? String else { continue }
             let createdAt = (data["createdAt"] as? Timestamp)?.dateValue() ?? Date()
-            if var existing = groups[postID] {
+            let commentID = data["commentId"] as? String
+            let key = ModerationReportGroup.key(postID: postID, commentID: commentID)
+            if var existing = groups[key] {
                 existing.reportIDs.append(document.documentID)
                 existing.latestReportAt = max(existing.latestReportAt, createdAt)
-                groups[postID] = existing
+                groups[key] = existing
             } else {
-                groups[postID] = ModerationReportGroup(postID: postID, reportIDs: [document.documentID], latestReportAt: createdAt, post: nil)
+                groups[key] = ModerationReportGroup(
+                    postID: postID, reportIDs: [document.documentID], latestReportAt: createdAt, post: nil,
+                    commentID: commentID, memberID: data["memberId"] as? String,
+                    name: data["memberName"] as? String ?? "", commentText: data["commentText"] as? String ?? ""
+                )
             }
         }
 
         var result: [ModerationReportGroup] = []
         for var group in groups.values {
+            if let commentID = group.commentID {
+                let comment = try? await db.collection("communityPosts").document(group.postID)
+                    .collection("comments").document(commentID).getDocument()
+                group.commentExists = comment?.exists == true
+                result.append(group)
+                continue
+            }
+            if group.memberID != nil {
+                result.append(group)
+                continue
+            }
             let post = try? await db.collection("communityPosts").document(group.postID).getDocument()
             if let post, post.exists {
                 group.post = try? post.data(as: CommunityPostModel.self)
@@ -184,10 +214,18 @@ enum AresModeration {
         }
     }
 
-    /// Marks every pending report on a post as reviewed without removing the post.
-    static func dismissReports(postID: String) async throws {
+    /// Marks these reports as reviewed without removing anything.
+    static func dismissReports(_ group: ModerationReportGroup) async throws {
         let uid = try requireStaff()
-        try await closeReports(postID: postID, status: "dismissed", reviewerID: uid)
+        try await closeReports(group.reportIDs, status: "dismissed", reviewerID: uid)
+    }
+
+    /// Deletes a reported comment (with its replies) and closes its reports.
+    static func deleteReportedComment(_ group: ModerationReportGroup) async throws {
+        let uid = try requireStaff()
+        guard let commentID = group.commentID else { return }
+        try await deleteComment(postID: group.postID, commentID: commentID)
+        try await closeReports(group.reportIDs, status: "actioned", reviewerID: uid)
     }
 
     private static func closeReports(postID: String, status: String, reviewerID: String) async throws {
@@ -195,14 +233,18 @@ enum AresModeration {
             .whereField("postId", isEqualTo: postID)
             .whereField("status", isEqualTo: "pending")
             .getDocuments()
-        guard !snapshot.documents.isEmpty else { return }
+        try await closeReports(snapshot.documents.map(\.documentID), status: status, reviewerID: reviewerID)
+    }
+
+    private static func closeReports(_ reportIDs: [String], status: String, reviewerID: String) async throws {
+        guard !reportIDs.isEmpty else { return }
         let batch = db.batch()
-        for document in snapshot.documents {
+        for reportID in reportIDs {
             batch.updateData([
                 "status": status,
                 "reviewedBy": reviewerID,
                 "reviewedAt": FieldValue.serverTimestamp()
-            ], forDocument: document.reference)
+            ], forDocument: db.collection("postReports").document(reportID))
         }
         try await batch.commit()
     }
@@ -304,17 +346,39 @@ enum AresModeration {
         let uid = try requireAdmin()
         guard member.id != uid else { throw AresModerationError.cannotChangeOwnRole }
         let reference = db.collection("appAdmins").document(member.id)
+        let badge = db.collection("staffBadges").document(member.id)
+        let batch = db.batch()
         if role == .member {
-            try await reference.delete()
+            batch.deleteDocument(reference)
+            batch.deleteDocument(badge)
         } else {
-            try await reference.setData([
+            batch.setData([
                 "role": role.rawValue,
                 "name": member.name,
                 "email": member.email,
                 "grantedBy": uid,
                 "grantedAt": FieldValue.serverTimestamp()
-            ])
+            ], forDocument: reference)
+            batch.setData(["role": role.rawValue], forDocument: badge)
         }
+        try await batch.commit()
+    }
+
+    /// Makes the public badges match the team list, for roles given before
+    /// badges existed. Admins update everyone's; moderators only their own.
+    static func syncBadges() async {
+        guard let uid = Auth.auth().currentUser?.uid,
+              let team = try? await loadTeam() else { return }
+        await staff.loadBadges()
+        let badges = db.collection("staffBadges")
+        for member in team where staff.isAdmin || member.id == uid {
+            guard staff.badges[member.id] != member.role else { continue }
+            try? await badges.document(member.id).setData(["role": member.role.rawValue])
+        }
+        for memberID in staff.badges.keys where !team.contains(where: { $0.id == memberID }) {
+            try? await badges.document(memberID).delete()
+        }
+        await staff.loadBadges()
     }
 
     // MARK: Groups (admin only)
@@ -362,8 +426,23 @@ enum AresModeration {
         }
         let members = try await groupRef.collection("members").getDocuments()
         let bans = try await groupRef.collection("bans").getDocuments()
+        try await deleteGroupPlans(groupID: groupID)
         try await deleteInBatches(members.documents.map(\.reference) + bans.documents.map(\.reference))
         try await groupRef.delete()
+    }
+
+    /// Deletes a group's challenges and events with everything in them. Also
+    /// used when the owner deletes their own group.
+    static func deleteGroupPlans(groupID: String) async throws {
+        let groupRef = db.collection("groups").document(groupID)
+        for (collection, inside) in [("challenges", "progress"), ("events", "going")] {
+            for document in try await groupRef.collection(collection).getDocuments().documents {
+                for item in try await document.reference.collection(inside).getDocuments().documents {
+                    try await item.reference.delete()
+                }
+                try await document.reference.delete()
+            }
+        }
     }
 
     static func loadGroups() async throws -> [GroupModel] {

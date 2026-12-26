@@ -22,6 +22,16 @@
         }
       }
     },
+    "%@ / %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
     "%@ / %@ %@" : {
       "localizations" : {
         "ar" : {
@@ -42,12 +52,42 @@
         }
       }
     },
+    "%@ commented on your post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "علّق %@ على منشورك"
+          }
+        }
+      }
+    },
     "%@ eaten − %@ burned" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ مأكولة − %2$@ محروقة"
+          }
+        }
+      }
+    },
+    "%@ fewer steps than the week before" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات أقل بنسبة %@ من الأسبوع السابق"
+          }
+        }
+      }
+    },
+    "%@ invited you to %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعاك %1$@ إلى %2$@"
           }
         }
       }
@@ -92,12 +132,32 @@
         }
       }
     },
+    "%@ liked your post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُعجب %@ بمنشورك"
+          }
+        }
+      }
+    },
     "%@ members" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ أعضاء"
+          }
+        }
+      }
+    },
+    "%@ mentioned you" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أشار إليك %@"
           }
         }
       }
@@ -122,6 +182,16 @@
         }
       }
     },
+    "%@ more steps than the week before" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات أكثر بنسبة %@ من الأسبوع السابق"
+          }
+        }
+      }
+    },
     "%@ of %@ earned" : {
       "localizations" : {
         "ar" : {
@@ -142,6 +212,16 @@
         }
       }
     },
+    "%@ replied to your comment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ردّ %@ على تعليقك"
+          }
+        }
+      }
+    },
     "%@ side" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -149,6 +229,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الجانب %@"
+          }
+        }
+      }
+    },
+    "%@ started following you" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدأ %@ بمتابعتك"
           }
         }
       }
@@ -189,6 +279,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "متبقٍ %@"
+          }
+        }
+      }
+    },
+    "%@ votes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدد الأصوات: %@"
           }
         }
       }
@@ -903,6 +1003,16 @@
         }
       }
     },
+    "A notification when you reach %@%% of your goal, once a day between 8 AM and 10 PM." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إشعار عند وصولك إلى %@٪ من هدفك، مرة واحدة يوميًا بين ٨ صباحًا و١٠ مساءً."
+          }
+        }
+      }
+    },
     "Accept" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1058,6 +1168,16 @@
         }
       }
     },
+    "Add a Poll" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة استطلاع"
+          }
+        }
+      }
+    },
     "Add a screenshot or photo of your result." : {
       "localizations" : {
         "ar" : {
@@ -1105,6 +1225,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إضافة طعام إلى %@"
+          }
+        }
+      }
+    },
+    "Add Option" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة خيار"
           }
         }
       }
@@ -1475,6 +1605,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسمح بالوصول إلى الكاميرا من الإعدادات ← الخصوصية والأمن ← الكاميرا."
+          }
+        }
+      }
+    },
+    "Almost there!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقتربت!"
           }
         }
       }
@@ -2110,6 +2250,16 @@
         }
       }
     },
+    "Best day: %@ · %@ steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أفضل يوم: %1$@ · %2$@ خطوة"
+          }
+        }
+      }
+    },
     "Biceps" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2128,6 +2278,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ثني الذراعين"
+          }
+        }
+      }
+    },
+    "Block %@?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حظر %@؟"
+          }
+        }
+      }
+    },
+    "Block Member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حظر العضو"
+          }
+        }
+      }
+    },
+    "Blocked Members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأعضاء المحظورون"
           }
         }
       }
@@ -2548,6 +2728,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "غيّر الوصول في أي وقت."
+          }
+        }
+      }
+    },
+    "Change Attachment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تغيير المرفق"
           }
         }
       }
@@ -4420,6 +4610,16 @@
         }
       }
     },
+    "Following" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أتابعهم"
+          }
+        }
+      }
+    },
     "Food" : {
       "localizations" : {
         "ar" : {
@@ -4784,6 +4984,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هدف"
+          }
+        }
+      }
+    },
+    "Goal days" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أيام الهدف"
           }
         }
       }
@@ -5513,6 +5723,16 @@
         }
       }
     },
+    "It was removed, or you can't see it any more." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إزالته، أو لم يعد بإمكانك رؤيته."
+          }
+        }
+      }
+    },
     "It will be deleted for everyone. This can't be undone." : {
       "localizations" : {
         "ar" : {
@@ -6036,6 +6256,26 @@
         }
       }
     },
+    "Likes, comments, mentions, followers and invites appear here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا الإعجابات والتعليقات والإشارات والمتابعون والدعوات."
+          }
+        }
+      }
+    },
+    "Likes, comments, mentions, followers and invites." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإعجابات والتعليقات والإشارات والمتابعون والدعوات."
+          }
+        }
+      }
+    },
     "LIVE" : {
       "localizations" : {
         "ar" : {
@@ -6526,6 +6766,16 @@
         }
       }
     },
+    "Member actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات العضو"
+          }
+        }
+      }
+    },
     "Members" : {
       "localizations" : {
         "ar" : {
@@ -6811,6 +7061,16 @@
         }
       }
     },
+    "My week in Apple Health (%@):" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أسبوعي في Apple Health (%@):"
+          }
+        }
+      }
+    },
     "Name" : {
       "localizations" : {
         "ar" : {
@@ -6941,6 +7201,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم يتم العثور على نشاط بعد"
+          }
+        }
+      }
+    },
+    "No activity yet" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد نشاط بعد"
+          }
+        }
+      }
+    },
+    "No blocked members" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد أعضاء محظورون"
           }
         }
       }
@@ -7191,6 +7471,16 @@
         }
       }
     },
+    "No posts from people you follow" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد منشورات ممن تتابعهم"
+          }
+        }
+      }
+    },
     "No posts in this group yet." : {
       "localizations" : {
         "ar" : {
@@ -7397,6 +7687,16 @@
         }
       }
     },
+    "Notifications for Ares are off in Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إشعارات Ares متوقفة في الإعدادات."
+          }
+        }
+      }
+    },
     "NutriPlan" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7500,6 +7800,16 @@
         }
       }
     },
+    "Only %@ steps to go to reach your %@-step goal today." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقّى %1$@ خطوة فقط لتصل إلى هدفك اليوم البالغ %2$@ خطوة."
+          }
+        }
+      }
+    },
     "Only moderators and admins can review achievement proofs." : {},
     "Only people you invite can join." : {
       "localizations" : {
@@ -7541,6 +7851,16 @@
         }
       }
     },
+    "Open a member's profile and tap Follow." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح ملف أحد الأعضاء واضغط على متابعة."
+          }
+        }
+      }
+    },
     "Open Health App" : {
       "localizations" : {
         "ar" : {
@@ -7568,6 +7888,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "افتح عدّاد التكرارات ومدرب الأداء"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
           }
         }
       }
@@ -7698,12 +8028,12 @@
         }
       }
     },
-    "Owner" : {
+    "Option %@" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المالك"
+            "value" : "الخيار %@"
           }
         }
       }
@@ -7834,6 +8164,16 @@
         }
       }
     },
+    "Photo and video uploads are not set up yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رفع الصور والفيديو غير مُعدّ بعد."
+          }
+        }
+      }
+    },
     "Pick a period. You can edit the post before publishing." : {
       "localizations" : {
         "ar" : {
@@ -7860,6 +8200,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "البيلاتس"
+          }
+        }
+      }
+    },
+    "Pin to Top" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تثبيت في الأعلى"
+          }
+        }
+      }
+    },
+    "Pinned" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مثبّت"
           }
         }
       }
@@ -8071,6 +8431,26 @@
         }
       }
     },
+    "Poll" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استطلاع"
+          }
+        }
+      }
+    },
+    "Poll (optional)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استطلاع (اختياري)"
+          }
+        }
+      }
+    },
     "Pose detection confidence" : {
       "localizations" : {
         "ar" : {
@@ -8150,6 +8530,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يجب أن يحتوي نص المنشور على 1 إلى 500 حرف."
+          }
+        }
+      }
+    },
+    "Post unavailable" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المنشور غير متاح"
           }
         }
       }
@@ -8902,6 +9292,16 @@
         }
       }
     },
+    "Remove Last Option" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة آخر خيار"
+          }
+        }
+      }
+    },
     "Remove or ban members." : {
       "localizations" : {
         "ar" : {
@@ -9451,6 +9851,16 @@
         }
       }
     },
+    "Same steps as the week before" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نفس خطوات الأسبوع السابق"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "ar" : {
@@ -9639,6 +10049,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "البحث عبر الإنترنت"
+          }
+        }
+      }
+    },
+    "Search posts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث في المنشورات"
           }
         }
       }
@@ -9854,6 +10274,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شارك تحديثًا أو ابحث عن أشخاص للتدرب معهم."
+          }
+        }
+      }
+    },
+    "Share as Image" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشاركة كصورة"
+          }
+        }
+      }
+    },
+    "Share Image" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشاركة الصورة"
           }
         }
       }
@@ -10517,6 +10957,16 @@
         }
       }
     },
+    "Step goal reminder" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذكير هدف الخطوات"
+          }
+        }
+      }
+    },
     "Steps" : {
       "localizations" : {
         "ar" : {
@@ -10802,6 +11252,16 @@
         }
       }
     },
+    "Tap an option to vote." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على خيار للتصويت."
+          }
+        }
+      }
+    },
     "Tap any exercise to swap it with an alternative or adjust its sets and reps. Swipe left to remove." : {
       "localizations" : {
         "ar" : {
@@ -11033,6 +11493,16 @@
         }
       }
     },
+    "The upload failed. Please try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل الرفع. حاول مرة أخرى."
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "ar" : {
@@ -11114,17 +11584,17 @@
         }
       }
     },
-    "They've already been invited." : {
+    "This account's second factor isn't an authenticator app. Contact Ares support." : {},
+    "This file is too large to upload. Choose a shorter video or a smaller photo." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تمت دعوته بالفعل."
+            "value" : "هذا الملف كبير جدًا للرفع. اختر فيديو أقصر أو صورة أصغر."
           }
         }
       }
     },
-    "This account's second factor isn't an authenticator app. Contact Ares support." : {},
     "This food does not have valid calorie information." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -11587,12 +12057,32 @@
         }
       }
     },
+    "Unblock" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء الحظر"
+          }
+        }
+      }
+    },
     "Units" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "الوحدات"
+          }
+        }
+      }
+    },
+    "Unpin Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء التثبيت"
           }
         }
       }
@@ -11778,6 +12268,16 @@
         }
       }
     },
+    "Video attached" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إرفاق الفيديو"
+          }
+        }
+      }
+    },
     "Video not available yet" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -11785,6 +12285,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الفيديو غير متاح بعد"
+          }
+        }
+      }
+    },
+    "Video posts need Cloudinary to be set up." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منشورات الفيديو تتطلب إعداد Cloudinary."
           }
         }
       }
@@ -12166,6 +12676,16 @@
         }
       }
     },
+    "You blocked this member." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد حظرت هذا العضو."
+          }
+        }
+      }
+    },
     "You can also connect later from More." : {
       "localizations" : {
         "ar" : {
@@ -12238,16 +12758,6 @@
         }
       }
     },
-    "You can't join this group." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا يمكنك الانضمام إلى هذه المجموعة."
-          }
-        }
-      }
-    },
     "You choose" : {
       "localizations" : {
         "ar" : {
@@ -12305,6 +12815,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صوّتّ هذا الشهر"
+          }
+        }
+      }
+    },
+    "You won't see their posts, comments or activity. They aren't told." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لن ترى منشوراته أو تعليقاته أو نشاطه، ولن يتم إخباره."
           }
         }
       }
@@ -12538,6 +13058,16 @@
         }
       }
     },
+    "Your post text is the question. Add 2 to 4 different options." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نص منشورك هو السؤال. أضف من ٢ إلى ٤ خيارات مختلفة."
+          }
+        }
+      }
+    },
     "Your privacy" : {
       "localizations" : {
         "ar" : {
@@ -12611,7 +13141,847 @@
       }
     },
     "—" : {},
-    "•" : {}
+    "•" : {},
+    "You can't post to this group because you're not a member of it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكنك النشر في هذه المجموعة لأنك لست عضوًا فيها."
+          }
+        }
+      }
+    },
+    "They're banned from this group, so they can't be invited." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا العضو محظور من المجموعة، لذلك لا يمكن دعوته."
+          }
+        }
+      }
+    },
+    "You've already invited them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد دعوته بالفعل."
+          }
+        }
+      }
+    },
+    "This invite can't be sent. Only members of the group can invite people." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إرسال هذه الدعوة. يمكن لأعضاء المجموعة فقط دعوة الآخرين."
+          }
+        }
+      }
+    },
+    "You're banned from this group." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنت محظور من هذه المجموعة."
+          }
+        }
+      }
+    },
+    "Group Owner" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مالك المجموعة"
+          }
+        }
+      }
+    },
+    "See who's in this group." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعرف من في هذه المجموعة."
+          }
+        }
+      }
+    },
+    "Mention Someone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشارة إلى شخص"
+          }
+        }
+      }
+    },
+    "Choose again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر مرة أخرى"
+          }
+        }
+      }
+    },
+    "You're no longer in that group. Choose who to share with." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تعد عضوًا في تلك المجموعة. اختر مع من تريد المشاركة."
+          }
+        }
+      }
+    },
+    "You can only post to groups you've joined." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك النشر فقط في المجموعات التي انضممت إليها."
+          }
+        }
+      }
+    },
+    "Search for a member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن عضو"
+          }
+        }
+      }
+    },
+    "Type a name or @username." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتب اسمًا أو @اسم المستخدم."
+          }
+        }
+      }
+    },
+    "Name or @username" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم أو @اسم المستخدم"
+          }
+        }
+      }
+    },
+    "Clear Seen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح ما تمت مشاهدته"
+          }
+        }
+      }
+    },
+    "Clear seen activity?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسح النشاط الذي تمت مشاهدته؟"
+          }
+        }
+      }
+    },
+    "Group invites stay until you join or decline." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى دعوات المجموعات حتى تنضم أو ترفض."
+          }
+        }
+      }
+    },
+    "%@ days" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ يومًا"
+          }
+        }
+      }
+    },
+    "%@ of %@ steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ من %@ خطوة"
+          }
+        }
+      }
+    },
+    "Attach Photos or Video" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرفاق صور أو فيديو"
+          }
+        }
+      }
+    },
+    "Challenge actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات التحدي"
+          }
+        }
+      }
+    },
+    "Comment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعليق"
+          }
+        }
+      }
+    },
+    "Comment actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات التعليق"
+          }
+        }
+      }
+    },
+    "Connect Apple Health to join" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اربط Apple Health للانضمام"
+          }
+        }
+      }
+    },
+    "Delete Challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف التحدي"
+          }
+        }
+      }
+    },
+    "Delete Event" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف الفعالية"
+          }
+        }
+      }
+    },
+    "Delete Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف المنشور"
+          }
+        }
+      }
+    },
+    "Delete this challenge?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف هذا التحدي؟"
+          }
+        }
+      }
+    },
+    "Delete this event?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف هذه الفعالية؟"
+          }
+        }
+      }
+    },
+    "Details (optional)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التفاصيل (اختياري)"
+          }
+        }
+      }
+    },
+    "Dismiss reports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تجاهل البلاغات"
+          }
+        }
+      }
+    },
+    "Edit Group" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل المجموعة"
+          }
+        }
+      }
+    },
+    "Edit Post" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل المنشور"
+          }
+        }
+      }
+    },
+    "Edited" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معدّل"
+          }
+        }
+      }
+    },
+    "Ends %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ينتهي في %@"
+          }
+        }
+      }
+    },
+    "Event" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعالية"
+          }
+        }
+      }
+    },
+    "Event actions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إجراءات الفعالية"
+          }
+        }
+      }
+    },
+    "Events" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفعاليات"
+          }
+        }
+      }
+    },
+    "Everyone who joins adds their steps towards one shared goal, starting today." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل من ينضم يضيف خطواته إلى هدف مشترك واحد، بدءًا من اليوم."
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهى"
+          }
+        }
+      }
+    },
+    "Going" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سأحضر"
+          }
+        }
+      }
+    },
+    "Going (%@)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحضور (%@)"
+          }
+        }
+      }
+    },
+    "Join Challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الانضمام إلى التحدي"
+          }
+        }
+      }
+    },
+    "Joining shares your step total for these dates with this group. Leaving removes it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الانضمام تتم مشاركة مجموع خطواتك في هذه التواريخ مع المجموعة. وعند المغادرة يُحذف."
+          }
+        }
+      }
+    },
+    "Leaderboard" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لوحة المتصدرين"
+          }
+        }
+      }
+    },
+    "Leave Challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مغادرة التحدي"
+          }
+        }
+      }
+    },
+    "Length" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المدة"
+          }
+        }
+      }
+    },
+    "Make %@ the owner?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جعل %@ مالك المجموعة؟"
+          }
+        }
+      }
+    },
+    "Make Owner" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعيين كمالك"
+          }
+        }
+      }
+    },
+    "Name, description and privacy." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاسم والوصف والخصوصية."
+          }
+        }
+      }
+    },
+    "New Challenge" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحدٍ جديد"
+          }
+        }
+      }
+    },
+    "New Event" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فعالية جديدة"
+          }
+        }
+      }
+    },
+    "No challenges yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد تحديات بعد."
+          }
+        }
+      }
+    },
+    "No one has joined yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم ينضم أحد بعد."
+          }
+        }
+      }
+    },
+    "No one yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا أحد بعد."
+          }
+        }
+      }
+    },
+    "No one you follow is in the ranking yet." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا أحد ممن تتابعهم في الترتيب بعد."
+          }
+        }
+      }
+    },
+    "No upcoming events." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد فعاليات قادمة."
+          }
+        }
+      }
+    },
+    "Only the video is attached. A post can have photos or a video." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إرفاق الفيديو فقط. يمكن أن يحتوي المنشور على صور أو فيديو."
+          }
+        }
+      }
+    },
+    "Photo %@ of %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصورة %@ من %@"
+          }
+        }
+      }
+    },
+    "Place (optional)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المكان (اختياري)"
+          }
+        }
+      }
+    },
+    "Planned by %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بتنظيم %@"
+          }
+        }
+      }
+    },
+    "Remove Photos" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الصور"
+          }
+        }
+      }
+    },
+    "Report Comment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن التعليق"
+          }
+        }
+      }
+    },
+    "Report Member" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإبلاغ عن العضو"
+          }
+        }
+      }
+    },
+    "Reported posts, comments and members appear here." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر هنا المنشورات والتعليقات والأعضاء المبلّغ عنهم."
+          }
+        }
+      }
+    },
+    "Reports" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البلاغات"
+          }
+        }
+      }
+    },
+    "Show Me in the Ranking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهاري في الترتيب"
+          }
+        }
+      }
+    },
+    "Shows new activity in Notification Center. When Ares is closed, iOS decides how often it can check, so some may arrive late." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض النشاط الجديد في مركز الإشعارات. عند إغلاق Ares يحدد iOS عدد مرات التحقق، لذلك قد يصل بعضها متأخرًا."
+          }
+        }
+      }
+    },
+    "Starts" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ"
+          }
+        }
+      }
+    },
+    "Step goal" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هدف الخطوات"
+          }
+        }
+      }
+    },
+    "Steps update when each member opens Community." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتحدث الخطوات عندما يفتح كل عضو المجتمع."
+          }
+        }
+      }
+    },
+    "They'll manage the group from now on. Only they can give it back." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيدير المجموعة من الآن فصاعدًا، ولا يمكن لغيره إعادتها إليك."
+          }
+        }
+      }
+    },
+    "This comment has already been deleted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم حذف هذا التعليق بالفعل."
+          }
+        }
+      }
+    },
+    "To leave, make another member the owner first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للمغادرة، عيّن عضوًا آخر مالكًا أولًا."
+          }
+        }
+      }
+    },
+    "Trending This Week" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأكثر رواجًا هذا الأسبوع"
+          }
+        }
+      }
+    },
+    "Up to 4 photos, or one video." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حتى 4 صور، أو فيديو واحد."
+          }
+        }
+      }
+    },
+    "Weekly Steps Ranking" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترتيب الخطوات الأسبوعي"
+          }
+        }
+      }
+    },
+    "Weeks start on Sunday. Steps update when each member opens Community." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ الأسبوع يوم الأحد. تتحدث الخطوات عندما يفتح كل عضو المجتمع."
+          }
+        }
+      }
+    },
+    "When this is on, anyone who follows you can see your steps for this week. Turning it off deletes them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند التشغيل يمكن لكل من يتابعك رؤية خطواتك لهذا الأسبوع. وعند الإيقاف تُحذف."
+          }
+        }
+      }
+    },
+    "You and the people you follow." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنت ومن تتابعهم."
+          }
+        }
+      }
+    },
+    "You're going" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستحضر"
+          }
+        }
+      }
+    },
+    "iPhone Notifications" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إشعارات iPhone"
+          }
+        }
+      }
+    },
+    "Stays on this iPhone unless you share it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى على هذا iPhone ما لم تشاركها"
+          }
+        }
+      }
+    },
+    "Health data stays on this iPhone unless you share it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى البيانات الصحية على هذا iPhone ما لم تشاركها."
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

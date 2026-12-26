@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import UIKit
+import UserNotifications
 
 @main
 struct indvidualProject_main: App {
@@ -14,7 +15,11 @@ struct indvidualProject_main: App {
         // Sprint 3 (Tariq): start Apple Health observers at launch, so new steps
         // still reach Ares when iOS wakes it in the background to deliver them.
         _ = AresHealthManager.shared
+        // Sprint 4 (Tariq): show the step goal reminder as a banner even while Ares is open.
+        UNUserNotificationCenter.current().delegate = AresNotificationDelegate.shared
     }
+
+    @Environment(\.scenePhase) private var scenePhase
 
     @AppStorage("appearanceMode")
     private var appearanceMode = "system"
@@ -110,6 +115,18 @@ struct indvidualProject_main: App {
             .task {
                 firebaseBridge.attach(to: session)
             }
+            // Sprint 4 (Tariq): tapping the steps widget opens Activity.
+            .onOpenURL { url in
+                if url.scheme == "ares", url.host() == "steps" { AresRouter.shared.showingSteps = true }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { AresCommunityNotifier.scheduleBackgroundCheck() }
+            }
+        }
+        // iOS runs this from time to time while Ares is closed.
+        .backgroundTask(.appRefresh(AresCommunityNotifier.backgroundTaskID)) {
+            await AresCommunityNotifier.scheduleBackgroundCheck()
+            await AresCommunityNotifier.shared.checkInBackground()
         }
 
         .modelContainer(

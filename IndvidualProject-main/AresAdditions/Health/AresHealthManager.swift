@@ -1,11 +1,15 @@
 import Foundation
 import Combine
+import UIKit
+import UserNotifications
+import WidgetKit
 @preconcurrency import HealthKit
 
 // MARK: - Apple Health connection (Sprint 2 – Feature 11)
 //
-// Ares only READS from Apple Health. It never writes samples and never uploads
-// Health data to Firebase. The member connects from the Home card, the More menu
+// Ares only READS from Apple Health and never writes samples. Health data stays
+// on the iPhone unless the member shares it: in a post, a group challenge or the
+// weekly steps ranking (step totals only). The member connects from the Home card, the More menu
 // or the Activity Summary screen, and can disconnect inside Ares at any time.
 //
 // Privacy note: iOS does not tell an app whether read access was refused. If a
@@ -42,6 +46,8 @@ final class AresHealthManager: ObservableObject {
             let clamped = AresActivityMath.clampedStepGoal(stepGoal)
             if clamped != stepGoal { stepGoal = clamped }
             UserDefaults.standard.set(clamped, forKey: Keys.stepGoal)
+            // Sprint 4: the widget shows the goal too.
+            updateWidget()
             // Streak badges depend on the goal.
             if state == .connected, !badgeProgress.isEmpty {
                 Task { await refreshBadges() }
@@ -219,6 +225,8 @@ final class AresHealthManager: ObservableObject {
         summary = nil
         lastRefresh = nil
         state = store == nil ? .unavailable : .notConnected
+        // Sprint 4: the widget asks the member to connect again.
+        updateWidget()
     }
 
     // MARK: Loading
@@ -282,6 +290,83 @@ final class AresHealthManager: ObservableObject {
         )
         dataSources = sources
         lastRefresh = now
+
+        // Sprint 4: pass today's steps to the Home Screen widget, and send the
+        // "almost at your goal" reminder if it is due.
+        updateWidget()
+        if let today = summary?.today {
+            AresGoalReminder.shared.check(steps: today.steps, goal: stepGoal, now: now)
+        }
+        // iOS woke Ares for new steps: also look for new Community activity.
+        if UIApplication.shared.applicationState == .background {
+            await AresCommunityNotifier.shared.checkInBackground()
+        }
+    }
+
+    /// Steps between two dates, for group challenges and the weekly ranking.
+    /// Nil when Apple Health isn't connected.
+    func steps(from start: Date, to end: Date) async -> Int? {
+        guard state == .connected, let store else { return nil }
+        let from = max(Calendar.current.startOfDay(for: start), readStart(store: store, now: Date()))
+        guard from < end else { return 0 }
+        let days = await dailySums(.stepCount, unit: .count(), from: from, to: end, store: store)
+        return Int(days.values.reduce(0, +).rounded())
+    }
+
+    // MARK: Sprint 4 – widget
+
+    /// Saves today's steps, goal and streak where the Home Screen widget can read them.
+    private func updateWidget() {
+        let week = summary?.week ?? []
+        AresWidgetBridge.update(
+            connected: state == .connected,
+            steps: summary?.today.steps ?? 0,
+            goal: stepGoal,
+            streak: AresActivityMath.streak(in: week, goal: stepGoal),
+            dataDate: summary?.updatedAt
+        )
+    }
+
+    // MARK: Sprint 4 – weekly summary
+
+    /// The last 7 days compared with the 7 days before. Never reads before the
+    /// member's history window; if the 7 days before fall outside it, the
+    /// summary has no comparison.
+    func loadWeeklySummary() async -> AresWeeklySummary? {
+        guard state == .connected, let store else { return nil }
+        let calendar = Calendar.current
+        let now = Date()
+        let startOfToday = calendar.startOfDay(for: now)
+        guard let weekStart = calendar.date(byAdding: .day, value: -6, to: startOfToday),
+              let previousStart = calendar.date(byAdding: .day, value: -13, to: startOfToday) else { return nil }
+        let allowedStart = readStart(store: store, now: now)
+        let start = max(previousStart, allowedStart)
+
+        let steps = await dailySums(.stepCount, unit: .count(), from: start, to: now, store: store)
+        let energy = await dailySums(.activeEnergyBurned, unit: .kilocalorie(), from: start, to: now, store: store)
+        let exercise = await dailySums(.appleExerciseTime, unit: .minute(), from: start, to: now, store: store)
+        let distance = await dailySums(.distanceWalkingRunning, unit: .meterUnit(with: .kilo), from: start, to: now, store: store)
+        let workouts = await workoutCount(since: max(weekStart, allowedStart), store: store)
+
+        var days: [AresDailyActivity] = []
+        var date = start
+        while date <= startOfToday {
+            days.append(AresDailyActivity(
+                date: date,
+                steps: Int((steps[date] ?? 0).rounded()),
+                activeEnergy: energy[date] ?? 0,
+                exerciseMinutes: exercise[date] ?? 0,
+                distanceKm: distance[date] ?? 0
+            ))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
+            date = next
+        }
+        return AresActivityMath.weeklySummary(
+            days: days,
+            workouts: workouts,
+            now: now,
+            comparisonAvailable: allowedStart <= previousStart
+        )
     }
 
     /// Daily totals for one cumulative quantity, keyed by start of day.
@@ -597,4 +682,198 @@ private struct AresWorkoutKind {
         default: name = "Workout"; symbol = "figure.mixed.cardio"
         }
     }
+}
+
+// MARK: - Home Screen widget bridge (Sprint 4 – Feature 11)
+//
+// The widget can't read Apple Health itself, so Ares saves a small snapshot
+// (today's steps, the step goal and the streak) in the App Group that the app
+// and the widget share. Only these numbers are shared; nothing leaves the
+// iPhone. The keys must match AresWidget/AresStepsWidget.swift.
+
+enum AresWidgetBridge {
+    static let appGroup = "group.polytechnic.IndvidualProject-main"
+    static let widgetKind = "AresStepsWidget"
+
+    private enum Keys {
+        static let connected = "widget.connected"
+        static let steps = "widget.steps"
+        static let goal = "widget.goal"
+        static let streak = "widget.streak"
+        static let day = "widget.day"
+        static let language = "widget.language"
+    }
+
+    /// When the widget was last asked to reload while Ares was in the background.
+    private static var lastBackgroundReload: Date?
+
+    /// Saves the snapshot and asks the widget to redraw when something changed.
+    /// `dataDate` is when the Health data was read; nil means no data was read
+    /// yet, so the saved step count is kept (only the goal or connection changes).
+    static func update(connected: Bool, steps: Int, goal: Int, streak: Int, dataDate: Date?) {
+        guard let defaults = UserDefaults(suiteName: appGroup) else { return }
+        let now = Date()
+
+        let oldConnected = defaults.bool(forKey: Keys.connected)
+        let oldSteps = defaults.integer(forKey: Keys.steps)
+        let oldGoal = defaults.integer(forKey: Keys.goal)
+        let oldStreak = defaults.integer(forKey: Keys.streak)
+        let oldDay = defaults.object(forKey: Keys.day) as? Date
+        let oldLanguage = defaults.string(forKey: Keys.language)
+
+        let language = AppLanguage.stored.resolvedCode
+        defaults.set(connected, forKey: Keys.connected)
+        defaults.set(goal, forKey: Keys.goal)
+        defaults.set(language, forKey: Keys.language)
+        if !connected {
+            defaults.set(0, forKey: Keys.steps)
+            defaults.set(0, forKey: Keys.streak)
+            defaults.removeObject(forKey: Keys.day)
+        } else if let dataDate {
+            defaults.set(steps, forKey: Keys.steps)
+            defaults.set(streak, forKey: Keys.streak)
+            defaults.set(Calendar.current.startOfDay(for: dataDate), forKey: Keys.day)
+        }
+
+        let newSteps = defaults.integer(forKey: Keys.steps)
+        let newStreak = defaults.integer(forKey: Keys.streak)
+        let newDay = defaults.object(forKey: Keys.day) as? Date
+        let settingsChanged = oldConnected != connected || oldGoal != goal
+            || oldDay != newDay || oldLanguage != language
+        let numbersChanged = oldSteps != newSteps || oldStreak != newStreak
+        guard settingsChanged || numbersChanged else { return }
+
+        // iOS limits how often a widget can reload. While Ares is open there is
+        // no limit; in the background (Health waking Ares for new steps) step
+        // changes reload at most every 15 minutes. The widget also re-reads
+        // the snapshot by itself every 30 minutes.
+        let isForeground = UIApplication.shared.applicationState == .active
+        let reloadIsDue = lastBackgroundReload.map { now.timeIntervalSince($0) >= 15 * 60 } ?? true
+        if settingsChanged || isForeground || reloadIsDue {
+            WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
+            if !isForeground { lastBackgroundReload = now }
+        }
+    }
+}
+
+// MARK: - Step goal reminder (Sprint 4 – Feature 11)
+//
+// When the member turns it on, Ares sends one notification a day once their
+// steps reach 80% of the daily goal, between 8 AM and 10 PM, if the goal
+// isn't reached yet. It runs after every Apple Health refresh, including when
+// iOS wakes Ares in the background to deliver new steps. The notification is
+// created on the iPhone; nothing is sent to a server.
+
+@MainActor
+final class AresGoalReminder: ObservableObject {
+
+    static let shared = AresGoalReminder()
+
+    private enum Keys {
+        static let enabled = "ares.health.goalReminder.enabled"
+        static let lastReminder = "ares.health.goalReminder.last"
+    }
+
+    private static let notificationID = "ares.goalReminder"
+
+    /// The member's choice in Activity › Step goal reminder.
+    @Published private(set) var isEnabled: Bool
+    /// True when notifications for Ares are turned off in iOS Settings.
+    @Published private(set) var isBlockedInSettings = false
+    @Published private(set) var isAskingPermission = false
+
+    private init() {
+        isEnabled = UserDefaults.standard.bool(forKey: Keys.enabled)
+    }
+
+    /// Turns the reminder on (asking iOS for permission the first time) or off.
+    func setEnabled(_ enabled: Bool) async {
+        let center = UNUserNotificationCenter.current()
+        guard enabled else {
+            isEnabled = false
+            UserDefaults.standard.set(false, forKey: Keys.enabled)
+            center.removePendingNotificationRequests(withIdentifiers: [Self.notificationID])
+            center.removeDeliveredNotifications(withIdentifiers: [Self.notificationID])
+            return
+        }
+
+        isAskingPermission = true
+        defer { isAskingPermission = false }
+        // Shows the iOS permission alert only the first time.
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
+        isBlockedInSettings = !granted
+        isEnabled = granted
+        UserDefaults.standard.set(granted, forKey: Keys.enabled)
+    }
+
+    /// Re-checks iOS Settings (the member may have changed them while Ares was closed).
+    func refreshPermission() async {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        isBlockedInSettings = settings.authorizationStatus == .denied
+    }
+
+    /// Called after each Health refresh with today's steps.
+    func check(steps: Int, goal: Int, now: Date = Date()) {
+        guard isEnabled else { return }
+        let last = UserDefaults.standard.object(forKey: Keys.lastReminder) as? Date
+        guard AresGoalReminderMath.shouldRemind(steps: steps, goal: goal, now: now, lastReminder: last) else { return }
+
+        // Saved before sending, so two refreshes close together send one reminder.
+        UserDefaults.standard.set(now, forKey: Keys.lastReminder)
+
+        let remaining = AresGoalReminderMath.remainingSteps(steps: steps, goal: goal)
+        let content = UNMutableNotificationContent()
+        content.title = AresL10n.tr("Almost there!")
+        content.body = String(format: AresL10n.tr("Only %@ steps to go to reach your %@-step goal today."),
+                              remaining.formatted(), goal.formatted())
+        content.sound = .default
+
+        let request = UNNotificationRequest(identifier: Self.notificationID, content: content, trigger: nil)
+        Task {
+            do {
+                try await UNUserNotificationCenter.current().add(request)
+            } catch {
+                print("Ares: step goal reminder was not shown: \(error.localizedDescription)")
+            }
+        }
+    }
+}
+
+/// Shows Ares notifications as banners even while Ares is open (iOS hides
+/// them by default when the app is in the foreground).
+final class AresNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = AresNotificationDelegate()
+
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .sound, .list]
+    }
+
+    /// Opens what a tapped notification is about.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let isCommunity = response.notification.request.identifier.hasPrefix("community_")
+        Task { @MainActor in
+            if isCommunity {
+                AresRouter.shared.showingCommunityActivity = true
+            } else {
+                AresRouter.shared.showingSteps = true
+            }
+        }
+        completionHandler()
+    }
+}
+
+/// Screens that are opened from outside the app: a tapped notification or widget.
+@MainActor
+final class AresRouter: ObservableObject {
+    static let shared = AresRouter()
+
+    @Published var showingCommunityActivity = false
+    @Published var showingSteps = false
 }

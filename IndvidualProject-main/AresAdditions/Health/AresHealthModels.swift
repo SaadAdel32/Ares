@@ -530,3 +530,146 @@ nonisolated enum AresBadgeMath {
         return String(lines.joined(separator: "\n").prefix(500))
     }
 }
+
+// MARK: - Sprint 4: weekly activity summary
+
+/// The last 7 days (today included) compared with the 7 days before them.
+nonisolated struct AresWeeklySummary: Equatable, Sendable {
+    /// The last 7 days, oldest first. The last element is today.
+    var days: [AresDailyActivity]
+    /// Total steps in the 7 days before `days`, or nil when Ares may not read
+    /// that far back (the member's history window or iOS limits).
+    var previousSteps: Int?
+    /// Workouts recorded in the last 7 days.
+    var workouts: Int
+
+    var totalSteps: Int { days.reduce(0) { $0 + $1.steps } }
+    var averageSteps: Int { AresActivityMath.averageSteps(days) }
+    var activeEnergy: Int { Int(days.reduce(0) { $0 + $1.activeEnergy }.rounded()) }
+    var exerciseMinutes: Int { Int(days.reduce(0) { $0 + $1.exerciseMinutes }.rounded()) }
+    var distanceKm: Double { days.reduce(0) { $0 + $1.distanceKm } }
+    var bestDay: AresDailyActivity? { AresActivityMath.bestDay(days) }
+    var firstDay: Date? { days.first?.date }
+    var lastDay: Date? { days.last?.date }
+
+    func goalDays(goal: Int) -> Int {
+        goal > 0 ? days.filter { $0.steps >= goal }.count : 0
+    }
+
+    /// Change in total steps against the 7 days before, as a whole percentage
+    /// (12 means 12% more, -8 means 8% fewer). Nil when there is nothing to
+    /// compare with.
+    var stepChangePercent: Int? {
+        guard let previousSteps, previousSteps > 0 else { return nil }
+        let change = (Double(totalSteps) - Double(previousSteps)) / Double(previousSteps) * 100
+        return Int(change.rounded())
+    }
+}
+
+extension AresActivityMath {
+
+    /// Builds the weekly summary from up to 14 days of activity (any order,
+    /// missing days count as zero). `comparisonAvailable` is false when the
+    /// 7 days before this week fall outside what Ares may read.
+    static func weeklySummary(
+        days: [AresDailyActivity],
+        workouts: Int,
+        now: Date,
+        comparisonAvailable: Bool,
+        calendar: Calendar = .current
+    ) -> AresWeeklySummary {
+        let thisWeek = filledWeek(from: days, endingOn: now, count: 7, calendar: calendar)
+        var previousSteps: Int?
+        if comparisonAvailable,
+           let previousEnd = calendar.date(byAdding: .day, value: -7, to: calendar.startOfDay(for: now)) {
+            let previousWeek = filledWeek(from: days, endingOn: previousEnd, count: 7, calendar: calendar)
+            previousSteps = previousWeek.reduce(0) { $0 + $1.steps }
+        }
+        return AresWeeklySummary(days: thisWeek, previousSteps: previousSteps, workouts: workouts)
+    }
+
+    /// "12% more steps than the week before", or nil when there is nothing to compare.
+    static func weeklyChangeText(_ summary: AresWeeklySummary) -> String? {
+        guard let change = summary.stepChangePercent else { return nil }
+        if change > 0 {
+            return String(format: AresL10n.tr("%@ more steps than the week before"), "\(change)%")
+        }
+        if change < 0 {
+            return String(format: AresL10n.tr("%@ fewer steps than the week before"), "\(-change)%")
+        }
+        return AresL10n.tr("Same steps as the week before")
+    }
+
+    /// The post a member shares from the weekly summary. Always under the
+    /// 500-character post limit.
+    static func weeklyShareDraft(_ summary: AresWeeklySummary, goal: Int) -> String {
+        var lines: [String] = []
+        if let first = summary.firstDay, let last = summary.lastDay {
+            let range = first.formatted(.dateTime.day().month(.abbreviated))
+                + " – " + last.formatted(.dateTime.day().month(.abbreviated))
+            lines.append(String(format: AresL10n.tr("My week in Apple Health (%@):"), range))
+        } else {
+            lines.append(AresL10n.tr("My last 7 days from Apple Health:"))
+        }
+        lines.append("• " + String(format: AresL10n.tr("%@ steps in total"), summary.totalSteps.formatted()))
+        if let change = weeklyChangeText(summary) {
+            lines.append("• " + change)
+        }
+        lines.append("• " + String(format: AresL10n.tr("%@ steps a day on average"), summary.averageSteps.formatted()))
+        if summary.exerciseMinutes > 0 {
+            lines.append("• " + String(format: AresL10n.tr("%@ min exercise"), summary.exerciseMinutes.formatted()))
+        }
+        if summary.distanceKm > 0 {
+            lines.append("• " + String(format: AresL10n.tr("%@ km walked or run"),
+                                       summary.distanceKm.formatted(.number.precision(.fractionLength(1)))))
+        }
+        if summary.activeEnergy > 0 {
+            lines.append("• " + String(format: AresL10n.tr("%@ kcal active energy"), summary.activeEnergy.formatted()))
+        }
+        if summary.workouts > 0 {
+            lines.append("• " + String(format: AresL10n.tr("%@ workouts"), summary.workouts.formatted()))
+        }
+        let goalDays = summary.goalDays(goal: goal)
+        if goalDays > 0 {
+            lines.append(String(format: AresL10n.tr("Step goal reached on %@ of %@ days 🎯"),
+                                goalDays.formatted(), summary.days.count.formatted()))
+        }
+        if let best = summary.bestDay {
+            lines.append(String(format: AresL10n.tr("Best day: %@ · %@ steps"),
+                                best.date.formatted(.dateTime.weekday(.wide)), best.steps.formatted()))
+        }
+        return String(lines.joined(separator: "\n").prefix(500))
+    }
+}
+
+// MARK: - Sprint 4: step goal reminder
+
+/// When Ares sends the "almost at your goal" notification.
+nonisolated enum AresGoalReminderMath {
+    /// The reminder is sent once steps reach this share of the goal (80%).
+    static let thresholdPercent = 80
+    /// Reminders are only sent from 8:00 until 21:59, never at night.
+    static let earliestHour = 8
+    static let latestHour = 21
+
+    /// True when the member is close to, but not yet at, their goal, it is
+    /// daytime, and no reminder was sent yet today.
+    static func shouldRemind(
+        steps: Int,
+        goal: Int,
+        now: Date,
+        lastReminder: Date?,
+        calendar: Calendar = .current
+    ) -> Bool {
+        guard goal > 0, steps < goal, steps * 100 >= goal * thresholdPercent else { return false }
+        let hour = calendar.component(.hour, from: now)
+        guard hour >= earliestHour, hour <= latestHour else { return false }
+        if let lastReminder, calendar.isDate(lastReminder, inSameDayAs: now) { return false }
+        return true
+    }
+
+    /// Steps still needed to reach the goal (never negative).
+    static func remainingSteps(steps: Int, goal: Int) -> Int {
+        max(goal - steps, 0)
+    }
+}

@@ -1,0 +1,126 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ of %@ steps today" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ من %2$@ خطوة اليوم"
+          }
+        }
+      }
+    },
+    "%@ to go" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متبقٍ %@"
+          }
+        }
+      }
+    },
+    "%@-day streak" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سلسلة %@ أيام"
+          }
+        }
+      }
+    },
+    "Ares Steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات Ares"
+          }
+        }
+      }
+    },
+    "Connect Apple Health in Ares to see your steps." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اربط Apple Health في Ares لترى خطواتك."
+          }
+        }
+      }
+    },
+    "Goal reached" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم بلوغ الهدف"
+          }
+        }
+      }
+    },
+    "Goal: %@ steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهدف: %@ خطوة"
+          }
+        }
+      }
+    },
+    "steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوة"
+          }
+        }
+      }
+    },
+    "Today's steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات اليوم"
+          }
+        }
+      }
+    },
+    "Today's steps and your daily step goal." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات اليوم وهدفك اليومي من الخطوات."
+          }
+        }
+      }
+    },
+    "%@ steps" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ خطوة"
+          }
+        }
+      }
+    },
+    "Open Ares" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Ares"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

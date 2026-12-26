@@ -34,6 +34,9 @@ final class AppSession: ObservableObject {
         case ready
     }
 
+    /// The running session, for code that isn't handed one by the environment.
+    private(set) static weak var active: AppSession?
+
     @Published private(set) var phase: Phase = .restoring
     @Published private(set) var currentUser: User?
     /// A one-off message for the sign-in screen (e.g. "your session ended").
@@ -63,6 +66,7 @@ final class AppSession: ObservableObject {
     func start(with context: ModelContext) {
         guard modelContext == nil else { return }
         modelContext = context
+        Self.active = self
         AresProfileSync.scrubLegacyPasswords(in: context)
         // Session keys written by older builds (sign-in is now Firebase's job).
         UserDefaults.standard.removeObject(forKey: "ares.session.userID")
@@ -115,6 +119,7 @@ final class AppSession: ObservableObject {
         try? modelContext?.save()
         Task {
             try? await AresProfileSync.save(user)
+            await AresSocialService.publish(from: user)
         }
         recomputePhase()
     }
@@ -124,6 +129,8 @@ final class AppSession: ObservableObject {
         guard let user = currentUser else { throw AresAuthError.notSignedIn }
         try modelContext?.save()
         try await AresProfileSync.save(user)
+        // Keeps the name, @username and photo that other members see up to date.
+        await AresSocialService.publish(from: user)
     }
 
     func logout() {
@@ -179,6 +186,9 @@ final class AppSession: ObservableObject {
                 try? await AresProfileSync.sync(user, firebaseUser: current, in: modelContext)
                 // Sprint 3 (Tariq): claim the @username chosen on Create Account.
                 await AresProfileSync.claimPendingUsernameIfNeeded(for: user)
+                await AresProfileSync.reserveUsernameIfNeeded(for: user)
+                // After the sync, so the public profile gets the right @username.
+                await AresSocialService.publish(from: user)
             }
             guard !Task.isCancelled else { return }
             self.recomputePhase()
