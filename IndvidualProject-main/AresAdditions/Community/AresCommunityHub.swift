@@ -31,6 +31,7 @@ struct AresCommunityHubView: View {
                     CommunityHomeView()
                 }
             }
+            .aresPeopleSearch()
             .navigationTitle("Community")
         }
         // Same order as the other tabs (Home, Meals) so the toolbar resolves the same colours.
@@ -587,9 +588,15 @@ struct CommunityHomeView: View {
     @State private var timeFilter: FeedTimeFilter = .all
     @State private var postPendingRemoval: CommunityPostModel?
     @State private var suspendTarget: SuspendTarget?
+    // Sprint 4: posts from everyone, or only from people I follow.
+    @State private var feedScope: FeedScope = .everyone
+    @State private var followingIDs: Set<String> = []
 
     private var visiblePosts: [CommunityPostModel] {
-        store.posts.filter { filter.matches($0.type) && timeFilter.includes($0.createdAt) }
+        store.posts.filter {
+            filter.matches($0.type) && timeFilter.includes($0.createdAt)
+                && (feedScope == .everyone || followingIDs.contains($0.userId))
+        }
     }
 
     // MARK: Header (same design as the Achievements monthly challenge header)
@@ -722,6 +729,12 @@ struct CommunityHomeView: View {
                         .accessibilityLabel("Filter by category")
                     }
 
+                    Picker("Feed", selection: $feedScope) {
+                        Text(AresL10n.tr("Everyone")).tag(FeedScope.everyone)
+                        Text(AresL10n.tr("Following")).tag(FeedScope.following)
+                    }
+                    .pickerStyle(.segmented)
+
                     Picker("Time", selection: $timeFilter) {
                         ForEach(FeedTimeFilter.allCases) { item in
                             Text(AresL10n.tr(item.title)).tag(item)
@@ -729,7 +742,14 @@ struct CommunityHomeView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    if visiblePosts.isEmpty && !store.isLoading {
+                    if feedScope == .following && visiblePosts.isEmpty && !store.isLoading {
+                        ContentUnavailableView(
+                            "No posts from people you follow",
+                            systemImage: "person.2",
+                            description: Text("Follow members from search or Suggested for you to see their posts here.")
+                        )
+                        .padding(.top, 12)
+                    } else if visiblePosts.isEmpty && !store.isLoading {
                         let showingEverything = filter == .all && timeFilter == .all
                         ContentUnavailableView(
                             showingEverything ? LocalizedStringKey("No posts yet") : LocalizedStringKey("No matching posts"),
@@ -772,6 +792,11 @@ struct CommunityHomeView: View {
         }
         .aresGlobalNavigationControls()
         .onAppear { store.load(since: timeFilter.since) }
+        .task(id: feedScope) {
+            if let me = AresSocialService.myID {
+                followingIDs = Set(await AresSocialService.followingIDs(of: me))
+            }
+        }
         .onChange(of: timeFilter) { _, newValue in
             store.load(since: newValue.since)
         }
@@ -1062,13 +1087,10 @@ private struct CreateCommunityPostView: View {
     /// `initialText` and `initialCategory` let other features (for example the
     /// Apple Health activity summary) open this screen with a ready-made draft.
     /// The member can still edit everything before publishing.
-    init(store: CommunityStore, initialText: String = "", initialCategory: String = "Workout",
-         initialImageData: Data? = nil) {
+    init(store: CommunityStore, initialText: String = "", initialCategory: String = "Workout") {
         _store = ObservedObject(wrappedValue: store)
         _text = State(initialValue: String(initialText.prefix(500)))
         _category = State(initialValue: initialCategory)
-        // Sprint 4 (AI Coach): a shared personal best arrives with its chart card attached.
-        _photoData = State(initialValue: initialImageData)
     }
 
     var body: some View {
@@ -1504,6 +1526,10 @@ private struct CommunityPostDetailView: View {
 
 // MARK: - Feed filter
 
+private enum FeedScope: Hashable {
+    case everyone, following
+}
+
 private enum FeedFilter: String, CaseIterable, Identifiable {
     case all, workouts, meals, milestones, records
 
@@ -1564,9 +1590,8 @@ private struct CommunityProfileView: View {
             VStack(alignment: .leading, spacing: 14) {
                 AresCard {
                     HStack(spacing: 14) {
-                        Image(systemName: "person.crop.circle.fill")
-                            .font(.system(size: 54))
-                            .foregroundStyle(AresPalette.label)
+                        AresProfilePhoto(userID: userID, name: name, size: 72,
+                                         localData: isMe ? AppSession.active?.currentUser?.profileImageData : nil)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(name).font(.title2.bold())
                             Text(isMe ? "Your profile" : "Ares member")
@@ -1582,6 +1607,8 @@ private struct CommunityProfileView: View {
                         .buttonStyle(.bordered)
                         .font(.subheadline.weight(.semibold))
                     }
+                    // Sprint 3: @username, bio, followers, following, Follow / Edit profile.
+                    AresSocialHeader(userID: userID, isMe: isMe)
                     HStack {
                         statView(value: posts.count, title: "Posts")
                         statView(value: totalLikes, title: "Likes")
@@ -1589,7 +1616,7 @@ private struct CommunityProfileView: View {
                     }
                 }
 
-                Text("Activity").font(.title3.bold())
+                Text(AresL10n.tr(isMe ? "My posts" : "Posts")).font(.title3.bold())
 
                 if isLoading {
                     ProgressView().frame(maxWidth: .infinity).padding(.vertical, 20)
@@ -1656,6 +1683,28 @@ private struct CommunityProfileView: View {
             posts = values
             isLoading = false
         }
+    }
+}
+
+/// A member's community profile, opened from search, follower lists, Home and Achievements.
+struct AresMemberProfileDestination: View {
+    let userID: String
+    let name: String
+    @StateObject private var store = CommunityStore()
+
+    var body: some View {
+        CommunityProfileView(store: store, userID: userID, name: name)
+    }
+}
+
+/// A community group, opened from search.
+struct AresGroupDestination: View {
+    let group: GroupModel
+    @StateObject private var store = CommunityStore()
+
+    var body: some View {
+        FitnessGroupDetailView(store: store, group: group)
+            .onAppear { store.load() }
     }
 }
 
@@ -1808,14 +1857,11 @@ private struct FitnessGroupDetailView: View {
 struct AresShareToCommunityView: View {
     let draft: String
     var category: String = "Workout"
-    /// Optional JPEG attached to the draft (at most 430 KB, the post limit).
-    var imageData: Data? = nil
 
     @StateObject private var store = CommunityStore()
 
     var body: some View {
-        CreateCommunityPostView(store: store, initialText: draft, initialCategory: category,
-                                initialImageData: imageData)
+        CreateCommunityPostView(store: store, initialText: draft, initialCategory: category)
             .task { store.load() }
             .alert("Community", isPresented: Binding(
                 get: { store.message != nil },

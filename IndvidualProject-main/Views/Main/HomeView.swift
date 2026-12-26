@@ -142,6 +142,9 @@ struct HomeView: View {
                     // Sprint 3: my profile, followers and following.
                     AresHomeProfileCard()
 
+                    // Sprint 4: members to follow.
+                    AresSuggestedPeopleRow()
+
                     caloriesCard
 
                     macrosSection

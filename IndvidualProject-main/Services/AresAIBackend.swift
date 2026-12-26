@@ -31,7 +31,12 @@ enum AresAIBackend {
         request.timeoutInterval = timeout + 10
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        // Sprint 4: the server checks Ares Pro too, using Apple's signed transaction.
+        var payload = body
+        if let signed = AresSubscriptionStore.shared.signedTransaction {
+            payload["subscription"] = signed
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
 
         let data: Data
         let response: URLResponse

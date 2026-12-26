@@ -358,11 +358,18 @@ struct AchievementMembersContent: View {
     let myUserID: String?
     let myName: String
     @State private var search = ""
+    // Sprint 4: rank everyone, or only me and the people I follow.
+    @State private var onlyFollowing = false
+    @State private var followingIDs: Set<String> = []
 
     private var filtered: [AchievementMember] {
+        var list = community.members
+        if onlyFollowing {
+            list = list.filter { followingIDs.contains($0.id) || $0.id == myUserID }
+        }
         let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return community.members }
-        return community.members.filter { $0.name.localizedCaseInsensitiveContains(query) }
+        guard !query.isEmpty else { return list }
+        return list.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
@@ -400,11 +407,31 @@ struct AchievementMembersContent: View {
             .padding(10)
             .background(AresPalette.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
+            Picker("Leaderboard", selection: $onlyFollowing) {
+                Text(AresL10n.tr("Everyone")).tag(false)
+                Text(AresL10n.tr("Following")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            .task(id: onlyFollowing) {
+                if let me = AresSocialService.myID {
+                    followingIDs = Set(await AresSocialService.followingIDs(of: me))
+                }
+            }
+
+            if onlyFollowing && filtered.count <= 1 && !community.isLoading {
+                ContentUnavailableView(
+                    "Follow members to compare",
+                    systemImage: "person.2",
+                    description: Text("Your ranking against the people you follow shows here.")
+                )
+                .padding(.top, 10)
+            }
+
             if community.isLoading && community.members.isEmpty {
                 ProgressView()
                     .frame(maxWidth: .infinity)
                     .padding(.top, 30)
-            } else if filtered.isEmpty {
+            } else if filtered.isEmpty && !onlyFollowing {
                 ContentUnavailableView("No members yet", systemImage: "person.3")
                     .padding(.top, 20)
             } else {
@@ -418,7 +445,7 @@ struct AchievementMembersContent: View {
                                     .font(.subheadline.weight(.bold).monospacedDigit())
                                     .foregroundStyle(index < 3 ? AresPalette.accent : AresPalette.secondaryLabel)
                                     .frame(width: 24)
-                                AresMemberAvatar(name: member.name, size: 40)
+                                AresProfilePhoto(userID: member.id, name: member.name, size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
                                     let progress = community.progress(for: member.id)
                                     HStack(spacing: 6) {

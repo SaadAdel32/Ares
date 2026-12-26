@@ -56,18 +56,15 @@ enum AresSocialService {
     static func publish(from user: User) async {
         guard let uid = myID else { return }
         let name = String(user.name.prefix(100))
-        var fields: [String: Any] = [
+        let fields: [String: Any] = [
             "userId": uid,
             "name": name,
             "nameLower": name.lowercased(),
+            "username": user.username,
+            "usernameLower": user.username.lowercased(),
             "photoBase64": thumbnail(from: user.profileImageData) ?? "",
             "updatedAt": FieldValue.serverTimestamp()
         ]
-        // Empty until the profile has loaded; never clear the public @username then.
-        if !user.username.isEmpty {
-            fields["username"] = user.username
-            fields["usernameLower"] = user.username.lowercased()
-        }
         do {
             try await profiles.document(uid).setData(fields, merge: true)
             await AresProfileCache.shared.reload(uid)
@@ -139,10 +136,8 @@ enum AresSocialService {
         guard !query.isEmpty,
               let snapshot = try? await db.collection("groups").limit(to: 100).getDocuments() else { return [] }
         let groups = snapshot.documents.compactMap { try? $0.data(as: GroupModel.self) }
-        // Private (invite-only) groups are only listed for their members, in Fitness Groups.
         return groups.filter {
-            $0.isPublic
-                && ($0.name.localizedCaseInsensitiveContains(query) || $0.description.localizedCaseInsensitiveContains(query))
+            $0.name.localizedCaseInsensitiveContains(query) || $0.description.localizedCaseInsensitiveContains(query)
         }
     }
 
@@ -201,6 +196,45 @@ enum AresSocialService {
             .limit(to: 300)
             .getDocuments() else { return [] }
         return snapshot.documents.compactMap { $0.data()["followingId"] as? String }
+    }
+
+    // MARK: Sprint 4
+
+    /// True when this member follows the signed-in member.
+    static func followsMe(_ uid: String) async -> Bool {
+        guard let me = myID, me != uid,
+              let snapshot = try? await followDocument(follower: uid, following: me).getDocument() else { return false }
+        return snapshot.exists
+    }
+
+    /// The signed-in member's followers with the date they followed, newest first.
+    static func recentFollowers(limit: Int = 50) async -> [(id: String, date: Date)] {
+        guard let me = myID,
+              let snapshot = try? await follows
+                .whereField("followingId", isEqualTo: me)
+                .limit(to: 200)
+                .getDocuments() else { return [] }
+        let items: [(id: String, date: Date)] = snapshot.documents.compactMap { document in
+            let data = document.data()
+            guard let follower = data["followerId"] as? String else { return nil }
+            let date = (data["createdAt"] as? Timestamp)?.dateValue() ?? Date.distantPast
+            return (id: follower, date: date)
+        }
+        return Array(items.sorted { $0.date > $1.date }.prefix(limit))
+    }
+
+    /// Recently active members the signed-in member doesn't follow yet.
+    static func suggestions(limit: Int = 12) async -> [AresPublicProfile] {
+        guard let me = myID,
+              let snapshot = try? await profiles
+                .order(by: "updatedAt", descending: true)
+                .limit(to: 40)
+                .getDocuments() else { return [] }
+        let following = Set(await followingIDs(of: me))
+        let people = snapshot.documents
+            .map { AresPublicProfile(id: $0.documentID, data: $0.data()) }
+            .filter { $0.id != me && !following.contains($0.id) && !$0.displayName.isEmpty }
+        return Array(people.prefix(limit))
     }
 
     /// Removes the member's public profile and their follows when the account is deleted.
@@ -323,15 +357,21 @@ struct AresFollowButton: View {
     var onChange: (() -> Void)? = nil
 
     @State private var isFollowing = false
+    @State private var followsMe = false
     @State private var isLoaded = false
     @State private var isWorking = false
+
+    private var title: String {
+        if isFollowing { return "Following" }
+        return followsMe ? "Follow back" : "Follow"
+    }
 
     var body: some View {
         if userID != AresSocialService.myID {
             Button {
                 Task { await toggle() }
             } label: {
-                Text(AresL10n.tr(isFollowing ? "Following" : "Follow"))
+                Text(AresL10n.tr(title))
                     .font(.subheadline.weight(.semibold))
                     .frame(minWidth: 84)
             }
@@ -340,7 +380,10 @@ struct AresFollowButton: View {
             .disabled(!isLoaded || isWorking)
             .sensoryFeedback(.selection, trigger: isFollowing)
             .task(id: userID) {
-                isFollowing = await AresSocialService.isFollowing(userID)
+                async let following = AresSocialService.isFollowing(userID)
+                async let follower = AresSocialService.followsMe(userID)
+                isFollowing = await following
+                followsMe = await follower
                 isLoaded = true
             }
         }
@@ -374,16 +417,27 @@ struct AresSocialHeader: View {
     @ObservedObject private var cache = AresProfileCache.shared
     @State private var followers = 0
     @State private var following = 0
+    @State private var followsMe = false
     @State private var showingEdit = false
 
     private var profile: AresPublicProfile? { cache.profile(userID) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let handle = profile?.handle, !handle.isEmpty {
-                Text(verbatim: handle)
-                    .font(.subheadline)
-                    .foregroundStyle(AresPalette.secondaryLabel)
+            HStack(spacing: 8) {
+                if let handle = profile?.handle, !handle.isEmpty {
+                    Text(verbatim: handle)
+                        .font(.subheadline)
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                }
+                if followsMe {
+                    Text("Follows you")
+                        .font(.caption.weight(.semibold))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(AresPalette.fill, in: Capsule())
+                        .foregroundStyle(AresPalette.secondaryLabel)
+                }
             }
 
             if let bio = profile?.bio, !bio.isEmpty {
@@ -430,6 +484,7 @@ struct AresSocialHeader: View {
         .task(id: userID) {
             await cache.loadIfNeeded(userID)
             await loadCounts()
+            if !isMe { followsMe = await AresSocialService.followsMe(userID) }
         }
         .sheet(isPresented: $showingEdit, onDismiss: {
             Task { await cache.reload(userID) }
@@ -620,6 +675,7 @@ struct AresEditPublicProfileView: View {
                 // Same photo as Profile, made smaller so it syncs quickly.
                 user.profileImageData = AresEditPublicProfileView.resized(photoData)
                 try await session.saveProfile()
+                await AresSocialService.publish(from: user)
             }
             try await AresSocialService.updateBio(bio)
             dismiss()

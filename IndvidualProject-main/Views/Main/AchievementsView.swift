@@ -93,6 +93,11 @@ struct MonthlyAchievementEntry: Identifiable {
     var aiScore: Int? = nil
     var aiScoreReason: String = ""
     var screenshotValue: Double? = nil
+    // Sprint 5: AI truth confidence, an optional proof video, and the comment count.
+    var aiConfidence: Int? = nil
+    var aiConfidenceReason: String = ""
+    var proofVideoBase64: String = ""
+    var commentCount: Int = 0
 
     var challenge: MonthlyChallengeOption? { MonthlyChallengeOption(title: challengeTitle) }
     var target: Double { challenge?.target ?? 0 }
@@ -285,7 +290,11 @@ final class MonthlyAchievementStore: ObservableObject {
                 aiReason: data["aiReason"] as? String ?? "",
                 aiScore: (data["aiScore"] as? NSNumber)?.intValue,
                 aiScoreReason: data["aiScoreReason"] as? String ?? "",
-                screenshotValue: (data["screenshotValue"] as? NSNumber)?.doubleValue
+                screenshotValue: (data["screenshotValue"] as? NSNumber)?.doubleValue,
+                aiConfidence: (data["aiConfidence"] as? NSNumber)?.intValue,
+                aiConfidenceReason: data["aiConfidenceReason"] as? String ?? "",
+                proofVideoBase64: data["proofVideoBase64"] as? String ?? "",
+                commentCount: (data["commentCount"] as? NSNumber)?.intValue ?? 0
             )
         }
     }
@@ -346,6 +355,7 @@ final class MonthlyAchievementStore: ObservableObject {
         proofData: Data,
         aiCheck: AresProofCheckResult? = nil,
         screenshotValue: Double? = nil,
+        proofVideoBase64: String = "",
         completion: @escaping (Bool) -> Void
     ) {
         guard let userID = currentUserID else {
@@ -389,9 +399,14 @@ final class MonthlyAchievementStore: ObservableObject {
             data["aiReason"] = String(aiCheck.reason.prefix(300))
             data["aiScore"] = aiCheck.score
             data["aiScoreReason"] = String(aiCheck.scoreReason.prefix(300))
+            data["aiConfidence"] = aiCheck.confidence
+            data["aiConfidenceReason"] = String(aiCheck.confidenceReason.prefix(300))
         }
         if let screenshotValue {
             data["screenshotValue"] = screenshotValue
+        }
+        if !proofVideoBase64.isEmpty {
+            data["proofVideoBase64"] = proofVideoBase64
         }
 
         collection.addDocument(data: data) { [weak self] error in
@@ -568,21 +583,28 @@ final class MonthlyAchievementStore: ObservableObject {
 /// - Challenges: join challenges and track progress.
 /// - Members: leaderboard of every member, each with an Instagram-style profile.
 enum AchievementsSection: String, CaseIterable, Identifiable {
-    case month = "This Month"
+    case month = "Month"
     case challenges = "Challenges"
     case members = "Members"
+    case fame = "Hall of Fame"
     var id: String { rawValue }
 }
+
+private struct ReelStart: Identifiable { let id: String }
 
 struct AchievementsView: View {
     @EnvironmentObject private var bridge: FirebaseAccountBridge
     @ObservedObject private var staff = AresStaffSession.shared
     @StateObject private var store = MonthlyAchievementStore()
-    @StateObject private var community = AchievementCommunityStore()
+    @ObservedObject private var community = AchievementCommunityStore.shared
     @State private var section: AchievementsSection = .month
     @State private var showingSubmission = false
     @State private var authUID = Auth.auth().currentUser?.uid
     @State private var removeTarget: MonthlyAchievementEntry?
+    /// Sprint 3: yesterday's ranks (for ▲/▼) and newly unlocked badges.
+    @State private var previousRanks: [String: Int] = [:]
+    @State private var reelStart: ReelStart? = nil   // Sprint 5: full-screen feed
+    @State private var unlockedBadges: [AchievementBadgeKind] = []
 
     /// Ranked by the Ares score (60% votes + 40% AI score), not votes alone.
     private var rankedEntries: [MonthlyAchievementEntry] {
@@ -629,6 +651,8 @@ struct AchievementsView: View {
                                     myUserID: store.currentUserID,
                                     myName: store.displayName
                                 )
+                            case .fame:
+                                HallOfFameContent(community: community)
                             }
                         }
                         .padding()
@@ -638,6 +662,9 @@ struct AchievementsView: View {
                         store.start(isModerator: staff.isStaff, force: true)
                         await community.load()
                     }
+                    .fullScreenCover(item: $reelStart) { start in
+                        AchievementReelView(store: store, startID: start.id)
+                    }
                     .overlay {
                         if section == .month, store.isLoading, store.rankingEntries.isEmpty, store.myEntries.isEmpty {
                             ProgressView()
@@ -645,6 +672,7 @@ struct AchievementsView: View {
                     }
                 }
             }
+            .aresPeopleSearch()
             .navigationTitle("Achievements")
             .toolbar {
                 if authUID != nil {
@@ -666,6 +694,19 @@ struct AchievementsView: View {
             }
             .task(id: authUID) {
                 await community.load()
+                checkForNewBadges()
+            }
+            .onChange(of: rankedEntries.map(\.id)) { _, ids in
+                updateRankHistory(ids)
+            }
+            .onAppear { updateRankHistory(rankedEntries.map(\.id)) }
+            .overlay {
+                if !unlockedBadges.isEmpty {
+                    BadgeUnlockOverlay(badges: unlockedBadges) {
+                        withAnimation { unlockedBadges = [] }
+                    }
+                    .transition(.opacity)
+                }
             }
             .onChange(of: bridge.status) { _, _ in
                 authUID = Auth.auth().currentUser?.uid
@@ -742,11 +783,13 @@ struct AchievementsView: View {
                         rank: index + 1,
                         voteCount: store.votes(for: entry),
                         aresScore: store.aresScore(for: entry),
+                        rankChange: previousRanks[entry.id].map { $0 - (index + 1) },
                         currentUserID: store.currentUserID,
                         votedEntryID: store.votedEntryID,
                         showsStatusDetail: false,
                         onVote: { store.vote(for: entry) },
-                        onWithdraw: store.canRemove(entry) ? { removeTarget = entry } : nil
+                        onWithdraw: store.canRemove(entry) ? { removeTarget = entry } : nil,
+                        onOpenReel: { reelStart = ReelStart(id: entry.id) }
                     )
                 }
             }
@@ -769,6 +812,23 @@ struct AchievementsView: View {
                     )
                 }
             }
+        }
+    }
+
+    // MARK: Sprint 3 helpers
+
+    private func updateRankHistory(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        let ranks = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($0.element, $0.offset + 1) })
+        previousRanks = RankHistory.update(ranks: ranks)
+    }
+
+    /// Shows the celebration for badges earned since the member last looked.
+    private func checkForNewBadges() {
+        guard let uid = store.currentUserID else { return }
+        let fresh = BadgeUnlockTracker.newBadges(community.progress(for: uid).badges, uid: uid)
+        if !fresh.isEmpty {
+            withAnimation { unlockedBadges = fresh }
         }
     }
 
@@ -811,6 +871,7 @@ struct AchievementsView: View {
             }
             .buttonStyle(.bordered)
             .disabled(store.isPickingWinner)
+            .aresProLocked("AI Achievement of the Month")
         }
         .padding(15)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -944,6 +1005,8 @@ private struct MonthlyAchievementCard: View {
     let voteCount: Int
     /// Sprint 2: combined score shown in the ranking.
     var aresScore: Int? = nil
+    /// Sprint 3: places moved since yesterday (positive = up).
+    var rankChange: Int? = nil
     let currentUserID: String?
     let votedEntryID: String?
     /// Shows the review status in full (used for the member's own entries).
@@ -951,6 +1014,8 @@ private struct MonthlyAchievementCard: View {
     let onVote: () -> Void
     var onWithdraw: (() -> Void)? = nil
     var review: ReviewControls? = nil
+    /// Sprint 5: tap the proof to open the full-screen feed.
+    var onOpenReel: (() -> Void)? = nil
 
     private var hasVoted: Bool { votedEntryID != nil }
     private var canVote: Bool {
@@ -962,11 +1027,14 @@ private struct MonthlyAchievementCard: View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(alignment: .top) {
                 if let rank {
-                    Text("#\(rank)")
-                        .font(.headline.monospacedDigit())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(rank == 1 ? Color.yellow.opacity(0.22) : Color(uiColor: .tertiarySystemFill), in: Capsule())
+                    VStack(spacing: 2) {
+                        Text("#\(rank)")
+                            .font(.headline.monospacedDigit())
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(rank == 1 ? Color.yellow.opacity(0.22) : Color(uiColor: .tertiarySystemFill), in: Capsule())
+                        RankChangeIndicator(change: rankChange)
+                    }
                 }
                 // Tap the member to open their achievements profile.
                 NavigationLink {
@@ -1006,10 +1074,27 @@ private struct MonthlyAchievementCard: View {
                     .font(.subheadline)
             }
 
-            AchievementProofImage(value: entry.proofImageBase64)
-                .frame(maxWidth: .infinity)
-                .frame(height: review == nil ? 170 : 260)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+            ZStack(alignment: .topTrailing) {
+                AchievementProofMedia(entry: entry, autoplay: false)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: review == nil ? 170 : 260)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                HStack(spacing: 6) {
+                    if !entry.proofVideoBase64.isEmpty {
+                        Image(systemName: "play.circle.fill")
+                    }
+                    if let confidence = entry.aiConfidence {
+                        Label("\(confidence)%", systemImage: "checkmark.seal.fill")
+                            .font(.caption2.weight(.bold))
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(8)
+                .background(.black.opacity(0.35), in: Capsule())
+                .padding(8)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+            .onTapGesture { onOpenReel?() }
 
             if showsStatusDetail {
                 statusDetail
@@ -1136,26 +1221,28 @@ private struct MonthlyAchievementCard: View {
 
 struct AchievementProofImage: View {
     let value: String
+    // Sprint 5: decode once, off the main thread, then cache — keeps scrolling smooth.
+    @State private var image: UIImage?
+    @State private var failed = false
 
     var body: some View {
         Group {
-            if let image = decodedImage {
+            if let image {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(AresPalette.fill)
-            } else {
+            } else if failed {
                 ContentUnavailableView("Proof unavailable", systemImage: "photo")
+            } else {
+                ZStack { AresPalette.fill; ProgressView() }
             }
         }
-    }
-
-    private var decodedImage: UIImage? {
-        let prefix = "data:image/jpeg;base64,"
-        guard value.hasPrefix(prefix),
-              let data = Data(base64Encoded: String(value.dropFirst(prefix.count))) else { return nil }
-        return UIImage(data: data)
+        .task(id: value) {
+            if let cached = AresImageDecoder.cached(value) { image = cached; return }
+            image = await AresImageDecoder.decode(value)
+            failed = image == nil
+        }
     }
 }
 
@@ -1168,6 +1255,10 @@ struct AchievementSubmissionView: View {
     @State private var description = ""
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var proofImage: UIImage?
+    // Sprint 5: optional short proof video.
+    @State private var selectedVideo: PhotosPickerItem?
+    @State private var proofVideoBase64 = ""
+    @State private var isPreparingVideo = false
     @State private var isSubmitting = false
     @State private var localError: String?
     // Sprint 2: on-device screenshot reading and AI proof check.
@@ -1177,15 +1268,10 @@ struct AchievementSubmissionView: View {
     @State private var submitStep = ""
 
     /// Sprint 2: Challenge Progress opens this form with its challenge and progress filled in.
-    /// Sprint 4 (AI Coach): a personal best shared from a progress chart also fills in
-    /// the description and attaches the personal-best card as the proof image.
-    init(store: MonthlyAchievementStore, initialChallenge: MonthlyChallengeOption = .walk30, initialResult: Double? = nil,
-         initialDescription: String = "", initialProofImage: UIImage? = nil) {
+    init(store: MonthlyAchievementStore, initialChallenge: MonthlyChallengeOption = .walk30, initialResult: Double? = nil) {
         _store = ObservedObject(wrappedValue: store)
         _challenge = State(initialValue: initialChallenge)
         _resultValue = State(initialValue: initialResult.map { plainNumber($0) } ?? initialChallenge.suggestedAmount)
-        _description = State(initialValue: initialDescription)
-        _proofImage = State(initialValue: initialProofImage)
     }
 
     /// True when the typed result is more than 10% away from the number read from the screenshot.
@@ -1240,6 +1326,30 @@ struct AchievementSubmissionView: View {
                     }
                 }
 
+                Section("Video (optional)") {
+                    PhotosPicker(selection: $selectedVideo, matching: .videos) {
+                        Label(proofVideoBase64.isEmpty ? "Add a short video" : "Change video",
+                              systemImage: "video.badge.plus")
+                    }
+                    if isPreparingVideo {
+                        HStack { ProgressView(); Text("Preparing video…").foregroundStyle(AresPalette.secondaryLabel) }
+                            .font(.footnote)
+                    } else if !proofVideoBase64.isEmpty {
+                        HStack {
+                            Label("Video added", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(AresPalette.success)
+                            Spacer()
+                            Button("Remove", role: .destructive) { proofVideoBase64 = ""; selectedVideo = nil }
+                                .font(.footnote)
+                        }
+                        .font(.footnote)
+                    } else {
+                        Text("A few seconds of your workout makes the achievement feed more fun. Kept short and small.")
+                            .font(.footnote)
+                            .foregroundStyle(AresPalette.secondaryLabel)
+                    }
+                }
+
                 if let localError {
                     Section {
                         Text(AresL10n.tr(localError)).foregroundStyle(AresPalette.destructive)
@@ -1265,6 +1375,20 @@ struct AchievementSubmissionView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
+                }
+            }
+            .task(id: selectedVideo) {
+                guard let selectedVideo else { return }
+                isPreparingVideo = true
+                defer { isPreparingVideo = false }
+                do {
+                    if let movie = try await selectedVideo.loadTransferable(type: PickedMovie.self) {
+                        proofVideoBase64 = try await AresProofVideoMaker.makeBase64(from: movie.url)
+                        localError = nil
+                    }
+                } catch {
+                    proofVideoBase64 = ""
+                    localError = error.localizedDescription
                 }
             }
             .task(id: selectedPhoto) {
@@ -1309,7 +1433,8 @@ struct AchievementSubmissionView: View {
                 description: description,
                 proofData: proofData,
                 aiCheck: check,
-                screenshotValue: screenshotValue
+                screenshotValue: screenshotValue,
+                proofVideoBase64: proofVideoBase64
             ) { success in
                 isSubmitting = false
                 submitStep = ""
@@ -1389,7 +1514,9 @@ struct AchievementSubmissionView: View {
                 verdict: "unchecked",
                 reason: error.localizedDescription,
                 score: AresAchievementAI.localScore(value: value, target: challenge.target),
-                scoreReason: "Estimated from the result and the challenge target."
+                scoreReason: "Estimated from the result and the challenge target.",
+                confidence: 0,
+                confidenceReason: "The AI check did not run."
             )
         }
     }

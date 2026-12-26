@@ -21,6 +21,11 @@ const MAX_TOKENS = 4000;          // largest answer the app may ask for
 const MAX_MESSAGES = 4;
 const MAX_BODY_BYTES = 6 * 1024 * 1024; // room for one food photo
 
+// Sprint 4: Ares Pro is checked on the server too.
+const PRO_PRODUCTS = ["com.ares.pro.monthly", "com.ares.pro.yearly"];
+const BUNDLE_ID = "polytechnic.IndvidualProject-main";
+const FREE_PRO_EMAILS = ["sa9879824@gmail.com", "humoodalkaabi999@gmail.com", "humoodalkaabi4@gmail.com"];
+
 function fail(res, status, message) {
   res.status(status).json({ error: message });
 }
@@ -52,6 +57,32 @@ function cleanMessages(messages) {
     }
   }
   return out;
+}
+
+// Reads the payload of Apple's signed transaction (JWS) sent by the app.
+function decodeTransaction(jws) {
+  if (typeof jws !== "string" || jws.length > 20000) return null;
+  const parts = jws.split(".");
+  if (parts.length !== 3) return null;
+  try {
+    return JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+  } catch (err) {
+    return null;
+  }
+}
+
+// True when the member may use the AI: a free account, or an active Ares Pro
+// subscription for this app that hasn't expired or been refunded.
+// Before the App Store release, add Apple's SignedDataVerifier
+// (@apple/app-store-server-library) to also check Apple's signature.
+function hasActivePro(email, jws) {
+  if (email && FREE_PRO_EMAILS.includes(String(email).toLowerCase())) return true;
+  const t = decodeTransaction(jws);
+  if (!t) return false;
+  if (!PRO_PRODUCTS.includes(t.productId)) return false;
+  if (t.bundleId && t.bundleId !== BUNDLE_ID) return false;
+  if (t.revocationDate) return false;
+  return typeof t.expiresDate === "number" && t.expiresDate > Date.now();
 }
 
 // Counts today's requests for this member. Returns false once over the limit.
@@ -87,10 +118,18 @@ exports.aresAI = onRequest(
     const match = (req.get("Authorization") || "").match(/^Bearer (.+)$/);
     if (!match) return fail(res, 401, "Sign in to use the AI features.");
     let uid;
+    let email;
     try {
-      uid = (await admin.auth().verifyIdToken(match[1])).uid;
+      const decoded = await admin.auth().verifyIdToken(match[1]);
+      uid = decoded.uid;
+      email = decoded.email;
     } catch (err) {
       return fail(res, 401, "Your session expired. Sign in again.");
+    }
+
+    // 1b. Does this member have Ares Pro?
+    if (!hasActivePro(email, (req.body || {}).subscription)) {
+      return fail(res, 403, "This is an Ares Pro feature. Open Profile → Ares Pro to subscribe.");
     }
 
     // 2. Is the request reasonable?

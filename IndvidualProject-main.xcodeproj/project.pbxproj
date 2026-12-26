@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 110;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -16,47 +16,16 @@
 		A1B2C3D4E5F60718293A4B21 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60718293A4B11 /* FirebaseAuth */; };
 		A1B2C3D4E5F60718293A4B22 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60718293A4B12 /* FirebaseCore */; };
 		A1B2C3D4E5F60718293A4B23 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A1B2C3D4E5F60718293A4B13 /* FirebaseFirestore */; };
-		B7A1C2D3E4F5061728394A10 /* AresWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B7A1C2D3E4F5061728394A01 /* AresWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		B7A1C2D3E4F5061728394A12 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = D4C78AD6306FE77800AB8484 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B7A1C2D3E4F5061728394A03;
-			remoteInfo = AresWidgetExtension;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		B7A1C2D3E4F5061728394A11 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				B7A1C2D3E4F5061728394A10 /* AresWidgetExtension.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		D4C78ADE306FE77800AB8484 /* IndvidualProject-main.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "IndvidualProject-main.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		B7A1C2D3E4F5061728394A01 /* AresWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = AresWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D4C78AE0306FE77800AB8484 /* IndvidualProject-main */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "IndvidualProject-main";
-			sourceTree = "<group>";
-		};
-		B7A1C2D3E4F5061728394A02 /* AresWidget */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = AresWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -76,11 +45,6 @@
 				A1B2C3D4E5F60718293A4B23 /* FirebaseFirestore in Frameworks */,
 			);
 		};
-		B7A1C2D3E4F5061728394A05 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			files = (
-			);
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -88,7 +52,6 @@
 			isa = PBXGroup;
 			children = (
 				D4C78AE0306FE77800AB8484 /* IndvidualProject-main */,
-				B7A1C2D3E4F5061728394A02 /* AresWidget */,
 				D4C78ADF306FE77800AB8484 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -97,7 +60,6 @@
 			isa = PBXGroup;
 			children = (
 				D4C78ADE306FE77800AB8484 /* IndvidualProject-main.app */,
-				B7A1C2D3E4F5061728394A01 /* AresWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -112,12 +74,8 @@
 				D4C78ADA306FE77800AB8484 /* Sources */,
 				D4C78ADB306FE77800AB8484 /* Frameworks */,
 				D4C78ADC306FE77800AB8484 /* Resources */,
-				B7A1C2D3E4F5061728394A11 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
-			);
-			dependencies = (
-				B7A1C2D3E4F5061728394A13 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D4C78AE0306FE77800AB8484 /* IndvidualProject-main */,
@@ -138,28 +96,6 @@
 			productReference = D4C78ADE306FE77800AB8484 /* IndvidualProject-main.app */;
 			productType = "com.apple.product-type.application";
 		};
-		B7A1C2D3E4F5061728394A03 /* AresWidgetExtension */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = B7A1C2D3E4F5061728394A07 /* Build configuration list for PBXNativeTarget "AresWidgetExtension" */;
-			buildPhases = (
-				B7A1C2D3E4F5061728394A04 /* Sources */,
-				B7A1C2D3E4F5061728394A05 /* Frameworks */,
-				B7A1C2D3E4F5061728394A06 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				B7A1C2D3E4F5061728394A02 /* AresWidget */,
-			);
-			name = AresWidgetExtension;
-			packageProductDependencies = (
-			);
-			productName = AresWidgetExtension;
-			productReference = B7A1C2D3E4F5061728394A01 /* AresWidgetExtension.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -171,9 +107,6 @@
 				LastUpgradeCheck = 2710;
 				TargetAttributes = {
 					D4C78ADD306FE77800AB8484 = {
-						CreatedOnToolsVersion = 27.0;
-					};
-					B7A1C2D3E4F5061728394A03 = {
 						CreatedOnToolsVersion = 27.0;
 					};
 				};
@@ -198,18 +131,12 @@
 			projectRoot = "";
 			targets = (
 				D4C78ADD306FE77800AB8484 /* IndvidualProject-main */,
-				B7A1C2D3E4F5061728394A03 /* AresWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		D4C78ADC306FE77800AB8484 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			files = (
-			);
-		};
-		B7A1C2D3E4F5061728394A06 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
 			);
@@ -222,20 +149,7 @@
 			files = (
 			);
 		};
-		B7A1C2D3E4F5061728394A04 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			files = (
-			);
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		B7A1C2D3E4F5061728394A13 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = B7A1C2D3E4F5061728394A03 /* AresWidgetExtension */;
-			targetProxy = B7A1C2D3E4F5061728394A12 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		D4C78AE7306FE77800AB8484 /* Debug configuration for PBXProject "IndvidualProject-main" */ = {
@@ -369,6 +283,7 @@
 				DEVELOPMENT_TEAM = 4G4482QRRX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Ares;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Camera Coach uses your camera to estimate exercise movement and count repetitions on-device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -404,6 +319,7 @@
 				DEVELOPMENT_TEAM = 4G4482QRRX;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Ares;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Camera Coach uses your camera to estimate exercise movement and count repetitions on-device.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -429,62 +345,6 @@
 			};
 			name = Release;
 		};
-		B7A1C2D3E4F5061728394A08 /* Debug configuration for PBXNativeTarget "AresWidgetExtension" */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = AresWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 4G4482QRRX;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "AresWidget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Ares;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "polytechnic.IndvidualProject-main.AresWidget";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		B7A1C2D3E4F5061728394A09 /* Release configuration for PBXNativeTarget "AresWidgetExtension" */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = AresWidget.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 4G4482QRRX;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "AresWidget-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Ares;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "polytechnic.IndvidualProject-main.AresWidget";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -501,14 +361,6 @@
 			buildConfigurations = (
 				D4C78AEA306FE77800AB8484 /* Debug configuration for PBXNativeTarget "IndvidualProject-main" */,
 				D4C78AEB306FE77800AB8484 /* Release configuration for PBXNativeTarget "IndvidualProject-main" */,
-			);
-			defaultConfigurationName = Release;
-		};
-		B7A1C2D3E4F5061728394A07 /* Build configuration list for PBXNativeTarget "AresWidgetExtension" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B7A1C2D3E4F5061728394A08 /* Debug configuration for PBXNativeTarget "AresWidgetExtension" */,
-				B7A1C2D3E4F5061728394A09 /* Release configuration for PBXNativeTarget "AresWidgetExtension" */,
 			);
 			defaultConfigurationName = Release;
 		};

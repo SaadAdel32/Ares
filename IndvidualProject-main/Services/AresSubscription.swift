@@ -25,12 +25,14 @@ final class AresSubscriptionStore: ObservableObject {
     @Published private(set) var activeProductID: String?
     @Published private(set) var renewalDate: Date?
     @Published private(set) var willRenew = true
+    /// The active subscription's signed transaction (JWS), sent to the AI server.
+    private(set) var signedTransaction: String?
 
     private var updatesTask: Task<Void, Never>?
     private var authHandle: AuthStateDidChangeListenerHandle?
 
     /// Accounts that get every Pro feature for free (lowercase emails).
-    static let complimentaryEmails: Set<String> = ["sa9879824@gmail.com"]
+    static let complimentaryEmails: Set<String> = ["sa9879824@gmail.com", "humoodalkaabi999@gmail.com", "humoodalkaabi4@gmail.com"]
 
     /// True when the signed-in account is on the free list.
     @Published private(set) var isComplimentary = false
@@ -69,6 +71,7 @@ final class AresSubscriptionStore: ObservableObject {
     func refresh() async {
         var activeProduct: String?
         var latestExpiry: Date?
+        var latestJWS: String?
         let now = Date()
 
         for await result in StoreKit.Transaction.currentEntitlements {
@@ -82,7 +85,9 @@ final class AresSubscriptionStore: ObservableObject {
             if let current = latestExpiry, current >= expiry { continue }
             latestExpiry = expiry
             activeProduct = transaction.productID
+            latestJWS = result.jwsRepresentation
         }
+        signedTransaction = latestJWS
 
         activeProductID = activeProduct
         renewalDate = latestExpiry == Date.distantFuture ? nil : latestExpiry
