@@ -715,9 +715,6 @@ struct AchievementsView: View {
             .buttonStyle(.plain)
         }
 
-        // Sprint 3 (Tariq, with Humood): personal step badges from Apple Health.
-        AresStepBadgesSection()
-
         if rankedEntries.isEmpty {
             ContentUnavailableView(
                 "No verified achievements yet",
@@ -1178,21 +1175,17 @@ struct AchievementSubmissionView: View {
     @State private var screenshotValue: Double?
     @State private var isReadingScreenshot = false
     @State private var submitStep = ""
-    // Sprint 3 (Tariq): fill the result in from Apple Health.
-    @ObservedObject private var health = AresHealthManager.shared
-    @State private var isFillingFromHealth = false
-    @State private var healthNote: String?
-
-    /// Challenges Apple Health can measure: steps, distance and workouts.
-    private var canFillFromHealth: Bool {
-        health.state == .connected && [.walk30, .steps100k, .workouts12].contains(challenge)
-    }
 
     /// Sprint 2: Challenge Progress opens this form with its challenge and progress filled in.
-    init(store: MonthlyAchievementStore, initialChallenge: MonthlyChallengeOption = .walk30, initialResult: Double? = nil) {
+    /// Sprint 4 (AI Coach): a personal best shared from a progress chart also fills in
+    /// the description and attaches the personal-best card as the proof image.
+    init(store: MonthlyAchievementStore, initialChallenge: MonthlyChallengeOption = .walk30, initialResult: Double? = nil,
+         initialDescription: String = "", initialProofImage: UIImage? = nil) {
         _store = ObservedObject(wrappedValue: store)
         _challenge = State(initialValue: initialChallenge)
         _resultValue = State(initialValue: initialResult.map { plainNumber($0) } ?? initialChallenge.suggestedAmount)
+        _description = State(initialValue: initialDescription)
+        _proofImage = State(initialValue: initialProofImage)
     }
 
     /// True when the typed result is more than 10% away from the number read from the screenshot.
@@ -1224,27 +1217,6 @@ struct AchievementSubmissionView: View {
 
                     TextField("Describe what you achieved", text: $description, axis: .vertical)
                         .lineLimit(3...6)
-                }
-
-                if canFillFromHealth {
-                    Section {
-                        Button {
-                            Task { await fillFromHealth() }
-                        } label: {
-                            HStack {
-                                Label("Fill in from Apple Health", systemImage: "heart.fill")
-                                Spacer()
-                                if isFillingFromHealth { ProgressView() }
-                            }
-                        }
-                        .disabled(isFillingFromHealth)
-                        if let healthNote {
-                            Text(healthNote)
-                                .font(.footnote)
-                        }
-                    } footer: {
-                        Text("This month's total. A proof photo is still required.")
-                    }
                 }
 
                 Section("Proof required") {
@@ -1309,27 +1281,6 @@ struct AchievementSubmissionView: View {
                 }
             }
         }
-    }
-
-    /// Sprint 3: puts this month's Apple Health total into the result field.
-    private func fillFromHealth() async {
-        isFillingFromHealth = true
-        defer { isFillingFromHealth = false }
-        guard let totals = await health.monthToDateTotals() else {
-            healthNote = AresL10n.tr("Apple Health isn't connected, so there's nothing to fill in.")
-            return
-        }
-        switch challenge {
-        case .steps100k:
-            resultValue = String(totals.steps)
-        case .walk30:
-            resultValue = String(format: "%.1f", totals.distanceKm)
-        case .workouts12:
-            resultValue = String(totals.workouts)
-        default:
-            return
-        }
-        healthNote = AresL10n.tr("Filled in. Check it before submitting.")
     }
 
     private func submit() {

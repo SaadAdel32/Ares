@@ -169,6 +169,14 @@ struct CoachExerciseProgressRow: View {
 
 struct CoachExerciseProgressView: View {
     let progress: CoachExerciseProgress
+    @ObservedObject private var coach = CoachStore.shared
+    /// Sprint 4: the personal best being shared.
+    @State private var sharing: CoachPersonalBestProof?
+
+    /// True when every session fell on the same day, so the axis shows times.
+    private var allSameDay: Bool {
+        Set(progress.points.map { Calendar.current.startOfDay(for: $0.date) }).count <= 1
+    }
 
     var body: some View {
         List {
@@ -195,11 +203,13 @@ struct CoachExerciseProgressView: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
             }
 
+            shareSection
+
             Section("Sessions") {
                 ForEach(progress.points.reversed()) { point in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(point.date.formatted(date: .abbreviated, time: .omitted))
+                            Text(point.date.formatted(date: .abbreviated, time: allSameDay ? .shortened : .omitted))
                                 .font(.subheadline)
                             Text(point.summary)
                                 .font(.caption).foregroundStyle(AresPalette.secondaryLabel)
@@ -212,8 +222,21 @@ struct CoachExerciseProgressView: View {
                                 .accessibilityLabel("Personal best")
                         }
                     }
+                    .swipeActions(edge: .trailing) {
+                        if let proof = proof(for: point.sessionID) {
+                            Button {
+                                sharing = proof
+                            } label: {
+                                Label("Share", systemImage: "square.and.arrow.up")
+                            }
+                            .tint(AresPalette.accent)
+                        }
+                    }
                 }
             }
+        }
+        .sheet(item: $sharing) { proof in
+            CoachPersonalBestShareView(proof: proof, points: progress.points)
         }
         .navigationTitle(progress.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -221,6 +244,47 @@ struct CoachExerciseProgressView: View {
         .background(AresPalette.background.ignoresSafeArea())
         .foregroundStyle(AresPalette.label)
         .tint(AresPalette.accent)
+    }
+
+    // MARK: Sprint 4 – share a personal best
+
+    @ViewBuilder
+    private var shareSection: some View {
+        if let best = CoachPersonalBestShare.bestSessionID(in: progress), let proof = proof(for: best) {
+            Section {
+                Button {
+                    sharing = proof
+                } label: {
+                    HStack {
+                        Label("Share personal best", systemImage: "trophy")
+                        Spacer()
+                        Text(CoachPersonalBestShare.valueText(proof))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AresPalette.secondaryLabel)
+                            .monospacedDigit()
+                    }
+                }
+            } footer: {
+                Text("Submit it as proof for the \"Set a personal record\" challenge, or post it to Community. Swipe a starred session to share that one instead.")
+            }
+        } else if progress.points.count >= 1 {
+            Section {
+                Label("Beat your first session to set a personal best you can share.", systemImage: "trophy")
+                    .font(.footnote)
+                    .foregroundStyle(AresPalette.secondaryLabel)
+            }
+        }
+    }
+
+    /// The proof for a session, with its camera-checked sets counted from the
+    /// saved workout. Nil when that session isn't a personal best.
+    private func proof(for sessionID: UUID) -> CoachPersonalBestProof? {
+        let key = CoachMath.key(progress.name)
+        let sets = coach.sessions.first(where: { $0.id == sessionID })?.sets
+            .filter { CoachMath.key($0.exerciseName) == key && $0.reps > 0 } ?? []
+        return CoachPersonalBestShare.proof(for: progress, sessionID: sessionID,
+                                            cameraCheckedSets: sets.filter { $0.cameraVerified == true }.count,
+                                            totalSets: sets.count)
     }
 
     private var chart: some View {
@@ -248,7 +312,8 @@ struct CoachExerciseProgressView: View {
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                AxisValueLabel(format: allSameDay ? Date.FormatStyle.dateTime.hour().minute()
+                                                  : Date.FormatStyle.dateTime.day().month(.abbreviated))
             }
         }
         .frame(height: 220)
