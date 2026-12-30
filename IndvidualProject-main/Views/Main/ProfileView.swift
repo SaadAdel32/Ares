@@ -252,6 +252,13 @@ struct ProfileView: View {
                 Label("Edit Profile & Account", systemImage: "person.badge.shield.checkmark")
             }
 
+            // Sprint 4 (Abdulla): change or reset the password while signed in.
+            NavigationLink {
+                AresPasswordSettingsView()
+            } label: {
+                Label(AresAccountL10n.tr("Reset Password"), systemImage: "key.fill")
+            }
+
             if staff.isStaff {
                 HStack {
                     Text("Role")

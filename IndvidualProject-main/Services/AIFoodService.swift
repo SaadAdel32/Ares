@@ -53,8 +53,7 @@ enum AIFoodError: LocalizedError {
 /// Sprint 2 – Saad: estimates calories and macros from a meal description
 /// (AI text food entry) or a meal photo (AI photo food recognition).
 ///
-/// Uses the app's shared OpenRouter connection and the single API key the
-/// member adds in More → AI Settings.
+/// Uses the app's shared AI connection (see AresGemini.swift).
 enum AIFoodService {
 
     private static let systemPrompt = """
@@ -102,16 +101,14 @@ enum AIFoodService {
 
     // MARK: - Request with retries
 
-    /// `openrouter/free` sends each request to a random free model. Some of
-    /// them "think" first and can run out of room before answering, or reply
-    /// with something that isn't JSON. So a failed answer is retried (each
-    /// retry usually lands on a different model) before showing an error.
+    /// The AI can run out of room before answering, or reply with something
+    /// that isn't JSON. So a failed answer is retried before showing an error.
     private static func askForItems(userContent: Any, attempts: Int = 3) async throws -> [AIFoodItem] {
         var lastError: Error = AIFoodError.unreadableReply
 
         for attempt in 1...attempts {
             do {
-                let reply = try await AresOpenRouter.foodCompletion(
+                let reply = try await AresAI.foodCompletion(
                     systemPrompt: systemPrompt,
                     userContent: userContent
                 )
@@ -120,7 +117,7 @@ enum AIFoodService {
                 lastError = error
                 // A wrong key, no credits or rate limiting won't fix itself
                 // by asking again straight away.
-                if case .message(let text) = error, !text.contains("empty response") {
+                if case .message(let text) = error, text != CoachText.t("The AI sent an empty answer. Try again.") {
                     throw error
                 }
             } catch {
@@ -193,9 +190,9 @@ enum AIFoodService {
     }
 }
 
-// MARK: - OpenRouter request for the food AI
+// MARK: - Request for the food AI
 
-extension AresOpenRouter {
+extension AresAI {
 
     /// Sends one food question (text, or text + photo) and returns the
     /// model's answer.
@@ -210,7 +207,6 @@ extension AresOpenRouter {
         userContent: Any,
         timeout: TimeInterval = 90
     ) async throws -> String {
-        // Goes through the Ares backend first (see Services/AresAIBackend.swift).
         let messages: [[String: Any]] = [
             ["role": "system", "content": systemPrompt],
             ["role": "user", "content": userContent]
@@ -218,8 +214,7 @@ extension AresOpenRouter {
         let body: [String: Any] = [
             "messages": messages,
             "max_tokens": 4000,
-            "temperature": 0.2,
-            "reasoning": ["effort": "low"] as [String: String]
+            "temperature": 0.2
         ]
         let data = try await send(body: body, timeout: timeout)
 
@@ -227,7 +222,7 @@ extension AresOpenRouter {
               let choices = root["choices"] as? [[String: Any]],
               let message = choices.first?["message"] as? [String: Any]
         else {
-            throw CoachError.message("OpenRouter returned an empty response. Try again.")
+            throw CoachError.message(CoachText.t("The AI sent an empty answer. Try again."))
         }
 
         // The answer is usually one string, but some models send text parts.
@@ -237,7 +232,7 @@ extension AresOpenRouter {
         }
 
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw CoachError.message("OpenRouter returned an empty response. Try again.")
+            throw CoachError.message(CoachText.t("The AI sent an empty answer. Try again."))
         }
         return text
     }

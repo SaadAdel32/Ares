@@ -121,7 +121,11 @@ enum AresProfileSync {
             "carbsTarget": user.carbsTarget,
             "fatTarget": user.fatTarget,
             "isProfileComplete": user.hasCompletedProfile,
-            "photoBase64": user.profileImageData.map { $0.base64EncodedString() } ?? "",
+            // Sprint 3: with a Cloudinary link, Firestore keeps only the link.
+            "photoURL": user.profilePhotoURL ?? "",
+            "photoBase64": user.profilePhotoURL == nil
+                ? (user.profileImageData.map { $0.base64EncodedString() } ?? "")
+                : "",
             "updatedAt": FieldValue.serverTimestamp()
         ]
         // `username` is never written here: it changes only through
@@ -144,6 +148,7 @@ enum AresProfileSync {
         // Only take measurements from a completed cloud profile, so an empty
         // document never wipes a profile entered on this device.
         guard data["isProfileComplete"] as? Bool == true, let age = (data["age"] as? NSNumber)?.intValue, age > 0 else {
+            if applyCloudinaryPhoto(data, to: user) { return }
             if let photo = data["photoBase64"] as? String, !photo.isEmpty { user.profileImageData = Data(base64Encoded: photo) }
             return
         }
@@ -158,9 +163,28 @@ enum AresProfileSync {
         user.carbsTarget = double("carbsTarget") ?? user.carbsTarget
         user.fatTarget = double("fatTarget") ?? user.fatTarget
         user.isProfileComplete = true
+        if applyCloudinaryPhoto(data, to: user) { return }
         if let photo = data["photoBase64"] as? String {
+            user.profilePhotoURL = nil
             user.profileImageData = photo.isEmpty ? nil : Data(base64Encoded: photo)
         }
+    }
+
+    /// Sprint 3: uses the Cloudinary photo link when the cloud profile has one. A new link
+    /// (for example set on another device) is downloaded once and kept on this device.
+    /// Returns true when a link was found.
+    private static func applyCloudinaryPhoto(_ data: [String: Any], to user: User) -> Bool {
+        guard let link = data["photoURL"] as? String, AresCloudinary.isCloudinaryLink(link) else { return false }
+        guard link != user.profilePhotoURL || user.profileImageData == nil else { return true }
+        user.profilePhotoURL = link
+        Task {
+            guard let url = AresCloudinary.displayURL(for: link, width: 140),
+                  let download = try? await URLSession.shared.data(from: url),
+                  (download.1 as? HTTPURLResponse)?.statusCode == 200,
+                  user.profilePhotoURL == link else { return }
+            user.profileImageData = download.0
+        }
+        return true
     }
 
     // MARK: - Usernames
@@ -176,7 +200,7 @@ enum AresProfileSync {
     }
 
     static func normalizedUsername(_ raw: String) -> String {
-        raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        raw.aresWithoutHiddenMarks.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             .replacingOccurrences(of: "@", with: "")
     }
 
@@ -304,6 +328,16 @@ enum AresProfileSync {
         }
         saved.documents.prefix(450).forEach { batch.deleteDocument($0.reference) }
         try? await db.collection("weeklySteps").document(uid).delete()
+        try? await reference.collection("private").document("seen").delete()
+        // Steps added to group recaps on this iPhone.
+        for groupID in UserDefaults.standard.stringArray(forKey: "ares.community.recap." + uid) ?? [] {
+            try? await db.collection("groups").document(groupID).collection("recapSteps").document(uid).delete()
+        }
+        // AI Coach plans, workouts, targets and reviews (see CoachCloudSync).
+        for name in ["workoutPlans", "workoutSessions", "aiRecommendations"] {
+            guard let documents = try? await db.collection(name).whereField("userId", isEqualTo: uid).getDocuments().documents else { continue }
+            for document in documents { try? await document.reference.delete() }
+        }
         // Sprint 4: the member's Community activity list and blocked members.
         for name in ["activity", "blockedUsers"] {
             guard let documents = try? await reference.collection(name).getDocuments().documents else { continue }
