@@ -30,6 +30,20 @@ struct AresMoreView: View {
                     }
 
                     NavigationLink {
+                        ActivityHistoryView()
+                            .environmentObject(session)
+                    } label: {
+                        Label("Nutrition History", systemImage: "clock.arrow.circlepath")
+                    }
+
+                    NavigationLink {
+                        WeightProgressView()
+                            .environmentObject(session)
+                    } label: {
+                        Label("Weight Progress", systemImage: "scalemass")
+                    }
+
+                    NavigationLink {
                         AresStepsHistoryView()
                     } label: {
                         Label(AresTrackingL10n.tr("Steps History"), systemImage: "figure.walk")
