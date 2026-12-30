@@ -190,27 +190,13 @@ struct ConnectAppleHealthView: View {
                 }
                 .padding(.top, 12)
 
-                // Step 1 – how much history (Ares's own choice, required).
+                // iOS asks what to share, and how much of it, on its own screen.
                 HealthCard {
-                    Text("Step 1: How much history can Ares read?")
-                        .font(.headline)
-                    Text("You can change this later.")
-                        .font(.subheadline)
-                    ForEach(AresHealthHistoryAccess.allCases) { option in
-                        historyOption(option)
-                    }
-                }
-
-                // Step 2 – which data (the iOS Health permission sheet).
-                HealthCard {
-                    Text("Step 2: Choose which data to share")
+                    Text("What Ares reads")
                         .font(.headline)
                     Text("iOS asks next. Turn on only what you want to share.")
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("Ares asks to read:")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.top, 4)
                     HealthInfoRow(symbol: "figure.walk", color: AresPalette.accent,
                                   title: "Steps", detail: "Daily count and 7-day trend.")
                     HealthInfoRow(symbol: "flame.fill", color: HealthStyle.energy,
@@ -251,50 +237,10 @@ struct ConnectAppleHealthView: View {
                 .controlSize(.large)
                 .tint(AresPalette.accent)
                 .foregroundStyle(AresPalette.onAccent)
-                .disabled(health.isRequestingAccess || health.historyAccess == nil)
-
-                if health.historyAccess == nil {
-                    Text("Choose one to continue.")
-                        .font(.caption)
-                        .multilineTextAlignment(.center)
-                }
+                .disabled(health.isRequestingAccess)
             }
             .padding()
         }
-    }
-
-    /// One selectable row (radio-button style, at least 44 pt tall).
-    private func historyOption(_ option: AresHealthHistoryAccess) -> some View {
-        let selected = health.historyAccess == option
-        return Button {
-            health.historyAccess = option
-        } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: option.symbol)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(AresPalette.accent)
-                    .frame(width: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(AresL10n.tr(option.title))
-                        .font(.subheadline.weight(.semibold))
-                    Text(AresL10n.tr(option.detail))
-                        .font(.caption)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(selected ? AresPalette.accent : AresPalette.label)
-            }
-            .foregroundStyle(AresPalette.label)
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(selected ? AresPalette.accent.opacity(0.15) : AresPalette.cardInset,
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }
 
@@ -336,7 +282,6 @@ struct HealthActivitySummaryView: View {
                     goalCard
                     reminderCard
                     homeCardSettings
-                    historyCard
                     dataSourcesCard
                     shareCard(summary)
                 } else if health.isLoading {
@@ -350,12 +295,6 @@ struct HealthActivitySummaryView: View {
             .padding()
         }
         .refreshable { await health.refresh(force: true) }
-        // History window changed: "All" may no longer be allowed, and cached days are stale.
-        .onChange(of: health.historyAccess) { _, _ in
-            periodActivity = [:]
-            weekly = nil
-            if !health.availableSharePeriods.contains(sharePeriod) { sharePeriod = .month }
-        }
         // New Health data: reload the chosen sharing period so the preview stays current.
         .onChange(of: health.summary?.updatedAt) { _, _ in
             periodActivity = [:]
@@ -378,7 +317,7 @@ struct HealthActivitySummaryView: View {
             }
         }
         .sheet(item: $shareDraft) { draft in
-            AresShareToCommunityView(draft: draft.text)
+            AresShareToCommunityView(draft: "", healthStats: draft.stats)
         }
         .sheet(isPresented: $showingHomeCardEditor) {
             AresHomeMetricsEditor()
@@ -743,68 +682,39 @@ struct HealthActivitySummaryView: View {
         }
     }
 
-    /// The history window chosen on the Connect screen, changeable here.
-    private var historyCard: some View {
-        HealthCard {
-            Text("Health history Ares can read")
-                .font(.headline)
-            Text(AresL10n.tr((health.historyAccess ?? .last30Days).detail))
-                .font(.caption)
-                .fixedSize(horizontal: false, vertical: true)
-            Picker("Health history Ares can read", selection: Binding(
-                get: { health.historyAccess ?? .last30Days },
-                set: { health.historyAccess = $0 }
-            )) {
-                ForEach(AresHealthHistoryAccess.allCases) { option in
-                    Text(AresL10n.tr(option.title)).tag(option)
-                }
-            }
-            .pickerStyle(.segmented)
-        }
-    }
-
     /// Share to Community: the member first picks today, 7 days, 30 days or all
     /// of their activity, sees exactly what will be posted, then shares it.
     private func shareCard(_ summary: AresHealthSummary) -> some View {
-        let draft = currentShareDraft(summary)
+        let stats = currentShareStats(summary)
 
         return HealthCard {
             Label("Share to Community", systemImage: "square.and.arrow.up")
                 .font(.headline)
-            Text("Pick a period. You can edit the post before publishing.")
+            Text("Pick a period, then add a description.")
                 .font(.subheadline)
                 .foregroundStyle(AresPalette.label)
                 .fixedSize(horizontal: false, vertical: true)
 
             Picker("Activity to share", selection: $sharePeriod) {
-                ForEach(health.availableSharePeriods) { period in
+                ForEach(AresSharePeriod.allCases) { period in
                     Text(AresL10n.tr(period.pickerTitle)).tag(period)
                 }
             }
             .pickerStyle(.segmented)
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Preview")
-                    .font(.caption.weight(.semibold))
-                if let draft {
-                    Text(draft)
-                        .font(.footnote)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text("Loading activity…").font(.footnote)
-                    }
+            Text("Preview")
+                .font(.caption.weight(.semibold))
+            if let stats {
+                CommunityHealthStatsCard(stats: stats)
+            } else {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Loading activity…").font(.footnote)
                 }
             }
-            .foregroundStyle(AresPalette.label)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AresPalette.cardInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .accessibilityElement(children: .combine)
 
             Button {
-                if let draft { shareDraft = HealthShareDraft(text: draft) }
+                if let stats { shareDraft = HealthShareDraft(stats: stats) }
             } label: {
                 Label(AresL10n.tr(sharePeriod.buttonTitle), systemImage: "square.and.arrow.up")
                     .fontWeight(.semibold)
@@ -814,22 +724,29 @@ struct HealthActivitySummaryView: View {
             .controlSize(.large)
             .tint(AresPalette.accent)
             .foregroundStyle(AresPalette.onAccent)
-            .disabled(draft == nil)
+            .disabled(stats == nil)
         }
         .task(id: sharePeriod) { await loadSharePeriodIfNeeded() }
     }
 
-    private func currentShareDraft(_ summary: AresHealthSummary) -> String? {
-        let streak = AresActivityMath.streak(in: summary.week, goal: health.stepGoal)
-        if sharePeriod == .today {
-            return AresActivityMath.shareDraft(for: summary.today, goal: health.stepGoal, streak: streak)
+    /// The numbers that will be posted, or nil while they are loading.
+    private func currentShareStats(_ summary: AresHealthSummary) -> CommunityHealthStats? {
+        let goal = health.stepGoal
+        let streak = AresActivityMath.streak(in: summary.week, goal: goal)
+        switch sharePeriod {
+        case .today:
+            return CommunityHealthStats(period: .today, days: [summary.today], workouts: 0, goal: goal, streak: streak)
+        case .week:
+            // With the change from the week before.
+            return weekly.map {
+                CommunityHealthStats(period: .week, days: $0.days, workouts: $0.workouts, goal: goal,
+                                     streak: streak, change: $0.stepChangePercent)
+            }
+        case .month, .allTime:
+            return periodActivity[sharePeriod].map {
+                CommunityHealthStats(period: sharePeriod, days: $0.days, workouts: $0.workouts, goal: goal, streak: 0)
+            }
         }
-        // Sprint 4: 7 days shares the weekly summary, with the change from the week before.
-        if sharePeriod == .week {
-            return weekly.map { AresActivityMath.weeklyShareDraft($0, goal: health.stepGoal) }
-        }
-        guard let activity = periodActivity[sharePeriod] else { return nil }
-        return AresActivityMath.periodShareDraft(activity, goal: health.stepGoal, streak: streak)
     }
 
     private func loadSharePeriodIfNeeded() async {
@@ -858,7 +775,7 @@ struct HealthActivitySummaryView: View {
 
 private struct HealthShareDraft: Identifiable {
     let id = UUID()
-    let text: String
+    let stats: CommunityHealthStats
 }
 
 // MARK: - Home dashboard card

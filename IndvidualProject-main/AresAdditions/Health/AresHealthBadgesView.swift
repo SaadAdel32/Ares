@@ -36,7 +36,7 @@ struct AresStepBadgesSection: View {
             }
         }
         // Reload when the tab opens, the goal changes or new Health data arrives.
-        .task(id: "\(health.state == .connected)|\(health.stepGoal)|\(health.historyAccess?.rawValue ?? "-")") {
+        .task(id: "\(health.state == .connected)|\(health.stepGoal)") {
             if health.state == .connected {
                 await health.refreshBadges()
             }

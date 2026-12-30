@@ -62,6 +62,11 @@ struct AresModerationCenterView: View {
                     } label: {
                         Label("Fitness groups", systemImage: "person.3")
                     }
+                    NavigationLink {
+                        AresProCodesAdminView()
+                    } label: {
+                        Label("Promo & discount codes", systemImage: "ticket")
+                    }
                 } header: {
                     Text("Admin")
                 }
@@ -482,7 +487,7 @@ private struct AddStaffSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Email or user ID", text: $query)
+                    TextField("Email or user ID", text: $query.aresClean)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .keyboardType(.emailAddress)

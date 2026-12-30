@@ -12,6 +12,14 @@
 		<string>LaunchBackground</string>
 	</dict>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Ares reads your steps, active energy, exercise minutes, distance and workouts so it can show your daily activity on the Home dashboard. Your Health data stays on your iPhone.</string>
+	<string>Ares reads your steps, active energy, exercise minutes, distance and workouts so it can show your daily activity on the Home dashboard. Your Health data stays on your iPhone unless you choose to share it, for example in a post or a group challenge.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>polytechnic.IndvidualProject-main.community</string>
+	</array>
 </dict>
 </plist>

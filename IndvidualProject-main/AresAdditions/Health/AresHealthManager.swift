@@ -58,7 +58,6 @@ final class AresHealthManager: ObservableObject {
     private enum Keys {
         static let connected = "ares.health.connected"
         static let stepGoal = "ares.health.stepGoal"
-        static let history = "ares.health.history"
         static let homeMetrics = "ares.health.homeMetrics"
         static let earnedBadges = "ares.health.earnedBadges"
     }
@@ -96,29 +95,9 @@ final class AresHealthManager: ObservableObject {
         HKObjectType.workoutType()
     ]
 
-    /// How far back Ares may read, chosen on the Connect screen. Nil until the
-    /// member chooses; connecting is not possible without a choice.
-    @Published var historyAccess: AresHealthHistoryAccess? {
-        didSet {
-            UserDefaults.standard.set(historyAccess?.rawValue, forKey: Keys.history)
-            if oldValue != historyAccess, state == .connected {
-                Task { await refresh(force: true) }
-            }
-        }
-    }
-
-    /// Share choices allowed by the history setting ("All" only with full history).
-    var availableSharePeriods: [AresSharePeriod] {
-        AresActivityMath.sharePeriods(for: historyAccess)
-    }
-
     /// The earliest date Ares may read from Apple Health right now.
-    private func readStart(store: HKHealthStore, now: Date) -> Date {
-        AresActivityMath.readStart(
-            for: historyAccess ?? .last30Days,
-            now: now,
-            earliest: store.earliestPermittedSampleDate()
-        )
+    private func readStart(store: HKHealthStore) -> Date {
+        Calendar.current.startOfDay(for: store.earliestPermittedSampleDate())
     }
 
     private let store: HKHealthStore?
@@ -153,8 +132,6 @@ final class AresHealthManager: ObservableObject {
         }
 
         // Loaded last: every stored property must be set before this assignment.
-        historyAccess = UserDefaults.standard.string(forKey: Keys.history)
-            .flatMap(AresHealthHistoryAccess.init(rawValue:))
         homeMetrics = AresHomeMetric.decode(UserDefaults.standard.string(forKey: Keys.homeMetrics))
 
         // Start observing as soon as Ares launches, including when iOS wakes it
@@ -172,10 +149,6 @@ final class AresHealthManager: ObservableObject {
     func connect() async {
         guard let store else {
             state = .unavailable
-            return
-        }
-        guard historyAccess != nil else {
-            errorMessage = AresL10n.tr("Choose how much Health history Ares can read first.")
             return
         }
         isRequestingAccess = true
@@ -219,8 +192,6 @@ final class AresHealthManager: ObservableObject {
         badgeProgress = []
         dataSources = []
         UserDefaults.standard.set(false, forKey: Keys.connected)
-        // The member chooses the history window again next time they connect.
-        historyAccess = nil
         permissionNotice = nil
         summary = nil
         lastRefresh = nil
@@ -265,7 +236,7 @@ final class AresHealthManager: ObservableObject {
         let exercise = await dailySums(.appleExerciseTime, unit: .minute(), from: weekStart, to: now, store: store)
         let distance = await dailySums(.distanceWalkingRunning, unit: .meterUnit(with: .kilo), from: weekStart, to: now, store: store)
         let workouts = await recentWorkouts(since: weekStart, store: store)
-        let restingHR = await latestRestingHeartRate(since: readStart(store: store, now: now), store: store)
+        let restingHR = await latestRestingHeartRate(since: readStart(store: store), store: store)
         let sources = await sourceNames(since: weekStart, store: store)
 
         guard !Task.isCancelled, state == .connected else { return }
@@ -307,7 +278,7 @@ final class AresHealthManager: ObservableObject {
     /// Nil when Apple Health isn't connected.
     func steps(from start: Date, to end: Date) async -> Int? {
         guard state == .connected, let store else { return nil }
-        let from = max(Calendar.current.startOfDay(for: start), readStart(store: store, now: Date()))
+        let from = max(Calendar.current.startOfDay(for: start), readStart(store: store))
         guard from < end else { return 0 }
         let days = await dailySums(.stepCount, unit: .count(), from: from, to: end, store: store)
         return Int(days.values.reduce(0, +).rounded())
@@ -339,7 +310,7 @@ final class AresHealthManager: ObservableObject {
         let startOfToday = calendar.startOfDay(for: now)
         guard let weekStart = calendar.date(byAdding: .day, value: -6, to: startOfToday),
               let previousStart = calendar.date(byAdding: .day, value: -13, to: startOfToday) else { return nil }
-        let allowedStart = readStart(store: store, now: now)
+        let allowedStart = readStart(store: store)
         let start = max(previousStart, allowedStart)
 
         let steps = await dailySums(.stepCount, unit: .count(), from: start, to: now, store: store)
@@ -532,7 +503,7 @@ final class AresHealthManager: ObservableObject {
 
     /// Recomputes badge progress from the member's step history (the last 30
     /// days, or everything if they allowed all of their history). Badges stay
-    /// earned once reached, even after those days leave the history window.
+    /// earned once reached, even if those days can no longer be read.
     func refreshBadges() async {
         guard state == .connected else {
             badgeProgress = []
@@ -541,8 +512,7 @@ final class AresHealthManager: ObservableObject {
         isLoadingBadges = true
         defer { isLoadingBadges = false }
 
-        let period: AresSharePeriod = historyAccess == .all ? .allTime : .month
-        guard let activity = await loadActivity(for: period) else { return }
+        guard let activity = await loadActivity(for: .allTime) else { return }
 
         let earned = savedEarnedBadges()
         let progress = AresBadgeMath.progress(
@@ -572,13 +542,13 @@ final class AresHealthManager: ObservableObject {
 
     /// Steps, distance and workouts so far this calendar month, used to fill in
     /// the Achievements monthly challenge form. Never reads before the
-    /// member's history window.
+    /// date iOS allows.
     func monthToDateTotals() async -> AresMonthTotals? {
         guard state == .connected, let store else { return nil }
         let calendar = Calendar.current
         let now = Date()
         let monthStart = calendar.dateInterval(of: .month, for: now)?.start ?? calendar.startOfDay(for: now)
-        let start = max(monthStart, readStart(store: store, now: now))
+        let start = max(monthStart, readStart(store: store))
 
         let steps = await dailySums(.stepCount, unit: .count(), from: start, to: now, store: store)
         let distance = await dailySums(.distanceWalkingRunning, unit: .meterUnit(with: .kilo), from: start, to: now, store: store)
@@ -608,10 +578,10 @@ final class AresHealthManager: ObservableObject {
         case .month:
             start = calendar.date(byAdding: .day, value: -29, to: startOfToday) ?? startOfToday
         case .allTime:
-            start = readStart(store: store, now: now)
+            start = readStart(store: store)
         }
-        // Never read before the history window the member allowed.
-        start = max(start, readStart(store: store, now: now))
+        // Never read before the date iOS allows.
+        start = max(start, readStart(store: store))
 
         let steps = await dailySums(.stepCount, unit: .count(), from: start, to: now, store: store)
         let energy = await dailySums(.activeEnergyBurned, unit: .kilocalorie(), from: start, to: now, store: store)
@@ -621,6 +591,11 @@ final class AresHealthManager: ObservableObject {
 
         var days: [AresDailyActivity] = []
         var date = start
+        if period == .allTime {
+            // Begin at the first day with data, so years of empty days aren't built.
+            let first = [steps, energy, exercise, distance].compactMap { $0.keys.min() }.min()
+            date = max(start, first ?? startOfToday)
+        }
         while date <= startOfToday {
             days.append(AresDailyActivity(
                 date: date,
@@ -857,23 +832,13 @@ final class AresNotificationDelegate: NSObject, UNUserNotificationCenterDelegate
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        let isCommunity = response.notification.request.identifier.hasPrefix("community_")
+        let request = response.notification.request
+        let identifier = request.identifier
+        let kind = request.content.userInfo["kind"] as? String
+        let postID = request.content.userInfo["postID"] as? String
         Task { @MainActor in
-            if isCommunity {
-                AresRouter.shared.showingCommunityActivity = true
-            } else {
-                AresRouter.shared.showingSteps = true
-            }
+            AresRouter.shared.destination = AresRouter.destination(identifier: identifier, kind: kind, postID: postID)
         }
         completionHandler()
     }
-}
-
-/// Screens that are opened from outside the app: a tapped notification or widget.
-@MainActor
-final class AresRouter: ObservableObject {
-    static let shared = AresRouter()
-
-    @Published var showingCommunityActivity = false
-    @Published var showingSteps = false
 }

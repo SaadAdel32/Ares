@@ -59,35 +59,6 @@ nonisolated struct AresHealthSummary: Equatable, Sendable {
 
 // MARK: - How much Health history Ares may read
 
-/// Chosen on the Connect Apple Health screen before the iOS permission sheet.
-/// Ares never reads Health data from before this window.
-nonisolated enum AresHealthHistoryAccess: String, CaseIterable, Identifiable, Sendable {
-    case last30Days, all
-
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .last30Days: return "Last 30 days"
-        case .all: return "All of my history"
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .last30Days: return "Only the past 30 days. Older data stays private."
-        case .all: return "Everything, for all-time totals."
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .last30Days: return "calendar"
-        case .all: return "clock.arrow.circlepath"
-        }
-    }
-}
-
 // MARK: - Sharing to Community
 
 /// How much activity a member chooses to share.
@@ -141,30 +112,6 @@ nonisolated enum AresActivityMath {
     static let defaultStepGoal = 8_000
     static let stepGoalRange = 2_000...30_000
     static let stepGoalStep = 500
-
-    /// The earliest date Ares may read, given the member's history choice.
-    /// `earliest` is the oldest date HealthKit allows any app to read.
-    static func readStart(
-        for access: AresHealthHistoryAccess,
-        now: Date,
-        earliest: Date,
-        calendar: Calendar = .current
-    ) -> Date {
-        let earliestDay = calendar.startOfDay(for: earliest)
-        switch access {
-        case .all:
-            return earliestDay
-        case .last30Days:
-            let today = calendar.startOfDay(for: now)
-            let start = calendar.date(byAdding: .day, value: -29, to: today) ?? today
-            return max(start, earliestDay)
-        }
-    }
-
-    /// The share choices that fit inside the history the member allowed.
-    static func sharePeriods(for access: AresHealthHistoryAccess?) -> [AresSharePeriod] {
-        access == .all ? AresSharePeriod.allCases : [.today, .week, .month]
-    }
 
     /// Progress from 0 to 1. Returns 0 for a missing or non-positive goal.
     static func progress(_ value: Double, goal: Double) -> Double {

@@ -2,6 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ of %@ steps today" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -12,6 +13,7 @@
       }
     },
     "%@ to go" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -22,6 +24,7 @@
       }
     },
     "%@-day streak" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -32,6 +35,7 @@
       }
     },
     "Ares Steps" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -42,6 +46,7 @@
       }
     },
     "Connect Apple Health in Ares to see your steps." : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -52,6 +57,7 @@
       }
     },
     "Goal reached" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -62,6 +68,7 @@
       }
     },
     "Goal: %@ steps" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -72,6 +79,7 @@
       }
     },
     "steps" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -82,6 +90,7 @@
       }
     },
     "Today's steps" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -92,6 +101,7 @@
       }
     },
     "Today's steps and your daily step goal." : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -102,6 +112,7 @@
       }
     },
     "%@ steps" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -112,6 +123,7 @@
       }
     },
     "Open Ares" : {
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
