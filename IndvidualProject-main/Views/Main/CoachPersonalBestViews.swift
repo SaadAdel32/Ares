@@ -30,7 +30,7 @@ struct CoachPersonalBestCard: View {
                 Spacer()
                 Text(dateText).font(.caption).foregroundStyle(soft)
             }
-            Text(proof.exercise)
+            Text(CoachText.t(proof.exercise))
                 .font(.title2.bold())
                 .foregroundStyle(ink)
                 .lineLimit(2)
@@ -45,7 +45,7 @@ struct CoachPersonalBestCard: View {
                         .foregroundStyle(accent)
                 }
             }
-            Text(proof.isBodyweight ? "Best set" : "Estimated one-rep max")
+            Text(CoachText.t(proof.isBodyweight ? "Best set" : "Estimated one-rep max"))
                 .font(.subheadline)
                 .foregroundStyle(soft)
 
@@ -75,9 +75,11 @@ struct CoachPersonalBestCard: View {
             .frame(height: 140)
 
             VStack(alignment: .leading, spacing: 6) {
-                Label(proof.summary, systemImage: "dumbbell.fill")
+                Label(CoachText.summary(proof.summary), systemImage: "dumbbell.fill")
                 if let previous = proof.previousBest {
-                    Label("Previous best \(CoachPersonalBestShare.number(previous)) \(proof.unit)",
+                    Label(CoachText.t("Previous best %@", proof.isBodyweight
+                                      ? CoachText.t("%@ reps", CoachPersonalBestShare.number(previous))
+                                      : CoachText.kg(previous)),
                           systemImage: "arrow.up.right")
                 }
                 Label(CoachPersonalBestShare.cameraLine(proof),
@@ -97,6 +99,7 @@ struct CoachPersonalBestCard: View {
                            startPoint: .topLeading, endPoint: .bottomTrailing)
         )
         .environment(\.colorScheme, .dark)
+        .environment(\.layoutDirection, CoachText.isRightToLeft ? .rightToLeft : .leftToRight)
     }
 }
 
@@ -131,7 +134,7 @@ struct CoachPersonalBestShareView: View {
     @State private var submitting = false
     @State private var posting = false
 
-    private var dateText: String { proof.date.formatted(date: .abbreviated, time: .omitted) }
+    private var dateText: String { CoachText.date(proof.date) }
     private var card: CoachPersonalBestCard { CoachPersonalBestCard(proof: proof, points: points, dateText: dateText) }
 
     var body: some View {
@@ -163,7 +166,7 @@ struct CoachPersonalBestShareView: View {
                     }
                     .disabled(image == nil)
 
-                    Text("Submitting enters the \"Set a personal record\" monthly challenge. Moderators review it with the AI proof check, as with any submission. You can edit the text before sending.")
+                    Text("You can edit before sending.")
                         .font(.footnote)
                         .foregroundStyle(AresPalette.secondaryLabel)
                         .multilineTextAlignment(.center)

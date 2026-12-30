@@ -83,12 +83,14 @@ nonisolated enum CoachReminderPlanner {
             let name = dayName(forWeekday: weekday, weekdays: settings.weekdays, dayNames: dayNames)
             let position = settings.weekdays.firstIndex(of: weekday) ?? 0
             let count = exerciseCounts.isEmpty ? 0 : exerciseCounts[position % exerciseCounts.count]
-            let title = name.map { "\($0) at \(timeText)" } ?? "Workout at \(timeText)"
+            let title = name.map { CoachText.t("%@ at %@", CoachText.t($0), timeText) }
+                ?? CoachText.t("Workout at %@", timeText)
             let body: String
             if name != nil, count > 0 {
-                body = "Your planned workout for today: \(count) exercise\(count == 1 ? "" : "s"). Open Ares to start."
+                body = count == 1 ? CoachText.t("Today: 1 exercise. Tap to start.")
+                                  : CoachText.t("Today: %@ exercises. Tap to start.", String(count))
             } else {
-                body = "It's a training day. Open Ares to start your workout."
+                body = CoachText.t("Training day. Tap to start.")
             }
             result.append(CoachReminderRequest(identifier: identifierPrefix + "training.\(weekday)",
                                                kind: .training, title: title, body: body,
@@ -117,8 +119,9 @@ nonisolated enum CoachReminderPlanner {
             result.append(CoachReminderRequest(
                 identifier: identifierPrefix + "catchup.\(stamp)",
                 kind: .catchUp,
-                title: name.map { "Missed \($0) yesterday?" } ?? "Missed yesterday's workout?",
-                body: "Catch up today to stay on track with your plan.",
+                title: name.map { CoachText.t("Missed %@ yesterday?", CoachText.t($0)) }
+                    ?? CoachText.t("Missed yesterday's workout?"),
+                body: CoachText.t("Catch up today to stay on track."),
                 weekday: nil, hour: settings.catchUpHour, minute: 0, fireDate: fire))
         }
         return result

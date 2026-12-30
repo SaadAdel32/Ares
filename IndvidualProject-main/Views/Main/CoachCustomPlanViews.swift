@@ -26,8 +26,8 @@ struct CustomPlanBuilderView: View {
         if let existing {
             start = existing
         } else {
-            var fresh = CoachPlan(title: "My plan",
-                                  days: [CoachDay(name: "Day 1", focus: "Full body", exercises: [])],
+            var fresh = CoachPlan(title: CoachText.t("My plan"),
+                                  days: [CoachDay(name: CoachText.t("Day %@", "1"), focus: CoachText.t("Full body"), exercises: [])],
                                   goal: "General fitness", experience: "Beginner", equipment: "Any")
             fresh.isCustom = true
             start = fresh
@@ -48,10 +48,10 @@ struct CustomPlanBuilderView: View {
                 Section {
                     TextField("Plan name", text: $plan.title)
                     if isNew {
-                        Toggle("Make this my active plan", isOn: $activateOnSave)
+                        Toggle("Use this plan now", isOn: $activateOnSave)
                     }
                 } footer: {
-                    Text("\(plan.days.count) of \(CoachPlanRules.maxDays) days")
+                    Text(CoachText.t("%@ of %@ days", String(plan.days.count), String(CoachPlanRules.maxDays)))
                 }
 
                 ForEach(plan.days.indices, id: \.self) { dayIndex in
@@ -60,7 +60,8 @@ struct CustomPlanBuilderView: View {
 
                 Section {
                     Button {
-                        plan.days.append(CoachDay(name: "Day \(plan.days.count + 1)", focus: "Workout", exercises: []))
+                        plan.days.append(CoachDay(name: CoachText.t("Day %@", String(plan.days.count + 1)),
+                                                  focus: CoachText.t("Workout"), exercises: []))
                     } label: {
                         Label("Add day", systemImage: "calendar.badge.plus")
                     }
@@ -75,11 +76,11 @@ struct CustomPlanBuilderView: View {
                                 .foregroundStyle(AresPalette.destructive)
                         }
                     } header: {
-                        Text("Fix before saving")
+                        Text("Fix these first")
                     }
                 }
             }
-            .navigationTitle(isNew ? "New plan" : "Edit plan")
+            .navigationTitle(CoachText.t(isNew ? "New plan" : "Edit plan"))
             .navigationBarTitleDisplayMode(.inline)
             .scrollContentBackground(.hidden)
             .background(AresPalette.background.ignoresSafeArea())
@@ -96,8 +97,8 @@ struct CustomPlanBuilderView: View {
                 }
             }
             .interactiveDismissDisabled(hasChanges)
-            .confirmationDialog("Discard your changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
-                Button("Discard changes", role: .destructive) { dismiss() }
+            .confirmationDialog("Discard changes?", isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("Discard", role: .destructive) { dismiss() }
                 Button("Keep editing", role: .cancel) {}
             }
             .confirmationDialog("Remove this day?",
@@ -108,7 +109,7 @@ struct CustomPlanBuilderView: View {
                 Button("Remove day", role: .destructive) { removeDay(target.index) }
                 Button("Cancel", role: .cancel) {}
             } message: { target in
-                Text("\(dayTitle(target.index)) and its exercises will be removed from the plan.")
+                Text(CoachText.t("%@ and its exercises will be removed.", dayTitle(target.index)))
             }
             .sheet(item: $addingToDay) { target in
                 CoachLibraryAddSheet(alreadyAdded: target.index < plan.days.count
@@ -126,7 +127,7 @@ struct CustomPlanBuilderView: View {
     private func daySection(_ dayIndex: Int) -> some View {
         Section {
             TextField("Day name", text: dayBinding(dayIndex, \.name, fallback: ""))
-            TextField("Focus (e.g. Upper body)", text: dayBinding(dayIndex, \.focus, fallback: ""))
+            TextField("Focus (like Upper body)", text: dayBinding(dayIndex, \.focus, fallback: ""))
             ForEach(plan.days[dayIndex].exercises.indices, id: \.self) { exerciseIndex in
                 NavigationLink {
                     CoachExerciseEditor(exercise: exerciseBinding(dayIndex, exerciseIndex),
@@ -165,7 +166,7 @@ struct CustomPlanBuilderView: View {
         } header: {
             Text(dayTitle(dayIndex))
         } footer: {
-            Text("Tap an exercise to change sets, reps and rest, or to swap it. Swipe to delete; touch and hold to reorder.")
+            Text("Tap to change · swipe to delete · hold to move")
         }
     }
 
@@ -200,8 +201,8 @@ struct CustomPlanBuilderView: View {
                 .frame(width: 36, height: 36)
                 .background(AresPalette.cardInset, in: RoundedRectangle(cornerRadius: 10))
             VStack(alignment: .leading, spacing: 4) {
-                Text(exercise.name.isEmpty ? "Unnamed exercise" : exercise.name).font(.headline)
-                Text("\(exercise.sets) sets · \(exercise.reps) reps · \(exercise.restSeconds)s rest")
+                Text(exercise.name.isEmpty ? CoachText.t("Unnamed exercise") : CoachText.t(exercise.name)).font(.headline)
+                Text(CoachText.t("%@ × %@ · %@s rest", String(exercise.sets), CoachText.t(exercise.reps), String(exercise.restSeconds)))
                     .font(.caption)
                     .foregroundStyle(AresPalette.secondaryLabel)
             }
@@ -210,9 +211,11 @@ struct CustomPlanBuilderView: View {
     }
 
     private func dayTitle(_ index: Int) -> String {
-        guard index < plan.days.count else { return "Day \(index + 1)" }
+        let numbered = CoachText.t("Day %@", String(index + 1))
+        guard index < plan.days.count else { return numbered }
         let name = plan.days[index].name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? "Day \(index + 1)" : "Day \(index + 1) · \(name)"
+        // A default name like "Day 2" isn't repeated ("Day 2 · Day 2").
+        return name.isEmpty || name == numbered ? numbered : CoachText.t("%@ · %@", numbered, CoachText.t(name))
     }
 
     private func moveExercise(day: Int, from index: Int, by offset: Int) {
@@ -246,7 +249,7 @@ struct CustomPlanBuilderView: View {
         for dayIndex in cleaned.days.indices {
             cleaned.days[dayIndex].name = cleaned.days[dayIndex].name.trimmingCharacters(in: .whitespacesAndNewlines)
             let focus = cleaned.days[dayIndex].focus.trimmingCharacters(in: .whitespacesAndNewlines)
-            cleaned.days[dayIndex].focus = focus.isEmpty ? "Workout" : focus
+            cleaned.days[dayIndex].focus = focus.isEmpty ? CoachText.t("Workout") : focus
             for exerciseIndex in cleaned.days[dayIndex].exercises.indices {
                 cleaned.days[dayIndex].exercises[exerciseIndex].name =
                     cleaned.days[dayIndex].exercises[exerciseIndex].name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -290,7 +293,9 @@ struct CoachLibraryAddSheet: View {
             && (equipment == "Any" || item.equipment == equipment)
             && (search.isEmpty
                 || item.name.localizedCaseInsensitiveContains(search)
+                || CoachText.t(item.name).localizedCaseInsensitiveContains(search)
                 || item.muscle.localizedCaseInsensitiveContains(search)
+                || CoachText.t(item.muscle).localizedCaseInsensitiveContains(search)
                 || item.movement.localizedCaseInsensitiveContains(search))
         }
     }
@@ -300,17 +305,17 @@ struct CoachLibraryAddSheet: View {
             List {
                 Section {
                     Picker("Muscle", selection: $muscle) {
-                        ForEach(muscles, id: \.self) { Text(AresL10n.tr($0)).tag($0) }
+                        ForEach(muscles, id: \.self) { Text(CoachText.t($0)).tag($0) }
                     }
                     Picker("Equipment", selection: $equipment) {
-                        ForEach(equipmentOptions, id: \.self) { Text(AresL10n.tr($0)).tag($0) }
+                        ForEach(equipmentOptions, id: \.self) { Text(CoachText.t($0)).tag($0) }
                     }
                 }
 
                 Section("Exercise library") {
                     if results.isEmpty {
-                        ContentUnavailableView("No matching exercises", systemImage: "magnifyingglass",
-                                               description: Text("Try another muscle or equipment filter."))
+                        ContentUnavailableView("No matches", systemImage: "magnifyingglass",
+                                               description: Text("Try another filter."))
                     }
                     ForEach(results) { item in
                         let inDay = CoachPlanRules.dayContains(alreadyAdded, item.name)
@@ -323,8 +328,8 @@ struct CoachLibraryAddSheet: View {
                                     .font(.title3)
                                     .foregroundStyle(inDay ? AresPalette.secondaryLabel : AresPalette.accent)
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(item.name).font(.headline).foregroundStyle(AresPalette.label)
-                                    Text("\(AresL10n.tr(item.muscle)) · \(AresL10n.tr(item.equipment)) · \(AresL10n.tr(item.difficulty))")
+                                    Text(CoachText.t(item.name)).font(.headline).foregroundStyle(AresPalette.label)
+                                    Text(CoachText.t("%@ · %@ · %@", CoachText.t(item.muscle), CoachText.t(item.equipment), CoachText.t(item.difficulty)))
                                         .font(.caption)
                                         .foregroundStyle(AresPalette.secondaryLabel)
                                 }
@@ -334,7 +339,7 @@ struct CoachLibraryAddSheet: View {
                                 } else if ExerciseVideoLibrary.match(for: item.name) != nil {
                                     Image(systemName: "play.rectangle")
                                         .foregroundStyle(AresPalette.secondaryLabel)
-                                        .accessibilityLabel("Has a demonstration video")
+                                        .accessibilityLabel(CoachText.t("Has a video"))
                                 }
                             }
                             .padding(.vertical, 4)
@@ -352,10 +357,10 @@ struct CoachLibraryAddSheet: View {
                 } header: {
                     Text("Not in the library?")
                 } footer: {
-                    Text("Exercises from the library come with demonstration videos and work with the Camera Coach where supported.")
+                    Text("Library exercises come with videos.")
                 }
             }
-            .searchable(text: $search, prompt: "Search exercises or muscles")
+            .searchable(text: $search.aresClean, prompt: "Search exercises or muscles")
             .navigationTitle("Add exercises")
             .navigationBarTitleDisplayMode(.inline)
             .scrollContentBackground(.hidden)
@@ -366,7 +371,7 @@ struct CoachLibraryAddSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(selected.isEmpty ? "Add" : "Add (\(selected.count))") { addSelected() }
+                    Button(selected.isEmpty ? CoachText.t("Add") : CoachText.t("Add (%@)", String(selected.count))) { addSelected() }
                         .fontWeight(.semibold)
                         .disabled(selected.isEmpty)
                 }

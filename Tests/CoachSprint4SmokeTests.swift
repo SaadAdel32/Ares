@@ -4,7 +4,7 @@
 // swiftc IndvidualProject-main/Services/CoachProgressionEngine.swift IndvidualProject-main/Services/CoachRepCounter.swift \
 //   IndvidualProject-main/Services/CoachProgressSeries.swift IndvidualProject-main/Services/CoachPlanRules.swift \
 //   IndvidualProject-main/Services/CoachReminderPlanner.swift IndvidualProject-main/Services/CoachPersonalBestShare.swift \
-//   /tmp/main.swift -o /tmp/sprint4-check && /tmp/sprint4-check
+//   IndvidualProject-main/Services/CoachText.swift /tmp/main.swift -o /tmp/sprint4-check && /tmp/sprint4-check
 import Foundation
 
 var failures = 0
@@ -21,12 +21,25 @@ check(CoachPlanRules.problems(title: "My plan", days: [goodDay]).isEmpty, "valid
 check(CoachPlanRules.problems(title: "   ", days: [goodDay]) == ["Give your plan a name."], "blank name")
 check(CoachPlanRules.problems(title: String(repeating: "a", count: 61), days: [goodDay]).count == 1, "name too long")
 check(CoachPlanRules.problems(title: "P", days: []) == ["Add at least one day."], "no days")
-check(CoachPlanRules.problems(title: "P", days: Array(repeating: goodDay, count: 8)).contains("A weekly plan can have at most 7 days."), "too many days")
+check(CoachPlanRules.problems(title: "P", days: Array(repeating: goodDay, count: 8)).contains("A plan can have up to 7 days."), "too many days")
 check(CoachPlanRules.problems(title: "P", days: [goodDay, CoachPlanDraftDay(name: "Legs", exercises: [])]) == ["Day 2 has no exercises."], "empty day")
 check(CoachPlanRules.problems(title: "P", days: [CoachPlanDraftDay(name: " ", exercises: [ex("Squat")])]) == ["Day 1 needs a name."], "unnamed day")
 let badExercises = CoachPlanRules.problems(title: "P", days: [CoachPlanDraftDay(name: "A", exercises: [ex(""), ex("Row", 0), ex("Curl", 3, " ")])])
-check(badExercises == ["Day 1, exercise 1 needs a name.", "Day 1, exercise 2: sets must be between 1 and 12.", "Curl: add target reps (for example 8-12)."], "exercise problems in order")
+check(badExercises == ["Day 1, exercise 1 needs a name.", "Day 1, exercise 2: sets must be 1 to 12.", "Curl: add reps (like 8-12)."], "exercise problems in order")
 check(CoachPlanRules.problems(title: "P", days: [CoachPlanDraftDay(name: "A", exercises: Array(repeating: ex("Row"), count: 16))]) == ["Day 1 has more than 15 exercises."], "too many exercises")
+
+// Next workout on the AI Coach home: the day after the most recent one done.
+check(CoachPlanRules.nextDayIndex(dayNames: [], recentSessionDayNames: ["Push"]) == nil, "no plan: no next day")
+check(CoachPlanRules.nextDayIndex(dayNames: ["Push", "Pull", "Legs"], recentSessionDayNames: []) == 0, "nothing done yet: day 1")
+check(CoachPlanRules.nextDayIndex(dayNames: ["Push", "Pull", "Legs"], recentSessionDayNames: ["Pull", "Push"]) == 2, "after Pull comes Legs")
+check(CoachPlanRules.nextDayIndex(dayNames: ["Push", "Pull", "Legs"], recentSessionDayNames: ["Legs"]) == 0, "wraps to day 1")
+check(CoachPlanRules.nextDayIndex(dayNames: ["Push", "Pull"], recentSessionDayNames: ["Old day", "Push"]) == 1, "skips days from other plans")
+
+// CoachText fills %@ in order, %1$@ by position and keeps %%.
+check(CoachText.fill("%@ of %@", ["2", "3"]) == "2 of 3", "fill in order")
+check(CoachText.fill("%2$@ then %1$@", ["a", "b"]) == "b then a", "fill by position")
+check(CoachText.fill("up %@%%", ["5"]) == "up 5%", "percent sign")
+check(CoachText.t("Day %@", "4") == "Day 4", "t() falls back to the English key")
 
 var start = CoachPlanRules.defaultPrescription(movement: "Squat", equipment: "Gym")
 check(start.sets == 4 && start.reps == "6-10" && start.restSeconds == 120, "gym compound")

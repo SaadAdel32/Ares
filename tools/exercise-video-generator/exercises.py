@@ -829,6 +829,221 @@ def leg_extension(p, c):
     draw_figure(c, j, hi=('thigh',), behind=behind, front=front)
 
 
+# ======================================================================= more demonstrations (v10)
+
+def lateral_raise(p, c):
+    """Front view: a side view can't show arms lifting out to the sides."""
+    e = ease(p)
+    cx = 480
+    hip_y = STAND_HIP_Y
+    sh_y = hip_y - L['torso']
+    half = 34                                   # half shoulder width
+    a = lerp(8, 86, e)                          # arm angle from hanging down
+    # legs and torso
+    for s in (-1, 1):
+        hip = (cx + s * 16, hip_y)
+        knee = (cx + s * 18, hip_y + L['thigh'])
+        ankle = (cx + s * 19, FLOOR - ANKLE_H)
+        c.capsule(hip, knee, 24, NEAR)
+        c.capsule(knee, ankle, 20, NEAR)
+        c.capsule(ankle, (ankle[0] + s * 10, FLOOR - 3), 11, NEAR)
+    c.capsule((cx, hip_y - 6), (cx, sh_y + 30), 58, NEAR)
+    c.capsule((cx - half + 6, sh_y + 8), (cx + half - 6, sh_y + 8), 30, NEAR)
+    c.capsule((cx, sh_y), (cx, sh_y - L['neck']), 14, NEAR)
+    c.circle((cx, sh_y - L['neck'] - L['head']), L['head'], SKIN_HEAD)
+    # arms: straight with a soft elbow, lifted out to the sides
+    for s in (-1, 1):
+        sh = (cx + s * half, sh_y + 6)
+        r = math.radians(a)
+        elbow = (sh[0] + s * L['uarm'] * math.sin(r), sh[1] + L['uarm'] * math.cos(r))
+        r2 = math.radians(a - 8)
+        wrist = (elbow[0] + s * L['farm'] * math.sin(r2), elbow[1] + L['farm'] * math.cos(r2))
+        c.capsule(sh, elbow, 18, NEAR)
+        c.capsule(elbow, wrist, 15, NEAR)
+        c.circle(sh, 14, ACCENT)
+        c.circle(wrist, 8.5, NEAR)
+        dumbbell(c, wrist)
+
+
+def dumbbell_fly(p, c):
+    e = ease(p)
+    hip = (470, BENCH_TOP - 16)
+    sh = (hip[0] - L['torso'], hip[1])
+    top = (sh[0] + 4, sh[1] - 120)
+    low = (sh[0] + 8, sh[1] - 40)
+    w = lerp(top, low, e)
+    ankle = (548, FLOOR - 9)
+    legs = ('ik', ankle, (1, -1))
+    pref = (1, -0.2)
+    j = body(hip, -90, ('ik', w, pref, 0.95), ('ik', (w[0] - 4, w[1]), pref, 0.95), legs, legs)
+    draw_figure(c, j, hi=('chest',), behind=lambda: bench(c, 250, 560, BENCH_TOP),
+                near_hand=lambda: dumbbell(c, j['wrist_n']),
+                far_hand=lambda: dumbbell(c, j['wrist_f'], near=False))
+
+
+def bench_dips(p, c):
+    e = ease(p)
+    hand = (372, BENCH_TOP - 4)
+    arm = L['uarm'] + L['farm']
+    sh = (hand[0] + 8, hand[1] - arm * lerp(0.96, 0.58, e))
+    t = 4
+    hip = sub(sh, tv(t, L['torso']))
+    ankle = (hip[0] + 168, FLOOR - 9)
+    legs = ('ik', ankle, (0.2, -1))
+    pref = (-1, 0)
+    j = body(hip, t, ('ik', hand, pref), ('ik', (hand[0] - 4, hand[1]), pref), legs,
+             ('ik', (ankle[0] - 6, ankle[1]), (0.2, -1)))
+    draw_figure(c, j, hi=('uarm',), behind=lambda: bench(c, 180, 390, BENCH_TOP))
+
+
+def lying_leg_curl(p, c):
+    e = ease(p)
+    top = FLOOR - 120
+    hip = (450, top - 17)
+    t = 92
+    a2 = lerp(-92, -205, e)
+    arms = ('ik', (hip[0] + L['torso'] - 4, top - 2), (0, 1))
+    j = body(hip, t, arms, arms, ('fk', -90, a2), ('fk', -91, a2 - 2), head_tilt=6,
+             foot_n=a2 - 90, foot_f=a2 - 90)
+
+    def behind():
+        bench(c, 300, 640, top)
+
+    def front():
+        a = j['ankle_n']
+        c.capsule((a[0], a[1] - 12), (a[0], a[1] + 12), 14, BENCH_DARK)
+    draw_figure(c, j, hi=('thigh',), behind=behind, front=front)
+
+
+def crunch(p, c):
+    e = ease(p)
+    hip = (470, FLOOR - 17)
+    t = lerp(-90, -62, e)
+    sh = add(hip, tv(t, L['torso']))
+    head = add(sh, tv(t, L['neck'] + L['head']))
+    hand = add(head, (6, -2))
+    legs = ('ik', (566, FLOOR - 9), (0.1, -1))
+    j = body(hip, t, ('ik', hand, (0.2, -1)), ('ik', (hand[0] - 3, hand[1]), (0.2, -1)),
+             legs, ('ik', (562, FLOOR - 9), (0.1, -1)))
+    draw_figure(c, j, hi=('core',), behind=lambda: mat(c, 260, 700))
+
+
+def lying_leg_raise(p, c):
+    e = ease(p)
+    hip = (470, FLOOR - 17)
+    a = lerp(91, 176, e)
+    arms = ('fk', 92, 92)
+    j = body(hip, -90, arms, arms, ('fk', a, a), ('fk', a - 1, a - 1), foot_n=a + 80, foot_f=a + 80)
+    draw_figure(c, j, hi=('core', 'thigh'), behind=lambda: mat(c, 220, 720))
+
+
+def mountain_climbers(p, c):
+    hand = (600, FLOOR - 8)
+    arm = L['uarm'] + L['farm']
+    sh = (hand[0] - 4, hand[1] - arm * 0.96)
+    t = 72
+    hip = sub(sh, tv(t, L['torso']))
+    back = (hip[0] - LEG * 0.97, FLOOR - 24)
+    tuck = (hip[0] + 46, FLOOR - 46)
+    k = 0.5 - 0.5 * math.cos(4 * math.pi * p)          # two drives per cycle
+    first = p < 0.5
+    near_t = lerp(back, tuck, k) if first else back
+    far_t = back if first else lerp(back, tuck, k)
+    pref = (0, 1)
+    j = body(hip, t, ('ik', hand, (1, 0)), ('ik', (hand[0] - 4, hand[1]), (1, 0)),
+             ('ik', near_t, pref), ('ik', (far_t[0] - 3, far_t[1]), pref), head_tilt=-4,
+             foot_n=t - 18 - 90 + 90, foot_f=t - 18 - 90 + 90)
+    draw_figure(c, j, hi=('core', 'thigh'), behind=lambda: mat(c, 160, 720))
+
+
+def step_ups(p, c):
+    e = ease(p)
+    box_x0, box_x1, box_top = 500, 640, FLOOR - 92
+    foot_box = (540, box_top - ANKLE_H)
+    low_hip = (448, STAND_HIP_Y + 18)
+    high_hip = (532, box_top - ANKLE_H - LEG * 0.99)
+    hip = lerp(low_hip, high_hip, e)
+    far_foot = lerp((436, FLOOR - ANKLE_H), (528, box_top - ANKLE_H), max(0.0, (e - 0.55) / 0.45))
+    t = lerp(14, 2, e)
+    arms = ('fk', lerp(-14, -4, e), lerp(-6, -2, e))
+    j = body(hip, t, arms, arms, ('ik', foot_box, (1, 0)), ('ik', far_foot, (1, 0)))
+    draw_figure(c, j, hi=('thigh', 'glute'), behind=lambda: c.rect(box_x0, box_top, box_x1, FLOOR, BENCH_DARK, 6))
+
+
+def dumbbell_shrug(p, c):
+    e = ease(p)
+    ax = 470
+    hip = stand_hip(ax)
+    lift = lerp(0, 20, e)
+    j = body(hip, 0, ('fk', 2, 2), ('fk', 0, 0), stand_leg(ax + 8), stand_leg(ax - 8),
+             shoulder_shift=(0, -lift))
+    draw_figure(c, j, hi=('back', 'delt'), near_hand=lambda: dumbbell(c, j['wrist_n']),
+                far_hand=lambda: dumbbell(c, j['wrist_f'], near=False))
+
+
+def face_pull(p, c):
+    e = ease(p)
+    ax = 430
+    hip = stand_hip(ax, dx=-10)
+    t = -6
+    sh = add(hip, tv(t, L['torso']))
+    pulley = (700, sh[1] - 4)
+    w = lerp((sh[0] + 118, sh[1] + 10), (sh[0] + 34, sh[1] - 26), e)
+    pref = (-0.6, -1)
+    j = body(hip, t, ('ik', w, pref), ('ik', (w[0] - 4, w[1]), pref), stand_leg(ax + 22), stand_leg(ax - 18))
+
+    def behind():
+        cable_tower(c, 700, pulley[1])
+        c.line(pulley, j['wrist_f'], 2.5, CABLE)
+
+    def front():
+        c.line(pulley, j['wrist_n'], 2.5, CABLE)
+        handle(c, j['wrist_n'])
+    draw_figure(c, j, hi=('delt', 'back'), behind=behind, front=front)
+
+
+def brisk_walk(p, c):
+    s = math.sin(2 * math.pi * p)
+    swing = 26 * s
+    knee_n = 34 * max(0.0, math.sin(2 * math.pi * p + 1.2))
+    knee_f = 34 * max(0.0, -math.sin(2 * math.pi * p + 1.2))
+    leg_n = ('fk', swing, swing - knee_n)
+    leg_f = ('fk', -swing, -swing - knee_f)
+    arm_n = ('fk', -22 * s, -22 * s + 34)
+    arm_f = ('fk', 22 * s, 22 * s + 34)
+    probe = body((470, 0), 4, arm_n, arm_f, leg_n, leg_f)
+    lowest = max(probe['ankle_n'][1], probe['ankle_f'][1])
+    hip = (470, FLOOR - ANKLE_H - lowest)
+    j = body(hip, 4, arm_n, arm_f, leg_n, leg_f, foot_n=90 - knee_n * 0.3, foot_f=90 - knee_f * 0.3)
+    draw_figure(c, j, hi=('thigh',))
+
+
+def cat_cow(p, c):
+    k = math.sin(2 * math.pi * p)                    # + cow (back dips, head up), - cat
+    knee = (400, FLOOR - 13)
+    hip = (400, FLOOR - 13 - L['thigh'] + 4 * k)
+    hand = (530, FLOOR - 8)
+    t = 90 - 10 + 6 * k
+    sh = add(hip, tv(t, L['torso']))
+    j = body(hip, t, ('ik', hand, (1, 0)), ('ik', (hand[0] - 4, hand[1]), (1, 0)),
+             ('ik', knee, (0, 1)), ('ik', (knee[0] - 4, knee[1]), (0, 1)),
+             head_tilt=-28 * k - 6, shoulder_shift=(0, 7 * k), foot_n=-90, foot_f=-90)
+    draw_figure(c, j, hi=('back',), behind=lambda: mat(c, 250, 650))
+
+
+def hamstring_stretch(p, c):
+    e = ease(p, hold=0.2)
+    ax = 470
+    t = lerp(0, 72, e)
+    hip = (ax - lerp(5, 34, e), STAND_HIP_Y + 2)
+    sh = add(hip, tv(t, L['torso']))
+    reach = (sh[0] + lerp(4, 40, e), min(FLOOR - 40, sh[1] + 118))
+    arms = ('ik', reach, (0.5, 1))
+    j = body(hip, t, arms, ('ik', (reach[0] - 4, reach[1]), (0.5, 1)),
+             stand_leg(ax + 8), stand_leg(ax - 4))
+    draw_figure(c, j, hi=('thigh',))
+
+
 # ======================================================================= registry
 
 EXERCISES = {
@@ -887,4 +1102,18 @@ EXERCISES = {
     'Front Raise': (front_raise, 2.6),
     'Calf Raise': (calf_raise, 2.0),
     'Seated Leg Extension': (leg_extension, 2.4),
+    # v10
+    'Lateral Raise': (lateral_raise, 2.6),
+    'Dumbbell Fly': (dumbbell_fly, 2.8),
+    'Bench Dips': (bench_dips, 2.4),
+    'Lying Leg Curl': (lying_leg_curl, 2.4),
+    'Crunch': (crunch, 2.2),
+    'Lying Leg Raise': (lying_leg_raise, 2.8),
+    'Mountain Climbers': (mountain_climbers, 1.4),
+    'Step-ups': (step_ups, 2.8),
+    'Dumbbell Shrug': (dumbbell_shrug, 2.0),
+    'Face Pull': (face_pull, 2.4),
+    'Brisk Walk': (brisk_walk, 1.1),
+    'Cat-Cow Mobility': (cat_cow, 4.0),
+    'Standing Hamstring Stretch': (hamstring_stretch, 4.0),
 }

@@ -60,6 +60,23 @@ struct StatTile: View {
 
 // MARK: - Smart Progressive Overload
 
+/// One short reason per suggestion, built from its numbers so it is always
+/// short and in the app's language.
+extension CoachOverloadSuggestion {
+    var shortReason: String {
+        switch action {
+        case .increaseWeight: return CoachText.t("All sets hit %@ → add weight", String(repRange.max))
+        case .addReps: return CoachText.t("Add a rep to each set")
+        case .repeatTarget: return CoachText.t("Repeat until every set hits %@", String(targetReps ?? repRange.min))
+        case .deload:
+            return analysis.trend == .plateau ? CoachText.t("Stuck for 3 sessions → lighter reset")
+                                              : CoachText.t("Dropping → lighter reset")
+        case .progressVariation: return CoachText.t("Too easy → harder version")
+        case .establishBaseline: return CoachText.t("Log one session first")
+        }
+    }
+}
+
 struct ProgressiveOverloadView: View {
     @ObservedObject private var insights = CoachInsightsStore.shared
     @ObservedObject private var coach = CoachStore.shared
@@ -71,38 +88,23 @@ struct ProgressiveOverloadView: View {
     var body: some View {
         Form {
             Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label("SMART PROGRESSIVE OVERLOAD", systemImage: "chart.line.uptrend.xyaxis")
-                        .font(.caption.bold())
-                    Text("Next-session targets from your logged sets")
-                        .font(.title3.bold())
-                    Text("Ares looks at your recent sessions for each exercise, spots improvements, plateaus and drops, and suggests the weight and reps for next time. Nothing changes until you approve it.")
-                        .font(.subheadline)
-                        .foregroundStyle(AresPalette.secondaryLabel)
-                }
-                .padding(.vertical, 6)
                 Button {
                     insights.analyze()
                 } label: {
-                    Label(insights.lastAnalyzedAt == nil ? "Analyze my history" : "Re-analyze history",
-                          systemImage: "wand.and.stars")
+                    Label("Update targets", systemImage: "arrow.clockwise")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(AresPalette.accent)
-                .foregroundStyle(AresPalette.onAccent)
+            } footer: {
                 if let date = insights.lastAnalyzedAt {
-                    Text("Last analyzed \(date.formatted(date: .abbreviated, time: .shortened)) · \(coach.sessions.count) logged workout(s)")
-                        .font(.caption)
-                        .foregroundStyle(AresPalette.secondaryLabel)
+                    Text(CoachText.t("Updated %@", CoachText.date(date, time: .shortened)))
+                } else {
+                    Text("Targets come from the weights and reps you log.")
                 }
             }
 
             if insights.lastAnalyzedAt != nil && insights.recommendations.isEmpty {
                 Section {
-                    ContentUnavailableView(
-                        "Nothing to analyze yet",
-                        systemImage: "dumbbell",
-                        description: Text("Save a workout plan or finish a workout with weights and reps logged, then analyze again."))
+                    ContentUnavailableView("No targets yet", systemImage: "dumbbell",
+                                           description: Text("Finish a workout with weights and reps."))
                 }
             }
 
@@ -116,7 +118,7 @@ struct ProgressiveOverloadView: View {
                     }
                 } header: {
                     HStack {
-                        Text("Awaiting your approval")
+                        Text("Next session")
                         Spacer()
                         if actionable.count > 1 {
                             Button("Approve all") { insights.approveAllPending() }
@@ -130,67 +132,57 @@ struct ProgressiveOverloadView: View {
             if !insights.approved.isEmpty {
                 Section {
                     ForEach(insights.approved) { item in
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(item.exercise).font(.headline)
-                                Spacer()
-                                Button("Undo") { insights.revoke(item.id) }
-                                    .font(.caption)
-                                    .buttonStyle(.borderless)
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(CoachText.t(item.exercise)).font(.subheadline.weight(.semibold))
+                                Text(item.targetText)
+                                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                                    .foregroundStyle(AresPalette.accent)
                             }
-                            Text(item.targetText)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AresPalette.accent)
+                            Spacer()
+                            Button("Undo") { insights.revoke(item.id) }
+                                .font(.caption)
+                                .buttonStyle(.borderless)
                         }
                     }
                 } header: {
-                    Text("Approved for your next workout")
+                    Text("Approved")
                 } footer: {
-                    Text("These targets are pre-filled when you start a workout with the exercise. After you log it, Ares records whether you hit the target.")
+                    Text("Filled in when you start the workout.")
                 }
             }
 
             if !baselines.isEmpty {
                 Section {
-                    ForEach(baselines) { item in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.exercise).font(.headline)
-                            Text(item.suggestion.rationale)
-                                .font(.caption)
-                                .foregroundStyle(AresPalette.secondaryLabel)
-                        }
-                    }
+                    Text(baselines.map { CoachText.t($0.exercise) }.joined(separator: " · "))
+                        .font(.subheadline)
                 } header: {
-                    Text("Needs a first logged session")
+                    Text("Log these once to get targets")
                 }
             }
 
             if !insights.completed.isEmpty {
                 Section("Results") {
                     ForEach(insights.completed.prefix(12)) { item in
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: item.outcome?.achieved == true ? "checkmark.circle.fill" : "xmark.circle")
-                                .foregroundStyle(item.outcome?.achieved == true ? AresPalette.success : AresPalette.warning)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("\(item.exercise) · target \(item.targetText)").font(.subheadline.weight(.semibold))
-                                if let outcome = item.outcome {
-                                    Text(outcome.summary).font(.caption).foregroundStyle(AresPalette.secondaryLabel)
-                                    Text(outcome.sessionDate.formatted(date: .abbreviated, time: .omitted))
-                                        .font(.caption2).foregroundStyle(AresPalette.tertiaryLabel)
-                                }
+                        let hit = item.outcome?.achieved == true
+                        HStack(spacing: 10) {
+                            Image(systemName: hit ? "checkmark.circle.fill" : "xmark.circle")
+                                .foregroundStyle(hit ? AresPalette.success : AresPalette.warning)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(CoachText.t(item.exercise)).font(.subheadline.weight(.semibold))
+                                Text(item.targetText).font(.caption).monospacedDigit()
+                                    .foregroundStyle(AresPalette.secondaryLabel)
                             }
+                            Spacer()
+                            Text(CoachText.t(hit ? "Hit" : "Missed"))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(hit ? AresPalette.success : AresPalette.warning)
                         }
                     }
                 }
             }
-
-            Section {
-                Text("Targets follow double progression: add reps within your plan's rep range, then add a small amount of weight once every set reaches the top of the range. Plateaus and drops trigger a ~10% reset. Stop any set that causes pain.")
-                    .font(.footnote)
-                    .foregroundStyle(AresPalette.secondaryLabel)
-            }
         }
-        .navigationTitle("Progressive Overload")
+        .navigationTitle("Targets")
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
         .background(AresPalette.background.ignoresSafeArea())
@@ -219,38 +211,34 @@ private struct RecommendationCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(item.exercise).font(.headline)
+                Text(CoachText.t(item.exercise)).font(.headline)
                 Spacer()
                 TrendBadge(trend: item.suggestion.analysis.trend)
             }
-            Text(AresL10n.tr(item.suggestion.action.title))
-                .font(.caption.weight(.bold))
-                .foregroundStyle(AresPalette.secondaryLabel)
-                .textCase(.uppercase)
             Text(item.targetText)
-                .font(.title3.bold())
+                .font(.title2.bold()).monospacedDigit()
                 .foregroundStyle(AresPalette.accent)
-            Text(item.suggestion.rationale)
+            Text(item.suggestion.shortReason)
                 .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 6) {
-                Text("Range \(item.suggestion.repRange.label) reps")
-                Text("·")
-                Text("Confidence: \(AresL10n.tr(item.suggestion.confidence.rawValue))")
-                Text("·")
-                Text("\(item.suggestion.analysis.sessionCount) session(s)")
+            if let last = item.suggestion.lastSessionSummary {
+                Text(CoachText.t("Last: %@", CoachText.summary(last)))
+                    .font(.caption).monospacedDigit()
+                    .foregroundStyle(AresPalette.secondaryLabel)
             }
-            .font(.caption)
-            .foregroundStyle(AresPalette.secondaryLabel)
-            HStack {
+            HStack(spacing: 8) {
                 Button("Approve", action: onApprove)
                     .buttonStyle(.borderedProminent)
                 Button("Edit", action: onEdit)
                     .buttonStyle(.bordered)
                 Spacer()
-                Button("Dismiss", role: .destructive, action: onDismiss)
-                    .buttonStyle(.borderless)
-                    .font(.subheadline)
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(8)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(AresPalette.secondaryLabel)
+                .accessibilityLabel(CoachText.t("Dismiss"))
             }
             .padding(.top, 2)
         }
@@ -272,28 +260,22 @@ private struct RecommendationEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    Text(item.suggestion.rationale).font(.subheadline)
-                }
-                Section("Your target") {
                     if hasWeight {
                         Stepper(value: $weight, in: 0...1000, step: step) {
-                            LabeledContent("Weight", value: CoachFormat.kg(weight))
+                            LabeledContent("Weight", value: CoachText.kg(weight))
                         }
                     }
                     Stepper(value: $reps, in: 1...50) {
-                        LabeledContent("Reps per set", value: "\(reps)")
+                        LabeledContent("Reps", value: CoachText.number(reps))
                     }
-                    LabeledContent("Sets", value: "\(item.suggestion.sets)")
-                }
-                if hasWeight, let suggested = item.suggestion.targetWeight, abs(weight - suggested) > 0.01 {
-                    Section {
-                        Text("Suggested: \(CoachFormat.kg(suggested)). Changing the load by more than a step or two can stall progress or raise injury risk.")
-                            .font(.footnote)
-                            .foregroundStyle(AresPalette.secondaryLabel)
+                    LabeledContent("Sets", value: CoachText.number(item.suggestion.sets))
+                } footer: {
+                    if hasWeight, let suggested = item.suggestion.targetWeight, abs(weight - suggested) > 0.01 {
+                        Text(CoachText.t("Suggested: %@. Small steps are safer.", CoachText.kg(suggested)))
                     }
                 }
             }
-            .navigationTitle(item.exercise)
+            .navigationTitle(CoachText.t(item.exercise))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -325,7 +307,7 @@ struct WeeklyPerformanceReviewView: View {
 
     private func weekLabel(_ start: Date) -> String {
         let end = start.addingTimeInterval(6 * 86_400)
-        return "\(start.formatted(.dateTime.day().month(.abbreviated))) – \(end.formatted(.dateTime.day().month(.abbreviated).year()))"
+        return "\(CoachText.dayMonth(start)) – \(CoachText.dayMonth(end))"
     }
 
     var body: some View {
@@ -340,40 +322,29 @@ struct WeeklyPerformanceReviewView: View {
                 Button {
                     Task { await insights.generateReport(forWeekContaining: selectedWeek) }
                 } label: {
-                    Label(report == nil ? "Generate weekly review" : "Regenerate review",
-                          systemImage: "sparkles")
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(AresPalette.accent)
-                .foregroundStyle(AresPalette.onAccent)
-                .disabled(generating)
-                if generating {
-                    HStack(spacing: 8) {
-                        ProgressView()
-                        Text("Analyzing your week…").font(.footnote)
+                    HStack {
+                        Label(CoachText.t(report == nil ? "Write my review" : "Write it again"), systemImage: "sparkles")
+                        Spacer()
+                        if generating { ProgressView() }
                     }
                 }
-            } footer: {
-                Text("Numbers below are calculated from your logged workouts. The written review is generated with OpenRouter from those numbers only.")
+                .disabled(generating)
             }
 
             if !facts.hasTrainingData && coach.sessions.isEmpty {
                 Section {
-                    ContentUnavailableView(
-                        "No workouts logged yet",
-                        systemImage: "calendar.badge.clock",
-                        description: Text("Finish a workout from your plan and log the weight and reps for each set. Your weekly review builds from those logs."))
+                    ContentUnavailableView("No workouts yet", systemImage: "calendar.badge.clock",
+                                           description: Text("Finish a workout to get your review."))
                 }
             } else {
                 summarySection
+                if let report { reviewSection(report) }
                 if !facts.exercises.isEmpty { progressionSection }
-                if !facts.personalRecords.isEmpty || !facts.firstTimeExercises.isEmpty { recordsSection }
+                if !facts.personalRecords.isEmpty { recordsSection }
                 if !facts.stalled.isEmpty { stalledSection }
             }
-
-            if let report { reviewSection(report) }
         }
-        .navigationTitle("Weekly Review")
+        .navigationTitle("Weekly review")
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
         .background(AresPalette.background.ignoresSafeArea())
@@ -389,43 +360,37 @@ struct WeeklyPerformanceReviewView: View {
     }
 
     private var summarySection: some View {
-        Section("This week") {
+        Section {
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 GridRow {
                     StatTile(title: "Workouts",
                              value: facts.plannedWorkouts.map { "\(facts.workoutsCompleted)/\($0)" } ?? "\(facts.workoutsCompleted)",
-                             detail: "Last week: \(facts.previousWeekWorkouts)")
+                             detail: CoachText.t("Last week: %@", String(facts.previousWeekWorkouts)))
                     StatTile(title: "Volume",
-                             value: CoachFormat.kg(facts.totalVolumeKg),
-                             detail: facts.volumeChangePercent.map { "\(CoachFormat.percent($0)) vs last week" })
+                             value: CoachText.kg(facts.totalVolumeKg),
+                             detail: facts.volumeChangePercent.map { CoachText.t("%@ vs last week", CoachFormat.percent($0)) })
                 }
                 GridRow {
-                    StatTile(title: "Sets · reps", value: "\(facts.totalSets) · \(facts.totalReps)")
-                    StatTile(title: "Training time", value: "\(facts.totalMinutes) min")
+                    StatTile(title: "Sets", value: CoachText.number(facts.totalSets),
+                             detail: CoachText.t("%@ reps", CoachText.number(facts.totalReps)))
+                    StatTile(title: "Time", value: CoachText.t("%@ min", CoachText.number(facts.totalMinutes)))
                 }
             }
             .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+        } header: {
+            Text("This week")
+        } footer: {
             if facts.sessionsWithoutSetData > 0 {
-                Label("\(facts.sessionsWithoutSetData) workout(s) had no weights or reps logged and aren't included in volume or progression.",
-                      systemImage: "info.circle")
-                    .font(.caption)
-                    .foregroundStyle(AresPalette.secondaryLabel)
+                Text(CoachText.t("%@ workouts had no weights or reps logged.", String(facts.sessionsWithoutSetData)))
             }
         }
     }
 
     private var progressionSection: some View {
-        Section {
+        Section("Strength") {
             ForEach(facts.exercises, id: \.exercise) { exercise in
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(exercise.exercise).font(.subheadline.weight(.semibold))
-                        Text(exercise.isBodyweight
-                             ? "\(exercise.sets) sets · \(exercise.reps) reps"
-                             : "\(exercise.sets) sets · top \(CoachFormat.kg(exercise.topWeightKg)) · e1RM \(CoachFormat.kg(exercise.bestEstimatedOneRepMaxKg))")
-                            .font(.caption)
-                            .foregroundStyle(AresPalette.secondaryLabel)
-                    }
+                HStack {
+                    Text(CoachText.t(exercise.exercise)).font(.subheadline.weight(.semibold))
                     Spacer()
                     if let change = exercise.changePercent {
                         Text(CoachFormat.percent(change))
@@ -436,76 +401,72 @@ struct WeeklyPerformanceReviewView: View {
                     }
                 }
             }
-        } header: {
-            Text("Strength progression")
-        } footer: {
-            Text("Change compares this week's best estimated 1RM (best set reps for bodyweight moves) with your best before this week.")
+        }
+    }
+
+    private func recordText(_ record: CoachPersonalRecord) -> String {
+        switch record.kind {
+        case .heaviestWeight: return CoachText.t("Heaviest: %@", CoachText.kg(record.value))
+        case .estimatedOneRepMax: return CoachText.t("Best 1RM: %@", CoachText.kg(record.value))
+        case .mostReps: return CoachText.t("Most reps: %@", CoachText.number(Int(record.value)))
         }
     }
 
     private var recordsSection: some View {
-        Section("Personal records") {
+        Section("New bests") {
             ForEach(facts.personalRecords, id: \.description) { record in
-                Label(record.description, systemImage: "trophy.fill")
-                    .font(.subheadline)
-                    .foregroundStyle(AresPalette.label)
-            }
-            if !facts.firstTimeExercises.isEmpty {
-                Text("First logged this week (baselines, not records): \(facts.firstTimeExercises.joined(separator: ", "))")
-                    .font(.caption)
-                    .foregroundStyle(AresPalette.secondaryLabel)
+                HStack {
+                    Label(CoachText.t(record.exercise), systemImage: "trophy.fill")
+                        .font(.subheadline)
+                    Spacer()
+                    Text(recordText(record))
+                        .font(.subheadline.weight(.semibold)).monospacedDigit()
+                }
             }
         }
     }
 
     private var stalledSection: some View {
-        Section("Stalled exercises") {
+        Section("Needs attention") {
             ForEach(facts.stalled, id: \.exercise) { item in
                 HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.exercise).font(.subheadline.weight(.semibold))
-                        Text(item.detail).font(.caption).foregroundStyle(AresPalette.secondaryLabel)
-                    }
+                    Text(CoachText.t(item.exercise)).font(.subheadline.weight(.semibold))
                     Spacer()
                     TrendBadge(trend: item.trend)
                 }
             }
-            NavigationLink("Get next-session targets") { ProgressiveOverloadView() }
         }
     }
 
     @ViewBuilder
     private func reviewSection(_ report: CoachWeeklyReport) -> some View {
         Section {
-            Text(report.review.summary).font(.body)
-            if !report.review.wins.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Wins").font(.subheadline.bold())
-                    ForEach(report.review.wins, id: \.self) { Label($0, systemImage: "star.fill").font(.subheadline) }
-                }
+            Text(report.review.summary).font(.body.weight(.medium))
+            ForEach(report.review.wins, id: \.self) {
+                Label($0, systemImage: "star.fill").font(.subheadline)
             }
-            if !report.review.focus.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Focus areas").font(.subheadline.bold())
-                    ForEach(report.review.focus, id: \.self) { Label($0, systemImage: "scope").font(.subheadline) }
-                }
+            ForEach(report.review.focus, id: \.self) {
+                Label($0, systemImage: "scope").font(.subheadline)
             }
             ForEach(report.review.recommendations) { item in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(item.title).font(.subheadline.weight(.semibold))
-                    Text(item.detail).font(.caption).foregroundStyle(AresPalette.secondaryLabel)
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.title).font(.subheadline.weight(.semibold))
+                        Text(item.detail).font(.caption).foregroundStyle(AresPalette.secondaryLabel)
+                    }
+                } icon: {
+                    Image(systemName: "arrow.right.circle.fill").foregroundStyle(AresPalette.accent)
                 }
             }
         } header: {
             Text("Your review")
         } footer: {
             VStack(alignment: .leading, spacing: 4) {
-                Text(report.source == .openRouter
-                     ? "Written by AI (OpenRouter) from your logged data on \(report.generatedAt.formatted(date: .abbreviated, time: .shortened))."
-                     : "Written on this device from your logged data on \(report.generatedAt.formatted(date: .abbreviated, time: .shortened)).")
+                Text(CoachText.t(report.source == .ai ? "By AI · %@" : "Made on this phone · %@",
+                                 CoachText.date(report.generatedAt, time: .shortened)))
                 if let note = report.note { Text(note) }
                 if report.facts != facts {
-                    Text("Workouts have changed since this review was generated; regenerate to include them.")
+                    Text("New workouts since then. Write it again to include them.")
                 }
             }
         }
