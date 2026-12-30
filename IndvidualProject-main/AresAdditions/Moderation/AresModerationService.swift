@@ -435,6 +435,9 @@ enum AresModeration {
     /// used when the owner deletes their own group.
     static func deleteGroupPlans(groupID: String) async throws {
         let groupRef = db.collection("groups").document(groupID)
+        for document in try await groupRef.collection("recapSteps").getDocuments().documents {
+            try await document.reference.delete()
+        }
         for (collection, inside) in [("challenges", "progress"), ("events", "going")] {
             for document in try await groupRef.collection(collection).getDocuments().documents {
                 for item in try await document.reference.collection(inside).getDocuments().documents {

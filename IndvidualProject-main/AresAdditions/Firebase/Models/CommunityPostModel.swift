@@ -26,6 +26,21 @@ nonisolated struct CommunityPostModel: Identifiable {
     var imageURLs: [String]? = nil
     /// Sprint 4: when the author last edited the post.
     var editedAt: Date? = nil
+    /// Apple Health numbers shared with the post, shown as a graph.
+    var healthStats: CommunityHealthStats? = nil
+    /// A workout plan other members can save.
+    var workout: CommunityWorkout? = nil
+    /// How many days in a row the author had posted, counting this post's day.
+    var streak: Int? = nil
+
+    /// The author's streak while it can still be running, otherwise 0.
+    var currentStreak: Int {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        guard let streak, streak > 1,
+              let yesterday = calendar.date(byAdding: .day, value: -1, to: today), createdAt >= yesterday else { return 0 }
+        return streak
+    }
 
     var photos: [String] { imageURLs ?? imageURL.map { [$0] } ?? [] }
 }

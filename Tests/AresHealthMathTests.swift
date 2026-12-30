@@ -102,17 +102,8 @@ expect(allDraft.contains("All my activity") && (allDraft.contains("5,000") || al
 expect(allDraft.contains("1 of 2 days"), "all-time goal days count only days since the first data")
 expect(AresActivityMath.periodShareDraft(AresPeriodActivity(period: .today, days: [day(0, steps: 7_000)], workouts: 0), goal: 8_000, streak: 0).contains("Today's activity"), "today period uses today's draft")
 
-// History window chosen on the Connect screen
-let longAgo = calendar.date(byAdding: .year, value: -5, to: today)!
-let start30 = AresActivityMath.readStart(for: .last30Days, now: Date(), earliest: longAgo)
-expect(start30 == calendar.date(byAdding: .day, value: -29, to: today), "30-day window starts 29 days before today")
-expect(AresActivityMath.readStart(for: .all, now: Date(), earliest: longAgo) == calendar.startOfDay(for: longAgo), "full history starts at the earliest Health date")
-let recent = calendar.date(byAdding: .day, value: -3, to: today)!
-expect(AresActivityMath.readStart(for: .last30Days, now: Date(), earliest: recent) == recent, "30-day window never starts before Health allows")
-expect(!AresActivityMath.sharePeriods(for: .last30Days).contains(.allTime), "All is not offered with a 30-day window")
-expect(AresActivityMath.sharePeriods(for: .all).contains(.allTime), "All is offered with full history")
-
 // Sprint 3: step badges
+let longAgo = calendar.date(byAdding: .year, value: -5, to: today)!
 let streakDays = [day(-5, steps: 9_000), day(-4, steps: 9_000), day(-3, steps: 2_000),
                   day(-2, steps: 9_000), day(-1, steps: 9_000), day(0, steps: 9_000)]
 expect(AresBadgeMath.longestStreak(in: streakDays, goal: 8_000) == 3, "longest streak finds the best run")

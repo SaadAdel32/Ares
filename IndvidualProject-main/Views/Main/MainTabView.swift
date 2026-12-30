@@ -15,7 +15,6 @@ private enum AresMainTab: Hashable {
 struct MainTabView: View {
     @EnvironmentObject private var session: AppSession
     @State private var selectedTab: AresMainTab = .home
-    @ObservedObject private var router = AresRouter.shared
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -59,19 +58,6 @@ struct MainTabView: View {
         }
         .onDisappear { AresCommunityNotifier.shared.stop() }
         // Sprint 4 (Tariq): open the screen a tapped notification or widget is about.
-        .onChange(of: router.showingCommunityActivity, initial: true) { _, isShowing in
-            if isShowing { selectedTab = .community }
-        }
-        .sheet(isPresented: $router.showingSteps) {
-            NavigationStack {
-                AresAppleHealthView()
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Done") { router.showingSteps = false }
-                        }
-                    }
-            }
-            .environmentObject(session)
-        }
+        .modifier(AresRouterModifier { selectedTab = .coach })
     }
 }

@@ -12,6 +12,9 @@ struct indvidualProject_main: App {
     init() {
         AresL10n.apply(AppLanguage.stored)
         AresFirebase.configureIfNeeded()
+        // Keeps downloaded post photos, so scrolling back doesn't download them again.
+        URLCache.shared.memoryCapacity = 50_000_000
+        URLCache.shared.diskCapacity = 200_000_000
         // Sprint 3 (Tariq): start Apple Health observers at launch, so new steps
         // still reach Ares when iOS wakes it in the background to deliver them.
         _ = AresHealthManager.shared
@@ -114,13 +117,16 @@ struct indvidualProject_main: App {
             .onChange(of: appearanceMode) { _, mode in applyAppearance(mode) }
             .task {
                 firebaseBridge.attach(to: session)
+                AresAI.deleteOldKeys()
             }
             // Sprint 4 (Tariq): tapping the steps widget opens Activity.
             .onOpenURL { url in
-                if url.scheme == "ares", url.host() == "steps" { AresRouter.shared.showingSteps = true }
+                if url.scheme == "ares", url.host() == "steps" { AresRouter.shared.destination = .steps }
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { AresCommunityNotifier.scheduleBackgroundCheck() }
+                // A code or subscription can start or end while Ares is closed.
+                if phase == .active { Task { await AresSubscriptionStore.shared.checkProStatus() } }
             }
         }
         // iOS runs this from time to time while Ares is closed.
@@ -133,7 +139,8 @@ struct indvidualProject_main: App {
             for: [
                 User.self,
                 Food.self,
-                MealEntry.self
+                MealEntry.self,
+                WeightEntry.self
             ]
         )
     }
