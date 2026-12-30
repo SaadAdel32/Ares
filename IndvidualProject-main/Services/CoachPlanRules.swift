@@ -27,36 +27,36 @@ nonisolated enum CoachPlanRules {
         var result: [String] = []
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if cleanTitle.isEmpty {
-            result.append("Give your plan a name.")
+            result.append(CoachText.t("Give your plan a name."))
         } else if cleanTitle.count > maxTitleLength {
-            result.append("Keep the plan name under \(maxTitleLength) characters.")
+            result.append(CoachText.t("Keep the name under %@ characters.", String(maxTitleLength)))
         }
         if days.isEmpty {
-            result.append("Add at least one day.")
+            result.append(CoachText.t("Add at least one day."))
         } else if days.count > maxDays {
-            result.append("A weekly plan can have at most \(maxDays) days.")
+            result.append(CoachText.t("A plan can have up to %@ days.", String(maxDays)))
         }
         for (index, day) in days.enumerated() {
-            let label = "Day \(index + 1)"
+            let number = String(index + 1)
             if day.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                result.append("\(label) needs a name.")
+                result.append(CoachText.t("Day %@ needs a name.", number))
             }
             if day.exercises.isEmpty {
-                result.append("\(label) has no exercises.")
+                result.append(CoachText.t("Day %@ has no exercises.", number))
             } else if day.exercises.count > maxExercisesPerDay {
-                result.append("\(label) has more than \(maxExercisesPerDay) exercises.")
+                result.append(CoachText.t("Day %@ has more than %@ exercises.", number, String(maxExercisesPerDay)))
             }
             for (position, exercise) in day.exercises.enumerated() {
                 let name = exercise.name.trimmingCharacters(in: .whitespacesAndNewlines)
-                let where_ = "\(label), exercise \(position + 1)"
+                let place = CoachText.t("Day %@, exercise %@", number, String(position + 1))
                 if name.isEmpty {
-                    result.append("\(where_) needs a name.")
+                    result.append(CoachText.t("%@ needs a name.", place))
                 }
                 if !(1...12).contains(exercise.sets) {
-                    result.append("\(where_): sets must be between 1 and 12.")
+                    result.append(CoachText.t("%@: sets must be 1 to 12.", place))
                 }
                 if exercise.reps.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    result.append("\(name.isEmpty ? where_ : name): add target reps (for example 8-12).")
+                    result.append(CoachText.t("%@: add reps (like 8-12).", name.isEmpty ? place : CoachText.t(name)))
                 }
             }
         }
@@ -76,6 +76,16 @@ nonisolated enum CoachPlanRules {
         default:
             return (3, "8-12", 60)
         }
+    }
+
+    /// The plan day to do next: the day after the last one logged from this
+    /// plan (`recentSessionDayNames` newest first), or the first day.
+    static func nextDayIndex(dayNames: [String], recentSessionDayNames: [String]) -> Int? {
+        guard !dayNames.isEmpty else { return nil }
+        for name in recentSessionDayNames {
+            if let index = dayNames.firstIndex(of: name) { return (index + 1) % dayNames.count }
+        }
+        return 0
     }
 
     /// True when `name` is already in the day (case and spacing ignored), so

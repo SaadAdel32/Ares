@@ -49,15 +49,15 @@ final class CoachReminderScheduler: ObservableObject {
 
     /// Short status for the AI Coach screen, e.g. "Mon, Wed, Fri · 6:00 PM".
     var summary: String {
-        guard settings.isEnabled, !settings.weekdays.isEmpty else { return "Off" }
-        let symbols = Calendar.current.shortWeekdaySymbols
+        guard settings.isEnabled, !settings.weekdays.isEmpty else { return CoachText.t("Off") }
+        let symbols = CoachText.calendar.shortWeekdaySymbols
         let days = settings.weekdays.map { symbols[$0 - 1] }.joined(separator: ", ")
-        return "\(days) · \(timeText(hour: settings.hour, minute: settings.minute))"
+        return CoachText.t("%@ · %@", days, timeText(hour: settings.hour, minute: settings.minute))
     }
 
     func timeText(hour: Int, minute: Int) -> String {
         let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
-        return date.formatted(date: .omitted, time: .shortened)
+        return CoachText.time(date)
     }
 
     /// Saves new settings. Turning reminders on asks for permission the first time.

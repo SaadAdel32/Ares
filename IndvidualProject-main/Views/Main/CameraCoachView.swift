@@ -19,6 +19,8 @@ nonisolated enum CoachTrackingSide: String, CaseIterable, Identifiable {
 
 nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
     case pushUp, squat, lunge, curl, hammerCurl, shoulderPress, tricepsExtension, lateralRaise, frontRaise, calfRaise, legExtension, gluteBridge
+    // Final polish: more plan exercises can be counted.
+    case row, hipHinge, legRaise, legCurl
 
     var id: String { rawValue }
     var title: String {
@@ -35,27 +37,46 @@ nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
         case .calfRaise: return "Calf raise (experimental)"
         case .legExtension: return "Seated leg extension"
         case .gluteBridge: return "Glute bridge"
+        case .row: return "Row / pull-up"
+        case .hipHinge: return "Hip hinge (deadlift)"
+        case .legRaise: return "Leg raise"
+        case .legCurl: return "Leg curl"
         }
     }
     var instructions: String {
         switch self {
-        case .pushUp: return "Place your phone sideways. Show your wrist, elbow, shoulder, hip, knee and ankle. Start in a straight-arm plank."
-        case .squat: return "Stand upright for a moment to calibrate, then squat sideways to the camera with hip, knee and ankle visible."
-        case .lunge: return "Place your phone sideways and keep your hip, knee and ankle visible throughout the rep."
-        case .curl, .hammerCurl, .shoulderPress, .tricepsExtension: return "Place your phone sideways. Keep your shoulder, elbow and wrist visible for the entire movement."
-        case .lateralRaise: return "Keep your shoulder, elbow and hip in view. Side-view tracking is experimental for this movement."
-        case .frontRaise: return "From your side, keep your shoulder, elbow and hip visible. Raise your arm in front of you."
-        case .calfRaise: return "Keep your hip, knee and ankle in view. Small ankle movements are difficult to judge using 2D pose tracking."
-        case .legExtension: return "From the side, sit on a chair with your hip, knee and ankle visible. Straighten and lower your leg."
-        case .gluteBridge: return "Place the camera sideways at floor level. Keep your shoulder, hip and knee visible as you raise and lower your hips."
+        case .pushUp: return "Side-on. Whole body in view. Start in a plank."
+        case .squat: return "Stand still a moment, then squat side-on. Hip, knee and ankle in view."
+        case .lunge: return "Side-on. Hip, knee and ankle in view."
+        case .curl, .hammerCurl, .shoulderPress, .tricepsExtension: return "Side-on. Shoulder, elbow and wrist in view."
+        case .lateralRaise: return "Shoulder, elbow and hip in view. Beta."
+        case .frontRaise: return "Side-on. Shoulder, elbow and hip in view."
+        case .calfRaise: return "Hip, knee and ankle in view."
+        case .legExtension: return "Sit side-on. Hip, knee and ankle in view."
+        case .gluteBridge: return "Phone at floor level, side-on. Shoulder, hip and knee in view."
+        case .row: return "Side-on. Shoulder, elbow and wrist in view."
+        case .hipHinge: return "Side-on. Shoulder, hip and knee in view."
+        case .legRaise: return "Phone at floor level, side-on. Shoulder, hip and knee in view."
+        case .legCurl: return "Side-on. Hip, knee and ankle in view."
         }
     }
     static func match(_ name: String) -> CameraCoachExercise? {
         let n = name.lowercased().replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: "_", with: " ")
         if n.contains("push up") || n.contains("pushup") { return .pushUp }
+        // Checked before the general squat and curl rules.
+        if n.contains("split squat") || n.contains("lunge") { return .lunge }
+        if n.contains("leg curl") || n.contains("hamstring curl") { return .legCurl }
         if n.contains("squat") { return .squat }
-        if n.contains("lunge") { return .lunge }
-        if n.contains("glute bridge") || n.contains("hip bridge") { return .gluteBridge }
+        if n.contains("glute bridge") || n.contains("hip bridge") || n.contains("hip thrust") { return .gluteBridge }
+        if n.contains("deadlift") || n.contains("rdl") || n.contains("good morning") || n.contains("hip hinge")
+            || n.contains("kettlebell swing") { return .hipHinge }
+        if n.contains("leg raise") || n.contains("knee raise") || n.contains("knee tuck") { return .legRaise }
+        if n.contains("dip") || n.contains("pushdown") || n.contains("push down") || n.contains("skull")
+            || n.contains("kickback") { return .tricepsExtension }
+        if n.contains("arnold press") { return .shoulderPress }
+        let words = Set(n.split(separator: " ").map(String.init))
+        if words.contains("row") || words.contains("rows") || n.contains("pulldown") || n.contains("pull down") || n.contains("pull up")
+            || n.contains("pullup") || n.contains("chin up") || n.contains("face pull") { return .row }
         if n.contains("leg extension") || n.contains("knee extension") { return .legExtension }
         if n.contains("hammer") && n.contains("curl") { return .hammerCurl }
         if n.contains("front") && n.contains("raise") { return .frontRaise }
@@ -75,6 +96,10 @@ nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
         case .pushUp, .squat, .lunge, .tricepsExtension: return 155
         case .legExtension: return 100
         case .gluteBridge: return 138
+        case .row: return 145
+        case .hipHinge: return 160
+        case .legRaise: return 155
+        case .legCurl: return 150
         case .shoulderPress: return 95
         case .curl, .hammerCurl: return 150
         case .lateralRaise, .frontRaise: return 35
@@ -93,6 +118,10 @@ nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
         case .frontRaise: return 85
         case .legExtension: return 160
         case .gluteBridge: return 164
+        case .row: return 95
+        case .hipHinge: return 125
+        case .legRaise: return 115
+        case .legCurl: return 95
         case .calfRaise: return 174
         }
     }
@@ -106,46 +135,58 @@ nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
 
     var movementCue: String {
         switch self {
-        case .pushUp: return "Lower your body by bending both elbows; maintain a straight plank"
-        case .squat: return "Bend your knees and hips; lower into the squat"
-        case .lunge: return "Lower into the lunge while keeping the measured leg visible"
-        case .curl, .hammerCurl: return "Bend your elbow and bring your wrist upward"
-        case .shoulderPress: return "Press upward until your arm is nearly straight"
-        case .tricepsExtension: return "Bend your elbow through the full motion"
-        case .lateralRaise: return "Raise your arm toward shoulder height"
-        case .frontRaise: return "Lift your arm forward to about shoulder height"
-        case .legExtension: return "Extend your knee steadily while seated"
-        case .gluteBridge: return "Lift your hips, keeping shoulders grounded"
-        case .calfRaise: return "Rise onto your toes in a controlled motion"
+        case .pushUp: return "Bend elbows, body straight"
+        case .squat: return "Sit down into the squat"
+        case .lunge: return "Lower into the lunge"
+        case .curl, .hammerCurl: return "Curl up"
+        case .shoulderPress: return "Press up"
+        case .tricepsExtension: return "Bend your elbow"
+        case .lateralRaise: return "Raise to shoulder height"
+        case .frontRaise: return "Lift forward to shoulder height"
+        case .legExtension: return "Straighten your knee"
+        case .gluteBridge: return "Lift your hips"
+        case .row: return "Pull your elbow back"
+        case .hipHinge: return "Push your hips back"
+        case .legRaise: return "Lift your legs"
+        case .legCurl: return "Curl your heel up"
+        case .calfRaise: return "Rise onto your toes"
         }
     }
     var nearRangeCue: String {
         switch self {
-        case .pushUp: return "A little lower — complete the elbow bend"
-        case .squat: return "Go a little deeper to complete the squat"
-        case .lunge: return "Lower a little farther to complete the lunge"
-        case .curl, .hammerCurl: return "Curl a little farther before lowering"
-        case .shoulderPress: return "Extend your arm fully overhead"
-        case .tricepsExtension: return "Reach the target elbow bend before extending"
-        case .lateralRaise: return "Lift a little higher to reach the target"
-        case .frontRaise: return "Raise your arm closer to shoulder height"
-        case .legExtension: return "Straighten your knee a little more"
-        case .gluteBridge: return "Raise your hips farther without arching your back"
-        case .calfRaise: return "Rise a little higher onto your toes"
+        case .pushUp: return "A bit lower"
+        case .squat: return "A bit deeper"
+        case .lunge: return "A bit lower"
+        case .curl, .hammerCurl: return "Curl a bit higher"
+        case .shoulderPress: return "Arm fully up"
+        case .tricepsExtension: return "Bend a bit more"
+        case .lateralRaise: return "A bit higher"
+        case .frontRaise: return "A bit higher"
+        case .legExtension: return "Straighten a bit more"
+        case .gluteBridge: return "Hips a bit higher"
+        case .row: return "Pull a bit further"
+        case .hipHinge: return "Hinge a bit lower"
+        case .legRaise: return "Legs a bit higher"
+        case .legCurl: return "Curl a bit higher"
+        case .calfRaise: return "A bit higher"
         }
     }
     var returnCue: String {
         switch self {
-        case .pushUp: return "Push back up until your elbows straighten"
-        case .squat, .lunge: return "Stand back up fully to complete the rep"
-        case .curl, .hammerCurl: return "Lower your arm until your elbow straightens"
-        case .shoulderPress: return "Lower the weight to shoulder height"
-        case .tricepsExtension: return "Extend your elbow back to the start"
-        case .lateralRaise: return "Lower your arm slowly to your side"
-        case .frontRaise: return "Lower your arm to your side with control"
-        case .legExtension: return "Lower your leg back to the bent-knee position"
-        case .gluteBridge: return "Lower your hips to the mat to finish"
-        case .calfRaise: return "Lower your heels fully to the floor"
+        case .pushUp: return "Push back up"
+        case .squat, .lunge: return "Stand all the way up"
+        case .curl, .hammerCurl: return "Lower all the way"
+        case .shoulderPress: return "Lower to shoulders"
+        case .tricepsExtension: return "Straighten your arm"
+        case .lateralRaise: return "Lower slowly"
+        case .frontRaise: return "Lower slowly"
+        case .legExtension: return "Lower your leg"
+        case .gluteBridge: return "Hips down"
+        case .row: return "Straighten your arm"
+        case .hipHinge: return "Stand all the way up"
+        case .legRaise: return "Lower slowly"
+        case .legCurl: return "Lower your leg"
+        case .calfRaise: return "Heels down"
         }
     }
     var startIsHigh: Bool { ![.lateralRaise, .frontRaise, .calfRaise, .shoulderPress, .legExtension, .gluteBridge].contains(self) }
@@ -153,10 +194,10 @@ nonisolated enum CameraCoachExercise: String, CaseIterable, Identifiable {
     /// can be counted on its own. Bilateral moves (push-up, squat, lunge,
     /// bridge, calf raise) use both limbs per rep and are counted once.
     var supportsIndependentSides: Bool {
-        [.curl, .hammerCurl, .shoulderPress, .tricepsExtension, .lateralRaise, .frontRaise, .legExtension].contains(self)
+        [.curl, .hammerCurl, .shoulderPress, .tricepsExtension, .lateralRaise, .frontRaise, .legExtension, .row, .legCurl].contains(self)
     }
-    var limbName: String { self == .legExtension ? "leg" : "arm" }
-    var usesUpperBodySide: Bool { [.pushUp, .curl, .hammerCurl, .shoulderPress, .tricepsExtension, .lateralRaise, .frontRaise].contains(self) }
+    var limbName: String { [.legExtension, .legCurl].contains(self) ? "leg" : "arm" }
+    var usesUpperBodySide: Bool { [.pushUp, .curl, .hammerCurl, .shoulderPress, .tricepsExtension, .lateralRaise, .frontRaise, .row].contains(self) }
     func atStart(_ angle: Double) -> Bool { startIsHigh ? angle >= startAngle : angle <= startAngle }
     func atFar(_ angle: Double) -> Bool { startIsHigh ? angle <= farAngle : angle >= farAngle }
 }
@@ -262,11 +303,11 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
         do {
             aiPipeline = try AresMediaPipePipeline()
             aiAvailable = true
-            return "Offline Core ML + MediaPipe ready (experimental)"
+            return "On-device AI ready (beta)"
         } catch {
             aiPipeline = nil
             aiAvailable = false
-            return "AI inactive: \(error.localizedDescription)"
+            return CoachText.t("AI check off: %@", error.localizedDescription)
         }
 #else
         aiAvailable = false
@@ -385,10 +426,10 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
                     let torsoHorizontal = abs(s.point.y - h.point.y) < abs(s.point.x - h.point.x) * 0.85
                     let wristBelowShoulder = w.point.y < s.point.y + 0.09
                     let valid = bodyAngle >= 155 && legAngle >= 155 && torsoHorizontal && wristBelowShoulder
-                    let issue = valid ? nil : "Side-on plank required: straighten your body and keep hands under shoulders"
+                    let issue = valid ? nil : "Get into a side-on plank, hands under shoulders"
                     let quality = min(s.confidence, e.confidence, w.confidence, h.confidence, k.confidence, a.confidence)
                     candidates.append((sideIndex, quality, coachAngle(s.point, e.point, w.point), issue))
-                case .squat, .lunge, .calfRaise, .legExtension:
+                case .squat, .lunge, .calfRaise, .legExtension, .legCurl:
                     guard let h = hip, let k = knee, let a = ankle, enoughFresh([h, k, a]) else { continue }
                     let quality = min(h.confidence, k.confidence, a.confidence)
                     candidates.append((sideIndex, quality, coachAngle(h.point, k.point, a.point), nil))
@@ -400,13 +441,13 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
                             squatHipRatios[sideIndex] = Double((h.point.y - a.point.y) / legLength)
                         }
                     }
-                case .curl, .hammerCurl, .shoulderPress, .tricepsExtension:
+                case .curl, .hammerCurl, .shoulderPress, .tricepsExtension, .row:
                     guard let s = shoulder, let e = elbow, let w = wrist, enoughFresh([s, e, w]) else { continue }
                     candidates.append((sideIndex, min(s.confidence, e.confidence, w.confidence), coachAngle(s.point, e.point, w.point), nil))
                 case .lateralRaise, .frontRaise:
                     guard let s = shoulder, let e = elbow, let h = hip, enoughFresh([s, e, h]) else { continue }
                     candidates.append((sideIndex, min(s.confidence, e.confidence, h.confidence), coachAngle(e.point, s.point, h.point), nil))
-                case .gluteBridge:
+                case .gluteBridge, .hipHinge, .legRaise:
                     guard let s = shoulder, let h = hip, let k = knee, enoughFresh([s, h, k]) else { continue }
                     candidates.append((sideIndex, min(s.confidence, h.confidence, k.confidence), coachAngle(s.point, h.point, k.point), nil))
                 }
@@ -514,10 +555,10 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
                 let side = sides[index]
                 switch exercise {
                 case .pushUp: return [side.0, side.1, side.2, side.3, side.4, side.5]
-                case .squat, .lunge, .calfRaise, .legExtension: return [side.3, side.4, side.5]
-                case .curl, .hammerCurl, .shoulderPress, .tricepsExtension: return [side.0, side.1, side.2]
+                case .squat, .lunge, .calfRaise, .legExtension, .legCurl: return [side.3, side.4, side.5]
+                case .curl, .hammerCurl, .shoulderPress, .tricepsExtension, .row: return [side.0, side.1, side.2]
                 case .lateralRaise, .frontRaise: return [side.0, side.1, side.3]
-                case .gluteBridge: return [side.0, side.3, side.4]
+                case .gluteBridge, .hipHinge, .legRaise: return [side.0, side.3, side.4]
                 }
             }
             let sideToAssess: Int = best?.0 ?? preferredSide ??
@@ -532,15 +573,17 @@ private nonisolated final class CoachPoseProcessor: NSObject, AVCaptureVideoData
             }
             let guidance: String
             if nearEdge {
-                guidance = "Step farther back and keep all working joints inside the frame"
+                guidance = "Step back so you fit in the frame"
             } else if visible < required.count {
-                guidance = "Reposition the camera so your \(exercise == .squat || exercise == .lunge ? "hip, knee and ankle" : "working joints") are visible"
+                guidance = exercise == .squat || exercise == .lunge
+                    ? "Move the camera so your hip, knee and ankle show"
+                    : "Move the camera so your joints show"
             } else if best == nil {
-                guidance = "Stand side-on with even lighting and your whole body in view"
+                guidance = "Stand side-on, whole body in view"
             } else if best!.1 < 0.58 {
-                guidance = "Improve lighting or expose your joints for clearer tracking"
+                guidance = "More light helps tracking"
             } else {
-                guidance = "Good framing — keep the measured side in view"
+                guidance = "Good — stay in view"
             }
             let sideChanged = previousSide != nil && best != nil && best?.0 != previousSide
             if let best {
@@ -600,7 +643,7 @@ final class CameraCoachEngine: ObservableObject {
     @Published private(set) var rightAngle: Double?
     @Published private(set) var trackedSide = "—"
     @Published private(set) var trackingConfidence: Float = 0
-    @Published private(set) var cameraGuidance = "Place your phone sideways with your working joints visible"
+    @Published private(set) var cameraGuidance = "Phone sideways, joints in view"
     @Published private(set) var visibleRequiredJoints = 0
     @Published private(set) var requiredJointCount = 3
     @Published private(set) var partialReps = 0
@@ -692,7 +735,7 @@ final class CameraCoachEngine: ObservableObject {
                 guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
                       let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input) else {
                     self.session.commitConfiguration()
-                    DispatchQueue.main.async { self.starting = false; self.wantsCamera = false; self.feedback = "Front camera unavailable — use a physical iPhone" }
+                    DispatchQueue.main.async { self.starting = false; self.wantsCamera = false; self.feedback = "No front camera. Use a real iPhone." }
                     return
                 }
                 self.session.addInput(input)
@@ -756,7 +799,7 @@ final class CameraCoachEngine: ObservableObject {
             DispatchQueue.main.async {
                 guard self.wantsCamera else { return }
                 self.starting = false; self.cameraReady = true
-                self.feedback = "Hold the starting position to arm the counter"
+                self.feedback = "Hold the start position"
             }
         }
     }
@@ -773,7 +816,7 @@ final class CameraCoachEngine: ObservableObject {
         trackingConfidence = 0
         visibleRequiredJoints = 0
         requiredJointCount = 3
-        cameraGuidance = "Place your phone sideways with your working joints visible"
+        cameraGuidance = "Phone sideways, joints in view"
         recentSideSwitch = ""
         movementPhase = "Find start"
         feedback = "Camera is off"
@@ -817,7 +860,7 @@ final class CameraCoachEngine: ObservableObject {
         measuredAngle = nil
         trackingConfidence = 0
         trackedSide = "—"
-        feedback = "Tracking side changed — return to your starting position"
+        feedback = "Side changed. Back to start."
         captureQueue.async { [weak self] in self?.processor.chooseSide(side) }
     }
 
@@ -853,7 +896,7 @@ final class CameraCoachEngine: ObservableObject {
         // previous side was resting and the other arm starts moving.
         // Keep the ongoing phase rather than erasing a safely transferred rep.
         if reading.changedSide {
-            recentSideSwitch = "Auto switched to \(trackedSide) — rep preserved"
+            recentSideSwitch = CoachText.t("Switched to %@ side", CoachText.t(trackedSide))
             sideSwitchNoticeUntil = now + 2.5
             if let raw = reading.angle { smoothAngle = raw }
         } else if now >= sideSwitchNoticeUntil {
@@ -870,7 +913,7 @@ final class CameraCoachEngine: ObservableObject {
             // Preserve the filter briefly across a missing frame. It will be
             // cleared if the state machine gives up tracking entirely.
             if repCounter.phase == .waitingForStart { smoothAngle = nil }
-            feedback = update.feedback + " · " + cameraGuidance
+            feedback = CoachText.t("%@ · %@", CoachText.t(update.feedback), CoachText.t(cameraGuidance))
             return
         }
         let filtered = smoothAngle.map { 0.50 * $0 + 0.50 * raw } ?? raw
@@ -897,13 +940,13 @@ final class CameraCoachEngine: ObservableObject {
         movementPhase = repCounter.phase.rawValue
         if update.counted {
             repetitions += 1
-            feedback = "Rep \(repetitions) counted — full range detected"
+            feedback = CoachText.t("Rep %@ ✓", String(repetitions))
             feedbackHoldUntil = now + 1.25
             return
         }
         if update.rejectedIncomplete {
             partialReps += 1
-            feedback = "Incomplete rep — \(exercise.nearRangeCue.lowercased())"
+            feedback = CoachText.t("Half rep — %@", CoachText.t(exercise.nearRangeCue))
             feedbackHoldUntil = now + 1.75
             return
         }
@@ -926,15 +969,15 @@ final class CameraCoachEngine: ObservableObject {
         } else if exercise == .squat && repCounter.phase == .ready &&
                   (squatState?.kneeTravel ?? 0) >= 23 &&
                   (squatState?.hipDrop ?? 0) < 0.15 {
-            feedback = "Lower your hips a little farther, keeping your feet visible"
+            feedback = "Hips a bit lower"
         } else if repCounter.phase == .ready && progress >= 0.72 {
             feedback = exercise.nearRangeCue
         } else if repCounter.phase == .ready && progress >= 0.15 {
             feedback = exercise.movementCue
         } else if repCounter.phase == .ready {
-            feedback = AresL10n.tr("Ready — ") + AresL10n.tr(exercise.movementCue)
+            feedback = CoachText.t("Ready — %@", CoachText.t(exercise.movementCue))
         } else {
-            feedback = "Return to the starting position and hold still"
+            feedback = "Back to start, hold still"
         }
     }
 
@@ -947,10 +990,11 @@ final class CameraCoachEngine: ObservableObject {
         trackedSide = "Both"
         var events: [String] = []
         var bestProgress = -1.0
-        let limb = AresL10n.tr(exercise.limbName)
+        let limb = CoachText.t(exercise.limbName)
+        let limbs = CoachText.t(exercise.limbName == "leg" ? "legs" : "arms")
 
         for index in 0...1 {
-            let userSide = AresL10n.tr(CoachSides.userName(forIndex: index))
+            let userSide = CoachText.t(CoachSides.userName(forIndex: index))
             var input: CoachSideBySideCounter.Input?
             if let side = reading.sideReadings[index], side.confidence >= 0.40 {
                 let filtered = sideSmoothAngles[index].map { 0.50 * $0 + 0.50 * side.angle } ?? side.angle
@@ -974,15 +1018,14 @@ final class CameraCoachEngine: ObservableObject {
             }
             if outcome.countedRep {
                 events.append(handMode == .both
-                    ? String(format: AresL10n.tr("Rep %d counted — both %@s ✓"), sideBySide.total, limb)
-                    : String(format: AresL10n.tr("%@ %@ rep counted ✓"), userSide, limb))
+                    ? CoachText.t("Rep %@ ✓", String(sideBySide.total))
+                    : CoachText.t("%@ side ✓", userSide))
             } else if outcome.result.rejectedIncomplete {
-                events.append(String(format: AresL10n.tr("%@ %@: incomplete rep"), userSide, limb))
+                events.append(CoachText.t("%@ side: half rep", userSide))
             }
         }
-        if let lonely = sideBySide.expireUnpaired(now: now) {
-            events.append(String(format: AresL10n.tr("Only your %@ %@ finished — move both %@s together"),
-                                 AresL10n.tr(CoachSides.userName(forIndex: lonely)).lowercased(), limb, limb))
+        if sideBySide.expireUnpaired(now: now) != nil {
+            events.append(CoachText.t("Move both %@ together", limbs))
         }
         if bestProgress < 0 { measuredAngle = nil }
 
@@ -994,7 +1037,7 @@ final class CameraCoachEngine: ObservableObject {
         partialReps = sideBySide.incomplete
         let leftPhase = sideBySide.phase(leftIndex)
         let rightPhase = sideBySide.phase(rightIndex)
-        movementPhase = "L: \(AresL10n.tr(leftPhase.rawValue)) · R: \(AresL10n.tr(rightPhase.rawValue))"
+        movementPhase = CoachText.t("L: %@ · R: %@", AresL10n.tr(leftPhase.rawValue), AresL10n.tr(rightPhase.rawValue))
 
         if !events.isEmpty {
             feedback = events.joined(separator: " · ")
@@ -1005,14 +1048,14 @@ final class CameraCoachEngine: ObservableObject {
         if reading.sideReadings.isEmpty {
             feedback = cameraGuidance
         } else if handMode == .both, reading.sideReadings.count < 2 {
-            feedback = String(format: AresL10n.tr("Keep both %@s in view"), limb)
+            feedback = CoachText.t("Keep both %@ in view", limbs)
         } else if leftPhase == .waitingForStart && rightPhase == .waitingForStart {
             feedback = handMode == .both
-                ? String(format: AresL10n.tr("Hold both %@s at the start position"), limb)
-                : String(format: AresL10n.tr("Hold each %@ at the start position — each one is counted separately"), limb)
+                ? CoachText.t("Hold both %@ at the start", limbs)
+                : CoachText.t("Hold at the start. Each %@ counts alone.", limb)
         } else if let waiting = sideBySide.sideWaitingForPartner {
-            let other = AresL10n.tr(CoachSides.userName(forIndex: 1 - waiting)).lowercased()
-            feedback = String(format: AresL10n.tr("Finish the rep with your %@ %@ too"), other, limb)
+            let other = CoachText.t(CoachSides.userName(forIndex: 1 - waiting))
+            feedback = CoachText.t("Now the %@ side", other)
         } else if leftPhase == .atFar || rightPhase == .atFar {
             feedback = exercise.returnCue
         } else {
@@ -1194,6 +1237,7 @@ struct CameraCoachView: View {
     @State private var showMovementDetails = false
     @State private var showAIInfo = false
     @State private var showingResetConfirmation = false
+    @State private var showingDetails = false
     // Sprint 3: auto-logging into the open workout.
     @State private var openSetNumber: Int?
     @State private var adjustedReps: Int?
@@ -1228,8 +1272,10 @@ struct CameraCoachView: View {
     private var coachIcon: String {
         if !engine.cameraReady { return "figure.strengthtraining.traditional" }
         let message = engine.feedback.lowercased()
-        if message.contains("rep ") && message.contains("counted") { return "checkmark.circle.fill" }
-        if message.contains("incomplete") || message.contains("rejected") { return "exclamationmark.circle.fill" }
+        if message.contains("✓") || (message.contains("rep ") && message.contains("counted")) { return "checkmark.circle.fill" }
+        let halfRep = CoachText.t("Half rep — %@", "").lowercased().trimmingCharacters(in: .whitespaces)
+        if message.contains("incomplete") || message.contains("rejected")
+            || (!halfRep.isEmpty && message.contains(halfRep)) { return "exclamationmark.circle.fill" }
         if message.contains("tracking") || message.contains("camera") { return "viewfinder" }
         return "waveform.path.ecg"
     }
@@ -1238,14 +1284,26 @@ struct CameraCoachView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 heading
-                primaryCameraButton
                 cameraPanel
+                primaryCameraButton
                 repetitionPanel
-                workoutLogPanel
                 liveCoachPanel
-                trackingPanel
-                movementDetailsPanel
-                aiPanel
+                workoutLogPanel
+                // Technical readouts stay one tap away so the main screen is
+                // just: camera, count, one cue, log.
+                DisclosureGroup(isExpanded: $showingDetails) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        trackingPanel
+                        movementDetailsPanel
+                        aiPanel
+                    }
+                    .padding(.top, 10)
+                } label: {
+                    Label("Tracking details", systemImage: "slider.horizontal.3")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+                .tint(AresPalette.label)
                 HStack {
                     Spacer()
                     Button(role: .destructive) {
@@ -1259,7 +1317,7 @@ struct CameraCoachView: View {
                     Spacer()
                 }
                 if engine.permissionDenied {
-                    Label("Allow camera access in Settings → Privacy & Security → Camera.", systemImage: "lock.slash")
+                    Label("Allow the camera in Settings.", systemImage: "lock.slash")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AresPalette.accent)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1288,7 +1346,7 @@ struct CameraCoachView: View {
             Button("Reset valid and incomplete reps", role: .destructive) { engine.resetReps() }
             Button("Cancel", role: .cancel) { }
         } message: {
-            Text("Both totals will return to zero. This cannot be undone.")
+            Text("Both counts go back to 0.")
         }
         .onDisappear { engine.stop() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { engine.stop() } }
@@ -1305,7 +1363,7 @@ struct CameraCoachView: View {
                 HStack(spacing: 5) {
                     Circle().fill(engine.cameraReady ? AresPalette.success : AresPalette.secondaryLabel)
                         .frame(width: 7, height: 7)
-                    Text(engine.cameraReady ? "LIVE" : "OFFLINE")
+                    Text(CoachText.t(engine.cameraReady ? "LIVE" : "OFFLINE"))
                         .font(.caption2.weight(.bold))
                         .tracking(0.6)
                 }
@@ -1357,20 +1415,16 @@ struct CameraCoachView: View {
     private var handModePicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             Picker("How are you training?", selection: $handMode) {
-                Text(exercise.limbName == "leg" ? "Single leg" : "Single arm").tag(CoachHandMode.single)
-                Text(exercise.limbName == "leg" ? "Both legs" : "Both arms").tag(CoachHandMode.both)
+                Text(CoachText.t(exercise.limbName == "leg" ? "Single leg" : "Single arm")).tag(CoachHandMode.single)
+                Text(CoachText.t(exercise.limbName == "leg" ? "Both legs" : "Both arms")).tag(CoachHandMode.both)
             }
             .pickerStyle(.segmented)
             .disabled(engine.cameraReady || engine.starting)
             .onChange(of: handMode) { _, mode in engine.setHandMode(mode) }
             .accessibilityHint("Stop the camera before changing how reps are counted")
-            Text(handMode == .single
-                 ? (exercise.limbName == "leg"
-                    ? "Each leg is counted on its own — alternate or train one leg."
-                    : "Each arm is counted on its own — alternate arms or train one arm.")
-                 : (exercise.limbName == "leg"
-                    ? "Both legs move together — each rep counts once, only when both legs complete it."
-                    : "Both arms move together — each rep counts once, only when both arms complete it."))
+            Text(CoachText.t(handMode == .single
+                 ? (exercise.limbName == "leg" ? "Each leg counts on its own." : "Each arm counts on its own.")
+                 : (exercise.limbName == "leg" ? "Both legs together = 1 rep." : "Both arms together = 1 rep.")))
                 .font(.caption)
                 .foregroundStyle(AresPalette.secondaryLabel)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1394,8 +1448,8 @@ struct CameraCoachView: View {
                             .padding(.vertical, 8)
                             .background(AresPalette.cameraOverlay, in: Capsule())
                         Spacer(minLength: 0)
-                        Text(engine.trackedSide == "—" ? "Finding side"
-                             : (engine.trackedSide == "Both" ? AresL10n.tr("Both sides") : "\(AresL10n.tr(engine.trackedSide)) side"))
+                        Text(engine.trackedSide == "—" ? CoachText.t("Finding side")
+                             : (engine.trackedSide == "Both" ? CoachText.t("Both sides") : CoachText.t("%@ side", CoachText.t(engine.trackedSide))))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(AresPalette.onCamera)
                             .padding(.horizontal, 11)
@@ -1423,11 +1477,11 @@ struct CameraCoachView: View {
                     Image(systemName: engine.starting ? "hourglass" : "camera.viewfinder")
                         .font(.system(size: 42, weight: .light))
                         .accessibilityHidden(true)
-                    Text(engine.starting ? "Starting camera…" : "Ready when you are")
+                    Text(CoachText.t(engine.starting ? "Starting camera…" : "Ready when you are"))
                         .font(.title3.weight(.bold))
-                    Text(engine.starting
-                         ? "Preparing pose tracking on your device."
-                         : "Start your camera to see joint tracking, live reps and coaching cues.")
+                    Text(CoachText.t(engine.starting
+                         ? "Getting ready…"
+                         : "Start the camera to count reps."))
                         .font(.subheadline)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(AresPalette.onCamera.opacity(0.75))
@@ -1447,8 +1501,8 @@ struct CameraCoachView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(engine.cameraReady
-            ? "Camera active. \(trackingMessage). Tracking \(AresL10n.tr(engine.trackedSide)) side."
-            : "Camera inactive")
+            ? CoachText.t("Camera on. %@. Tracking %@ side.", trackingMessage, CoachText.t(engine.trackedSide))
+            : CoachText.t("Camera off"))
     }
 
     private var primaryCameraButton: some View {
@@ -1456,7 +1510,7 @@ struct CameraCoachView: View {
             if engine.cameraReady || engine.starting { engine.stop() }
             else { engine.start(exercise, side: sidePreference, handMode: handMode) }
         } label: {
-            Label(engine.cameraReady || engine.starting ? "Stop camera" : "Start camera",
+            Label(CoachText.t(engine.cameraReady || engine.starting ? "Stop camera" : "Start camera"),
                   systemImage: engine.cameraReady || engine.starting ? "stop.fill" : "camera.fill")
                 .font(.headline)
                 .frame(maxWidth: .infinity)
@@ -1482,31 +1536,31 @@ struct CameraCoachView: View {
                 Label("Workout log", systemImage: "list.bullet.clipboard")
                     .font(.headline)
                 if let set = openSetNumber {
-                    Text("Set \(set) of \(context.totalSets) · \(context.exerciseName)")
+                    Text(CoachText.t("Set %@ of %@ · %@", String(set), String(context.totalSets), CoachText.t(context.exerciseName)))
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.secondaryLabel)
                     Stepper(value: Binding(get: { reps }, set: { adjustedReps = max(0, $0) }), in: 0...200) {
-                        Text(suggestion.perArm ? "\(reps) reps per arm" : "\(reps) reps")
+                        Text(suggestion.perArm ? CoachText.t("%@ reps per arm", String(reps)) : CoachText.t("%@ reps", String(reps)))
                             .font(.title3.weight(.semibold))
                             .monospacedDigit()
                     }
                     .accessibilityHint("Adjust if the camera missed or added a rep")
                     if engine.partialReps > 0 {
-                        Text("\(engine.partialReps) incomplete reps aren't included.")
+                        Text(CoachText.t("%@ half reps not counted", String(engine.partialReps)))
                             .font(.caption)
                             .foregroundStyle(AresPalette.secondaryLabel)
                     }
                     Button {
                         logCurrentSet(context, reps: reps, perArm: suggestion.perArm)
                     } label: {
-                        Label("Log set \(set)", systemImage: "checkmark.circle.fill")
+                        Label(CoachText.t("Log set %@", String(set)), systemImage: "checkmark.circle.fill")
                             .font(.headline)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(reps == 0)
                 } else {
-                    Label("All \(context.totalSets) sets of \(context.exerciseName) are logged.",
+                    Label(CoachText.t("All %@ sets logged", String(context.totalSets)),
                           systemImage: "checkmark.seal.fill")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AresPalette.success)
@@ -1534,9 +1588,9 @@ struct CameraCoachView: View {
         adjustedReps = nil
         openSetNumber = context.nextOpenSet()
         if let next = openSetNumber {
-            logMessage = "Set \(filled) logged with \(reps) reps. Rest, then start set \(next) — the counter is back at 0."
+            logMessage = CoachText.t("Set %@ saved. Rest, then set %@.", String(filled), String(next))
         } else {
-            logMessage = "Set \(filled) logged. That was the last set: go back to finish the workout."
+            logMessage = CoachText.t("Last set saved. Go back to finish.")
         }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
@@ -1548,21 +1602,21 @@ struct CameraCoachView: View {
                     .font(.caption.weight(.bold))
                     .tracking(1)
                     .foregroundStyle(AresPalette.onProminentSecondary)
-                Text("\(engine.repetitions)")
+                Text(verbatim: String(engine.repetitions))
                     .font(.system(size: 56, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(AresPalette.onAccent)
-                    .accessibilityLabel("\(engine.repetitions) valid repetitions")
+                    .accessibilityLabel(CoachText.t("%@ reps", String(engine.repetitions)))
                 if engine.countsSidesIndependently && engine.handMode == .single {
                     HStack(spacing: 6) {
                         sideCountChip("L", engine.leftReps)
                         sideCountChip("R", engine.rightReps)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Left \(engine.leftReps), right \(engine.rightReps)")
+                    .accessibilityLabel(CoachText.t("Left %@, right %@", String(engine.leftReps), String(engine.rightReps)))
                 }
-                Text("\(engine.partialReps) incomplete · not counted")
+                Text(CoachText.t("%@ half reps · not counted", String(engine.partialReps)))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(AresPalette.onProminentSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1597,7 +1651,7 @@ struct CameraCoachView: View {
     private func sideCountChip(_ side: String, _ count: Int) -> some View {
         HStack(spacing: 4) {
             Text(verbatim: side).font(.caption.weight(.heavy))
-            Text("\(count)").font(.subheadline.weight(.bold)).monospacedDigit()
+            Text(verbatim: String(count)).font(.subheadline.weight(.bold)).monospacedDigit()
                 .contentTransition(.numericText())
         }
         .foregroundStyle(AresPalette.onAccent)
@@ -1654,13 +1708,13 @@ struct CameraCoachView: View {
             }
             HStack(alignment: .firstTextBaseline) {
                 Text(engine.cameraReady
-                     ? "\(engine.visibleRequiredJoints) of \(engine.requiredJointCount) key joints visible"
-                     : "Start the camera to check visibility")
+                     ? CoachText.t("%@ of %@ joints in view", String(engine.visibleRequiredJoints), String(engine.requiredJointCount))
+                     : CoachText.t("Start the camera to check"))
                     .font(.subheadline)
                     .foregroundStyle(AresPalette.secondaryLabel)
                 Spacer(minLength: 2)
                 if engine.cameraReady {
-                    Text("\(Int(engine.trackingConfidence * 100))%")
+                    Text(verbatim: "\(Int(engine.trackingConfidence * 100))%")
                         .font(.subheadline.weight(.bold))
                         .monospacedDigit()
                         .foregroundStyle(AresPalette.label)
@@ -1725,7 +1779,7 @@ struct CameraCoachView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AresPalette.success)
                     }
-                    Text("Currently following: \(AresL10n.tr(engine.trackedSide)) · Movement stage: \(AresL10n.tr(engine.movementPhase))")
+                    Text(CoachText.t("Side: %@ · Stage: %@", CoachText.t(engine.trackedSide), AresL10n.tr(engine.movementPhase)))
                         .font(.caption)
                         .foregroundStyle(AresPalette.secondaryLabel)
                 }
@@ -1758,8 +1812,8 @@ struct CameraCoachView: View {
                         .foregroundStyle(AresPalette.label)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(engine.aiAvailable
-                         ? "Recognized: \(engine.recognizedExercise) · \(Int(engine.recognitionConfidence * 100))% model confidence"
-                         : "Recognition is off. Rep counting still works.")
+                         ? CoachText.t("Seen: %@ · %@", CoachText.t(engine.recognizedExercise), "\(Int(engine.recognitionConfidence * 100))%")
+                         : CoachText.t("Recognition is off. Rep counting still works."))
                         .font(.subheadline)
                         .foregroundStyle(AresPalette.label)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1771,7 +1825,7 @@ struct CameraCoachView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(AresPalette.label)
                     Spacer(minLength: 4)
-                    Text(engine.cameraReady ? (engine.aiAvailable ? "Active" : "Unavailable") : "Standby")
+                    Text(CoachText.t(engine.cameraReady ? (engine.aiAvailable ? "Active" : "Unavailable") : "Standby"))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AresPalette.secondaryLabel)
                 }

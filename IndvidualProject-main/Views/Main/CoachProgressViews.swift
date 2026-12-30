@@ -13,7 +13,7 @@ struct CoachProgressChartsView: View {
         let sets = insights.trainingSets
         let exercises = CoachProgressSeries.exercises(from: sets)
         let weeks = CoachProgressSeries.weeklyVolume(from: sets)
-        let loggedSets = coach.sessions.flatMap(\.sets).filter { $0.reps > 0 }
+        let loggedSets = coach.sessions.flatMap(\.sets).filter { $0.reps > 0 && $0.timeUnit == nil }
         let cameraSets = loggedSets.filter { $0.cameraVerified == true }.count
 
         List {
@@ -21,16 +21,16 @@ struct CoachProgressChartsView: View {
                 ContentUnavailableView(
                     "No progress yet",
                     systemImage: "chart.xyaxis.line",
-                    description: Text("Finish a workout with weights and reps logged, and your charts appear here.")
+                    description: Text("Finish a workout with weights and reps.")
                 )
                 .listRowBackground(Color.clear)
             } else {
                 Section {
                     CoachVolumeChart(weeks: weeks)
                 } header: {
-                    Text("Weekly training volume")
+                    Text("Weekly volume")
                 } footer: {
-                    Text("Weight × reps for each week, over the last 12 weeks. Weeks without workouts show as 0.")
+                    Text("Weight × reps, last 12 weeks.")
                 }
 
                 Section {
@@ -42,23 +42,21 @@ struct CoachProgressChartsView: View {
                         }
                     }
                 } header: {
-                    Text("Strength by exercise")
+                    Text("Strength")
                 } footer: {
-                    Text("Weighted exercises show estimated one-rep max (Epley: weight × (1 + reps ÷ 30)). Bodyweight exercises show your best set.")
+                    Text("Estimated 1-rep max, or best reps for bodyweight moves.")
                 }
 
                 if !loggedSets.isEmpty {
                     Section {
-                        LabeledContent("Sets counted by the camera") {
-                            Text("\(cameraSets) of \(loggedSets.count)").monospacedDigit()
+                        LabeledContent("Counted by camera") {
+                            Text(CoachText.t("%@ of %@ sets", String(cameraSets), String(loggedSets.count))).monospacedDigit()
                         }
-                    } footer: {
-                        Text("Open the Camera Coach from a workout to count and log sets automatically.")
                     }
                 }
             }
         }
-        .navigationTitle("Progress Charts")
+        .navigationTitle("Progress")
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
         .background(AresPalette.background.ignoresSafeArea())
@@ -80,7 +78,7 @@ struct CoachVolumeChart: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("This week").font(.caption).foregroundStyle(AresPalette.secondaryLabel)
-                    Text(CoachFormat.kg(thisWeek?.volume ?? 0))
+                    Text(CoachText.kg(thisWeek?.volume ?? 0))
                         .font(.title2.bold()).monospacedDigit()
                 }
                 Spacer()
@@ -116,7 +114,7 @@ struct CoachVolumeChart: View {
                 }
             }
             .frame(height: 190)
-            .accessibilityLabel("Weekly training volume for the last \(weeks.count) weeks")
+            .accessibilityLabel(CoachText.t("Weekly volume, last %@ weeks", String(weeks.count)))
         }
         .padding(.vertical, 6)
     }
@@ -137,12 +135,16 @@ struct CoachVolumeChart: View {
 struct CoachExerciseProgressRow: View {
     let progress: CoachExerciseProgress
 
+    private func value(_ number: Double) -> String {
+        progress.isBodyweight ? CoachText.t("%@ reps", CoachProgressFormat.number(number)) : CoachText.kg(number)
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(progress.name).font(.subheadline.weight(.semibold))
+                Text(CoachText.t(progress.name)).font(.subheadline.weight(.semibold))
                 if let latest = progress.latest {
-                    Text("\(CoachProgressFormat.number(latest)) \(progress.unit) · \(progress.points.count) session(s)")
+                    Text(CoachText.t("%@ · %@ sessions", value(latest), CoachText.number(progress.points.count)))
                         .font(.caption).foregroundStyle(AresPalette.secondaryLabel).monospacedDigit()
                 }
                 TrendBadge(trend: progress.analysis.trend)
@@ -188,7 +190,7 @@ struct CoachExerciseProgressView: View {
                 }
                 .padding(.vertical, 6)
             } header: {
-                Text(progress.metricName)
+                Text(CoachText.t(progress.metricName))
             } footer: {
                 Text(footerText)
             }
@@ -198,7 +200,7 @@ struct CoachExerciseProgressView: View {
                     StatTile(title: "Latest", value: value(progress.latest))
                     StatTile(title: "Best", value: value(progress.best))
                     StatTile(title: "Change", value: progress.changeSinceStart.map(CoachFormat.percent) ?? "—",
-                             detail: "since first session")
+                             detail: CoachText.t("since first session"))
                 }
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
             }
@@ -209,9 +211,9 @@ struct CoachExerciseProgressView: View {
                 ForEach(progress.points.reversed()) { point in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(point.date.formatted(date: .abbreviated, time: allSameDay ? .shortened : .omitted))
+                            Text(CoachText.date(point.date, time: allSameDay ? .shortened : .omitted))
                                 .font(.subheadline)
-                            Text(point.summary)
+                            Text(CoachText.summary(point.summary))
                                 .font(.caption).foregroundStyle(AresPalette.secondaryLabel)
                         }
                         Spacer()
@@ -219,7 +221,7 @@ struct CoachExerciseProgressView: View {
                         if point.isPersonalBest {
                             Image(systemName: "star.fill")
                                 .foregroundStyle(AresPalette.warning)
-                                .accessibilityLabel("Personal best")
+                                .accessibilityLabel(CoachText.t("Personal best"))
                         }
                     }
                     .swipeActions(edge: .trailing) {
@@ -238,7 +240,7 @@ struct CoachExerciseProgressView: View {
         .sheet(item: $sharing) { proof in
             CoachPersonalBestShareView(proof: proof, points: progress.points)
         }
-        .navigationTitle(progress.name)
+        .navigationTitle(CoachText.t(progress.name))
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
         .background(AresPalette.background.ignoresSafeArea())
@@ -265,11 +267,11 @@ struct CoachExerciseProgressView: View {
                     }
                 }
             } footer: {
-                Text("Submit it as proof for the \"Set a personal record\" challenge, or post it to Community. Swipe a starred session to share that one instead.")
+                Text("Send it as achievement proof or post it.")
             }
         } else if progress.points.count >= 1 {
             Section {
-                Label("Beat your first session to set a personal best you can share.", systemImage: "trophy")
+                Label("Beat your first session to share a best.", systemImage: "trophy")
                     .font(.footnote)
                     .foregroundStyle(AresPalette.secondaryLabel)
             }
@@ -281,7 +283,7 @@ struct CoachExerciseProgressView: View {
     private func proof(for sessionID: UUID) -> CoachPersonalBestProof? {
         let key = CoachMath.key(progress.name)
         let sets = coach.sessions.first(where: { $0.id == sessionID })?.sets
-            .filter { CoachMath.key($0.exerciseName) == key && $0.reps > 0 } ?? []
+            .filter { CoachMath.key($0.exerciseName) == key && $0.reps > 0 && $0.timeUnit == nil } ?? []
         return CoachPersonalBestShare.proof(for: progress, sessionID: sessionID,
                                             cameraCheckedSets: sets.filter { $0.cameraVerified == true }.count,
                                             totalSets: sets.count)
@@ -317,7 +319,7 @@ struct CoachExerciseProgressView: View {
             }
         }
         .frame(height: 220)
-        .accessibilityLabel("\(progress.metricName) over \(progress.points.count) sessions")
+        .accessibilityLabel(CoachText.t("%@ over %@ sessions", CoachText.t(progress.metricName), String(progress.points.count)))
     }
 
     private var legend: some View {
@@ -337,21 +339,22 @@ struct CoachExerciseProgressView: View {
     private var footerText: String {
         switch progress.analysis.trend {
         case .plateau:
-            return "The shaded sessions are flat. Progressive Overload suggests a lighter week to break the plateau."
+            return CoachText.t("Flat lately. Try a lighter week.")
         case .declining:
-            return "The last sessions are below your best. Check sleep and recovery, or take a lighter week."
+            return CoachText.t("Below your best. Rest well or go lighter.")
         case .improving:
-            return "You set a new best in your latest session."
+            return CoachText.t("New best last session!")
         default:
             return progress.isBodyweight
-                ? "Best set in reps for each session."
-                : "Estimated one-rep max from your heaviest sets in each session."
+                ? CoachText.t("Best set in reps, each session.")
+                : CoachText.t("Estimated 1-rep max, each session.")
         }
     }
 
     private func value(_ number: Double?) -> String {
         guard let number else { return "—" }
-        return "\(CoachProgressFormat.number(number)) \(progress.unit)"
+        return progress.isBodyweight ? CoachText.t("%@ reps", CoachProgressFormat.number(number))
+                                     : CoachText.kg(number)
     }
 }
 

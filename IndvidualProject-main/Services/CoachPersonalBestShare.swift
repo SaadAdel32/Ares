@@ -20,7 +20,7 @@ nonisolated struct CoachPersonalBestProof: Equatable, Identifiable {
 
     var id: UUID { sessionID }
     var unit: String { isBodyweight ? "reps" : "kg" }
-    var metricName: String { isBodyweight ? "best set" : "estimated one-rep max" }
+    var metricName: String { isBodyweight ? CoachText.t("best set") : CoachText.t("estimated one-rep max") }
 
     var improvementPercent: Double? {
         guard let previousBest else { return nil }
@@ -61,20 +61,25 @@ nonisolated enum CoachPersonalBestShare {
     }
 
     static func valueText(_ proof: CoachPersonalBestProof) -> String {
-        "\(number(proof.value)) \(proof.unit)"
+        proof.isBodyweight ? CoachText.t("%@ reps", number(proof.value)) : CoachText.t("%@ kg", number(proof.value))
     }
 
     /// "2 of 3 sets counted by the Ares Camera Coach", or the honest
     /// alternative when the reps were typed.
     static func cameraLine(_ proof: CoachPersonalBestProof) -> String {
-        guard proof.cameraCheckedSets > 0 else { return "Reps logged in the Ares workout log." }
-        return "\(proof.cameraCheckedSets) of \(proof.totalSets) set\(proof.totalSets == 1 ? "" : "s") counted by the Ares Camera Coach."
+        guard proof.cameraCheckedSets > 0 else { return CoachText.t("Reps logged in the Ares workout log.") }
+        return proof.totalSets == 1
+            ? CoachText.t("%@ of 1 set counted by the Ares Camera Coach.", String(proof.cameraCheckedSets))
+            : CoachText.t("%@ of %@ sets counted by the Ares Camera Coach.", String(proof.cameraCheckedSets), String(proof.totalSets))
     }
 
     private static func improvementText(_ proof: CoachPersonalBestProof) -> String {
         guard let previous = proof.previousBest else { return "" }
-        let change = proof.improvementPercent.map { String(format: "%.1f", $0) } ?? "0"
-        return ", up \(change)% on my previous best of \(number(previous)) \(proof.unit)"
+        // The percent sign is added here, not in the translated text, so the
+        // string catalog key has no percentage in it.
+        let change = (proof.improvementPercent.map { String(format: "%.1f", $0) } ?? "0") + "%"
+        let before = proof.isBodyweight ? CoachText.t("%@ reps", number(previous)) : CoachText.t("%@ kg", number(previous))
+        return CoachText.t(", up %@ on my previous best of %@", change, before)
     }
 
     /// Description for a "Set a personal record" achievement submission.
@@ -82,17 +87,21 @@ nonisolated enum CoachPersonalBestShare {
         let value = valueText(proof)
         let improvement = improvementText(proof)
         let camera = cameraLine(proof)
-        let text = "Personal best on \(proof.exercise) (\(dateText)): \(proof.metricName) \(value) from \(proof.summary)\(improvement). \(camera)"
+        let text = CoachText.t("Personal best on %@ (%@): %@ %@ from %@%@. %@",
+                               CoachText.t(proof.exercise), dateText, proof.metricName, value,
+                               CoachText.summary(proof.summary), improvement, camera)
         return clipped(text, to: achievementLimit)
     }
 
     /// Text for a Community post. The member can edit it before publishing.
     static func postText(_ proof: CoachPersonalBestProof, dateText: String) -> String {
-        let metric = proof.isBodyweight ? "Best set" : "Estimated one-rep max"
+        let metric = proof.isBodyweight ? CoachText.t("Best set") : CoachText.t("Estimated one-rep max")
         let value = valueText(proof)
         let improvement = improvementText(proof)
         let camera = cameraLine(proof)
-        let text = "New personal best on \(proof.exercise)! \(metric) \(value) from \(proof.summary)\(improvement). \(camera) (\(dateText))"
+        let text = CoachText.t("New personal best on %@! %@ %@ from %@%@. %@ (%@)",
+                               CoachText.t(proof.exercise), metric, value, CoachText.summary(proof.summary),
+                               improvement, camera, dateText)
         return clipped(text, to: postLimit)
     }
 

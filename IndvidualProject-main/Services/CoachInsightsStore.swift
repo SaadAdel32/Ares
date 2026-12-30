@@ -35,9 +35,9 @@ nonisolated struct CoachOverloadRecommendation: Codable, Identifiable, Equatable
     var targetReps: Int? { approvedReps ?? suggestion.targetReps }
 
     var targetText: String {
-        guard let reps = targetReps else { return "Log a first session" }
-        let load = targetWeight.map { CoachFormat.kg($0) } ?? "Bodyweight"
-        return "\(suggestion.sets) × \(reps) @ \(load)"
+        guard let reps = targetReps else { return CoachText.t("Log one session first") }
+        let load = targetWeight.map { CoachText.kg($0) } ?? CoachText.t("Bodyweight")
+        return CoachText.t("%@ × %@ @ %@", String(suggestion.sets), String(reps), load)
     }
 }
 
@@ -55,7 +55,7 @@ nonisolated struct CoachWeeklyReview: Codable, Equatable {
 }
 
 nonisolated struct CoachWeeklyReport: Codable, Identifiable, Equatable {
-    enum Source: String, Codable { case openRouter, local }
+    enum Source: String, Codable { case ai = "openRouter", local }
     var id = UUID()
     let weekStart: Date
     let generatedAt: Date
@@ -109,8 +109,10 @@ final class CoachInsightsStore: ObservableObject {
     // MARK: Inputs from the existing AI Coach
 
     var trainingSets: [CoachTrainingSet] {
+        // Timed sets (plank, walk) have no weight × reps to progress, so the
+        // targets, charts and weekly numbers only use rep sets.
         coach.sessions.flatMap { session in
-            session.sets.map {
+            session.sets.filter { $0.timeUnit == nil }.map {
                 CoachTrainingSet(exercise: $0.exerciseName, date: session.date, sessionID: session.id,
                                  weight: $0.weight, reps: $0.reps)
             }
@@ -133,7 +135,9 @@ final class CoachInsightsStore: ObservableObject {
 
     var prescriptions: [CoachPrescription] {
         strengthDays.flatMap { day in
-            day.exercises.map { CoachPrescription(exercise: $0.name, sets: $0.sets, repsText: $0.reps) }
+            day.exercises
+                .filter { CoachExerciseKind.timeUnit(name: $0.name, target: $0.reps) == nil }
+                .map { CoachPrescription(exercise: $0.name, sets: $0.sets, repsText: $0.reps) }
         }
     }
 
@@ -255,7 +259,7 @@ final class CoachInsightsStore: ObservableObject {
         return starts.sorted(by: >).prefix(12).map { $0 }
     }
 
-    /// Builds the week's facts, asks OpenRouter for the written review (only
+    /// Builds the week's facts, asks the AI for the written review (only
     /// when there's data), validates it, and saves the report. Falls back to a
     /// locally written review if the AI is unavailable.
     @discardableResult
@@ -274,21 +278,19 @@ final class CoachInsightsStore: ObservableObject {
         var source = CoachWeeklyReport.Source.local
         var note: String?
         if !weekFacts.hasTrainingData {
-            note = "No workouts were logged this week, so the AI wasn't asked to write a review."
-        } else if !AresSubscriptionStore.shared.isPro {
+            note = CoachText.t("No workouts this week.")
+        } else if !(await AresSubscriptionStore.shared.canUseAI()) {
             note = "Ares Pro writes an AI review of your week. This review was written from your data on the device."
-        } else if !AresOpenRouter.isAvailable {
-            note = "Add your OpenRouter API key in AI Coach → OpenRouter API Settings for an AI-written review. This review was written from your data on the device."
         } else {
             do {
                 let result = try await CoachWeeklyReviewAI.review(facts: weekFacts, suggestions: suggestions)
                 review = result.review
-                source = .openRouter
+                source = .ai
                 note = result.removed > 0
-                    ? "\(result.removed) AI statement(s) were removed because they didn't match your logged data."
+                    ? CoachText.t("%@ AI lines removed: they didn't match your data.", String(result.removed))
                     : nil
             } catch {
-                note = "The AI review couldn't be generated (\(error.localizedDescription)). This review was written from your data on the device."
+                note = CoachText.t("AI unavailable: %@", CoachText.t(error.localizedDescription))
             }
         }
 
@@ -307,61 +309,83 @@ final class CoachInsightsStore: ObservableObject {
         persist()
     }
 
+    /// Copies targets and weekly reviews that came from Firestore onto the phone.
+    func replaceFromCloud(recommendations newRecommendations: [CoachOverloadRecommendation],
+                          reports newReports: [CoachWeeklyReport], analyzedAt: Date?) {
+        recommendations = newRecommendations
+        reports = newReports
+        lastAnalyzedAt = analyzedAt == .distantPast ? nil : analyzedAt
+        persist()
+    }
+
     private func persist() {
         defaults.set(try? JSONEncoder().encode(recommendations), forKey: Keys.recommendations)
         defaults.set(try? JSONEncoder().encode(reports), forKey: Keys.reports)
         defaults.set(lastAnalyzedAt, forKey: Keys.analyzedAt)
+        CoachCloudSync.shared.insightsChanged()
     }
 }
 
 // MARK: - Locally written review (no AI)
 
 nonisolated enum CoachWeeklyReviewWriter {
+    /// A short review written on the phone, in the app's language.
     static func localReview(facts: CoachWeeklyFacts, suggestions: [CoachOverloadSuggestion]) -> CoachWeeklyReview {
         guard facts.hasTrainingData else {
-            let start = facts.plannedWorkouts.map { "Your plan has \($0) strength day(s) a week. " } ?? ""
             return CoachWeeklyReview(
-                summary: "No workouts were logged this week.",
+                summary: CoachText.t("No workouts logged this week."),
                 wins: [],
-                focus: ["\(start)Start with one session and log the weight and reps for every set; recommendations and progress tracking build from your logs."],
+                focus: [CoachText.t("Do one workout and log every set.")],
                 recommendations: [])
         }
-        var summary = "You completed \(facts.workoutsCompleted) workout\(facts.workoutsCompleted == 1 ? "" : "s")"
-        if let planned = facts.plannedWorkouts, planned > 0 { summary += " of \(planned) planned" }
-        summary += ": \(facts.totalSets) sets, \(facts.totalReps) reps"
-        if facts.totalVolumeKg > 0 { summary += " and \(CoachFormat.kg(facts.totalVolumeKg)) of total volume" }
-        summary += "."
+        var summary: String
+        if let planned = facts.plannedWorkouts, planned > 0 {
+            summary = CoachText.t("%@ of %@ workouts done.", String(facts.workoutsCompleted), String(planned))
+        } else {
+            summary = CoachText.t("%@ workouts done.", String(facts.workoutsCompleted))
+        }
         if let change = facts.volumeChangePercent {
-            summary += " Volume was \(CoachFormat.percent(change)) versus last week."
+            summary += " " + CoachText.t("Volume %@ vs last week.", CoachFormat.percent(change))
         }
 
-        var wins = facts.personalRecords.map { "New record: \($0.description)." }
+        var wins = facts.personalRecords.map { CoachText.t("New best: %@", CoachText.t($0.exercise)) }
         wins += facts.improving.filter { name in !facts.personalRecords.contains { $0.exercise == name } }
-            .map { "\($0) is trending up." }
+            .map { CoachText.t("%@ is going up", CoachText.t($0)) }
         if let planned = facts.plannedWorkouts, planned > 0, facts.workoutsCompleted >= planned {
-            wins.append("You completed every planned workout.")
+            wins.append(CoachText.t("Every planned workout done"))
         }
 
-        var focus = facts.stalled.map { "\($0.exercise): \($0.detail.lowercased())." }
+        var focus = facts.stalled.map {
+            $0.trend == .declining ? CoachText.t("%@ is dropping", CoachText.t($0.exercise))
+                                   : CoachText.t("%@ is stuck", CoachText.t($0.exercise))
+        }
         if let planned = facts.plannedWorkouts, facts.workoutsCompleted < planned {
-            focus.append("\(planned - facts.workoutsCompleted) planned workout(s) were missed; consistency drives progress.")
+            focus.append(CoachText.t("%@ planned workouts missed", String(planned - facts.workoutsCompleted)))
         }
         if facts.sessionsWithoutSetData > 0 {
-            focus.append("\(facts.sessionsWithoutSetData) session(s) had no weight/reps logged, so they can't count toward progress tracking.")
+            focus.append(CoachText.t("Log weights and reps in every workout"))
         }
 
-        let recommendations = suggestions.prefix(5).map {
-            CoachWeeklyReview.Recommendation(
-                title: "\($0.exercise): \($0.action.title.lowercased())",
-                detail: $0.rationale, exercise: $0.exercise)
+        let recommendations = suggestions.prefix(4).map { s -> CoachWeeklyReview.Recommendation in
+            let target: String
+            if let reps = s.targetReps {
+                target = s.targetWeight.map { CoachText.t("%@ × %@ @ %@", String(s.sets), String(reps), CoachText.kg($0)) }
+                    ?? CoachText.t("%@ × %@", String(s.sets), String(reps))
+            } else {
+                target = ""
+            }
+            return CoachWeeklyReview.Recommendation(
+                title: CoachText.t(s.exercise),
+                detail: CoachText.t("Next: %@", target), exercise: s.exercise)
         }
-        return CoachWeeklyReview(summary: summary, wins: wins, focus: focus, recommendations: Array(recommendations))
+        return CoachWeeklyReview(summary: summary, wins: Array(wins.prefix(3)), focus: Array(focus.prefix(3)),
+                                 recommendations: Array(recommendations))
     }
 }
 
-// MARK: - OpenRouter review
+// MARK: - AI review
 
-/// Main-actor isolated like the rest of the AI Coach's OpenRouter calls.
+/// Main-actor isolated like the rest of the AI Coach's AI calls.
 enum CoachWeeklyReviewAI {
 
     struct Result {
@@ -386,18 +410,20 @@ enum CoachWeeklyReviewAI {
         "personalRecords" are the only PRs; do not call anything else a PR. "nextTargets" are the app's calculated
         progressive-overload targets; recommend them as given and do not change their numbers.
         Tone: encouraging, specific, honest about missed workouts or stalled lifts. No medical claims.
+        Be very brief: the member reads this on a phone.
 
         Output ONLY JSON:
-        {"summary":"2-3 sentences","wins":["..."],"focus":["..."],
-         "recommendations":[{"title":"short","detail":"1-2 sentences","exercise":"exact exercise name or empty"}]}
-        Max 4 wins, 4 focus items, 5 recommendations.
+        {"summary":"1 sentence, max 20 words","wins":["max 8 words each"],"focus":["max 8 words each"],
+         "recommendations":[{"title":"max 5 words","detail":"max 12 words","exercise":"exact exercise name from DATA or empty"}]}
+        Max 3 wins, 3 focus items, 3 recommendations.
+        \(CoachAILanguage.instruction)
 
         DATA:
         \(dataJSON(facts: facts, suggestions: suggestions))
         """
-        let content = try await AresOpenRouter.chatCompletion(
+        let content = try await AresAI.chatCompletion(
             systemPrompt: "You are an evidence-based strength coach. You only state facts present in the provided data. Reply with strict JSON.",
-            userPrompt: prompt, maxTokens: 1400, temperature: 0.3, timeout: 70)
+            userPrompt: prompt, maxTokens: 900, temperature: 0.3, timeout: 45)
         guard let start = content.firstIndex(of: "{"), let end = content.lastIndex(of: "}"),
               let data = String(content[start...end]).data(using: .utf8),
               let payload = try? JSONDecoder().decode(Payload.self, from: data) else {

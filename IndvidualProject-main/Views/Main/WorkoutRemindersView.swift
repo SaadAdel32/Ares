@@ -22,7 +22,7 @@ struct WorkoutRemindersView: View {
                     Label("Remind me to train", systemImage: "bell.badge")
                 }
             } footer: {
-                Text("A notification arrives on your training days at the time you choose, naming that day's workout from your active plan.")
+                Text("Get a nudge on your training days.")
             }
 
             if settings.isEnabled && !scheduler.isAuthorized && scheduler.authorization != .notDetermined {
@@ -35,7 +35,7 @@ struct WorkoutRemindersView: View {
                         }
                     }
                 } footer: {
-                    Text("Allow notifications for Ares in Settings to receive workout reminders.")
+                    Text("Turn on notifications for Ares in Settings.")
                 }
             }
 
@@ -47,21 +47,21 @@ struct WorkoutRemindersView: View {
                             Button {
                                 toggleWeekday(weekday)
                             } label: {
-                                Text(Calendar.current.veryShortWeekdaySymbols[weekday - 1])
+                                Text(CoachText.calendar.veryShortWeekdaySymbols[weekday - 1])
                                     .font(.subheadline.weight(.semibold))
                                     .frame(maxWidth: .infinity, minHeight: 38)
                                     .foregroundStyle(isOn ? AresPalette.onAccent : AresPalette.label)
                                     .background(isOn ? AresPalette.accent : AresPalette.cardInset, in: Circle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel(Calendar.current.weekdaySymbols[weekday - 1])
+                            .accessibilityLabel(CoachText.calendar.weekdaySymbols[weekday - 1])
                             .accessibilityAddTraits(isOn ? .isSelected : [])
                         }
                     }
                     .padding(.vertical, 4)
                     DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
                     if let plan = coach.active {
-                        Button("Match my plan (\(plan.days.count) days)") {
+                        Button(CoachText.t("Match my plan (%@ days)", String(plan.days.count))) {
                             var next = settings
                             next.weekdays = CoachReminderSettings.suggestedWeekdays(forDays: plan.days.count)
                             apply(next)
@@ -74,9 +74,9 @@ struct WorkoutRemindersView: View {
                 }
 
                 Section {
-                    Toggle("Remind me the next morning if I miss a day", isOn: binding(\.catchUpEnabled))
+                    Toggle("Nudge me if I miss a day", isOn: binding(\.catchUpEnabled))
                 } footer: {
-                    Text("Sent at \(scheduler.timeText(hour: settings.catchUpHour, minute: 0)) the day after a planned workout, only if no workout was logged. It is skipped when the next day is a training day.")
+                    Text(CoachText.t("Next morning at %@, only if you didn't train.", scheduler.timeText(hour: settings.catchUpHour, minute: 0)))
                 }
 
                 if !scheduler.scheduled.isEmpty {
@@ -84,7 +84,7 @@ struct WorkoutRemindersView: View {
                         ForEach(CoachReminderPlanner.upcoming(scheduler.scheduled, now: Date(), calendar: .current)) { item in
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.request.title).font(.subheadline.weight(.semibold))
-                                Text(item.date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).hour().minute()))
+                                Text(CoachText.weekdayTime(item.date))
                                     .font(.caption)
                                     .foregroundStyle(AresPalette.secondaryLabel)
                             }
@@ -93,7 +93,7 @@ struct WorkoutRemindersView: View {
                 }
             }
         }
-        .navigationTitle("Workout Reminders")
+        .navigationTitle("Reminders")
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
         .background(AresPalette.background.ignoresSafeArea())
@@ -149,15 +149,15 @@ struct WorkoutRemindersView: View {
 
     private func plannedDaysText(_ settings: CoachReminderSettings) -> String {
         let weekdays = settings.normalized().weekdays
-        guard !weekdays.isEmpty else { return "Choose at least one training day." }
+        guard !weekdays.isEmpty else { return CoachText.t("Pick at least one day.") }
         guard let plan = coach.active, !plan.days.isEmpty else {
-            return "No active plan yet, so reminders won't name a workout."
+            return CoachText.t("No plan yet.")
         }
         let names = plan.days.map(\.name)
-        let symbols = Calendar.current.shortWeekdaySymbols
+        let symbols = CoachText.calendar.shortWeekdaySymbols
         let lines = weekdays.compactMap { weekday -> String? in
             guard let name = CoachReminderPlanner.dayName(forWeekday: weekday, weekdays: weekdays, dayNames: names) else { return nil }
-            return "\(symbols[weekday - 1]): \(name)"
+            return CoachText.t("%@: %@", symbols[weekday - 1], CoachText.t(name))
         }
         return lines.joined(separator: " · ")
     }
