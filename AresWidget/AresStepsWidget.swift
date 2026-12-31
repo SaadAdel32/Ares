@@ -8,7 +8,7 @@ import UIKit
 // Home Screen, and circular, rectangular and inline on the Lock Screen. Tapping
 // it opens Activity in Ares. The widget can't read Apple Health, so Ares saves the
 // numbers in the shared App Group after every Health refresh
-// (IndvidualProject-main/AresAdditions/Health/AresHealthManager.swift, AresWidgetBridge).
+// (Ares/Services/Health/AresHealthManager.swift, AresWidgetBridge).
 // The keys below must match that file.
 
 private enum AresWidgetShared {

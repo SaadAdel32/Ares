@@ -2,7 +2,7 @@
 //
 // Compile outside Xcode on a Mac with Xcode 26 (Swift 6.2) installed:
 // cp Tests/AresHealthMathTests.swift /tmp/main.swift
-// swiftc IndvidualProject-main/AresAdditions/Health/AresHealthModels.swift /tmp/main.swift -o /tmp/ares-health-check && /tmp/ares-health-check
+// swiftc Ares/Models/AresHealthModels.swift /tmp/main.swift -o /tmp/ares-health-check && /tmp/ares-health-check
 import Foundation
 
 // The app's real translator lives in Utilities/AresLanguage.swift (SwiftUI).
