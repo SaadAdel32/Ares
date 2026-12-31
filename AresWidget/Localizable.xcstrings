@@ -1,0 +1,138 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ of %@ steps today" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ من %2$@ خطوة اليوم"
+          }
+        }
+      }
+    },
+    "%@ to go" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متبقٍ %@"
+          }
+        }
+      }
+    },
+    "%@-day streak" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سلسلة %@ أيام"
+          }
+        }
+      }
+    },
+    "Ares Steps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات Ares"
+          }
+        }
+      }
+    },
+    "Connect Apple Health in Ares to see your steps." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اربط Apple Health في Ares لترى خطواتك."
+          }
+        }
+      }
+    },
+    "Goal reached" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم بلوغ الهدف"
+          }
+        }
+      }
+    },
+    "Goal: %@ steps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الهدف: %@ خطوة"
+          }
+        }
+      }
+    },
+    "steps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوة"
+          }
+        }
+      }
+    },
+    "Today's steps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات اليوم"
+          }
+        }
+      }
+    },
+    "Today's steps and your daily step goal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خطوات اليوم وهدفك اليومي من الخطوات."
+          }
+        }
+      }
+    },
+    "%@ steps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ خطوة"
+          }
+        }
+      }
+    },
+    "Open Ares" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح Ares"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
